@@ -1,0 +1,35 @@
+{
+  "input_rows": 981,
+  "input_columns": 30,
+  "output_columns": 38,
+  "train_rows": 784,
+  "test_rows": 197,
+  "priority_mapping": {
+    "P1": 1,
+    "P2": 2,
+    "P3": 3,
+    "P4": 4
+  },
+  "region_categories_from_train": [
+    "Bắc",
+    "Trung",
+    "Nam"
+  ],
+  "incident_source_categories_from_train": [
+    "Giám sát NMS",
+    "Phản ánh khách hàng",
+    "Nhân viên kỹ thuật",
+    "Cảnh báo tự động"
+  ],
+  "new_columns": [
+    "priority_encoded",
+    "region_Bac",
+    "region_Trung",
+    "region_Nam",
+    "incident_source_Giam_sat_NMS",
+    "incident_source_Phan_anh_khach_hang",
+    "incident_source_Nhan_vien_ky_thuat",
+    "incident_source_Canh_bao_tu_dong"
+  ],
+  "note": "incident_source is a detection source, not a verified monitoring_system field. target_ttr_hours/predicted_ttr_hours are not input features."
+}
