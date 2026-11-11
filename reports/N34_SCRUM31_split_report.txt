@@ -1,0 +1,15 @@
+SCRUM-31 – Chronological Train / Validation / Test split
+Source: N34_Time_Feature_Dataset.csv; total 981 rows
+Train: 687 rows, 2026-09-20 16:33:56 to 2026-10-16 03:08:14
+Validation: 147 rows, 2026-10-16 03:17:02 to 2026-10-20 18:32:56
+Test: 147 rows, 2026-10-20 19:25:06 to 2026-10-26 09:09:21
+Validation starts: 2026-10-16 03:17:02; Test starts: 2026-10-20 19:25:06
+Train labels unavailable at validation start: 34
+Validation labels unavailable at test start: 31
+Selected feature count: 15; target: target_ttr_hours
+- All records retained; rows with unavailable labels at cutoffs are flagged, not removed.
+- For a fixed-time model trained at Validation start, exclude Train tickets unresolved at that time or use a censoring-aware method.
+- For a fixed-time model evaluated at Test start, exclude Validation tickets unresolved at that time from any fitting/tuning that requires their target.
+- Feature selection metadata includes 15 columns; hour and weekday are not included.
+- These files contain raw categorical features, not fully numeric encoded matrices; fit encoding on Train only and transform Validation/Test.
+- The old data_split 80/20 was ignored; this is a new 70/15/15 chronological split.
