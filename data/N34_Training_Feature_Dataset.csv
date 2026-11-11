@@ -1,0 +1,785 @@
+﻿incident_type,priority,region,network_layer,service_type,incident_source,impact_scope,affected_customers_est_at_open,complexity_est_at_open,weather_at_open,site_access_at_open,distance_to_site_km_est_at_open,team_backlog_at_open,vendor_support_expected_at_open,is_off_hours_at_open,target_ttr_hours
+Thiết bị đầu cuối,P4,Bắc,Truy nhập,FTTH,Giám sát NMS,Cụm thuê bao,220,2,Bình thường,Dễ,3.6,8,0,1,36.53
+Thiết bị đầu cuối,P4,Bắc,Truy nhập,IPTV,Giám sát NMS,Cục bộ,1,1,Mưa,Dễ,5.2,7,0,1,19.92
+Mạng lõi,P3,Trung,Lõi,MPLS/VPN,Giám sát NMS,Cụm thuê bao,124,2,Mưa,Dễ,17.0,9,0,1,27.71
+Phần mềm,P4,Bắc,Ứng dụng,Cloud,Giám sát NMS,Cụm thuê bao,64,2,Mưa,Trung bình,12.5,3,1,1,34.63
+Thiết bị đầu cuối,P3,Nam,Truy nhập,FTTH,Giám sát NMS,Cục bộ,4,1,Mưa,Trung bình,2.6,12,0,1,16.25
+Mạng lõi,P3,Nam,Lõi,Internet backbone,Giám sát NMS,Cục bộ,12,4,Bình thường,Khó,17.6,8,1,1,44.09
+Phần mềm,P4,Bắc,Ứng dụng,Cloud,Giám sát NMS,Cục bộ,23,3,Mưa,Trung bình,5.4,3,0,1,13.95
+Thiết bị đầu cuối,P4,Bắc,Truy nhập,FTTH,Nhân viên kỹ thuật,Cục bộ,1,1,Mưa,Trung bình,13.8,5,0,1,7.69
+Đường truyền,P4,Nam,Truyền dẫn,FTTH,Giám sát NMS,Cụm thuê bao,265,2,Bình thường,Khó,8.2,7,1,1,35.15
+Phần mềm,P4,Nam,Ứng dụng,OSS/BSS,Giám sát NMS,Cục bộ,5,3,Bình thường,Dễ,2.8,4,0,1,18.4
+Thiết bị đầu cuối,P4,Nam,Truy nhập,IPTV,Phản ánh khách hàng,Cục bộ,4,3,Bình thường,Dễ,3.6,2,0,1,12.29
+Mạng lõi,P3,Trung,Lõi,Metro Ethernet,Giám sát NMS,Cụm thuê bao,215,3,Mưa,Trung bình,20.0,12,0,1,45.34
+Phần mềm,P2,Nam,Ứng dụng,Ứng dụng nội bộ,Nhân viên kỹ thuật,Cụm thuê bao,53,2,Bình thường,Dễ,1.2,10,0,1,11.09
+Đường truyền,P4,Nam,Truyền dẫn,Metro Ethernet,Phản ánh khách hàng,Cụm thuê bao,61,2,Bình thường,Khó,18.8,13,1,1,40.53
+Thiết bị đầu cuối,P2,Nam,Truy nhập,FTTH,Nhân viên kỹ thuật,Cụm thuê bao,52,1,Mưa,Trung bình,5.9,7,1,1,19.53
+Phần mềm,P4,Trung,Ứng dụng,OSS/BSS,Phản ánh khách hàng,Cục bộ,4,4,Mưa,Trung bình,7.9,4,0,1,23.56
+Đường truyền,P4,Nam,Truyền dẫn,Metro Ethernet,Giám sát NMS,Cụm thuê bao,566,4,Bình thường,Dễ,3.2,9,1,1,36.75
+Đường truyền,P3,Bắc,Truyền dẫn,Metro Ethernet,Giám sát NMS,Cụm thuê bao,53,3,Bình thường,Trung bình,20.8,11,0,1,31.81
+Đường truyền,P3,Nam,Truyền dẫn,FTTH,Phản ánh khách hàng,Cụm thuê bao,313,3,Mưa,Trung bình,5.0,9,0,0,21.31
+Mạng lõi,P3,Bắc,Lõi,Metro Ethernet,Nhân viên kỹ thuật,Cục bộ,1,3,Bình thường,Trung bình,12.9,3,0,0,27.04
+Thiết bị đầu cuối,P3,Nam,Truy nhập,IPTV,Nhân viên kỹ thuật,Cục bộ,3,3,Mưa,Trung bình,6.5,5,0,0,12.21
+Phần mềm,P3,Nam,Ứng dụng,OSS/BSS,Giám sát NMS,Cụm thuê bao,191,4,Bình thường,Khó,21.3,15,0,0,36.26
+Thiết bị đầu cuối,P3,Trung,Truy nhập,FTTH,Cảnh báo tự động,Cụm thuê bao,97,2,Mưa,Khó,48.7,5,0,0,26.75
+Đường truyền,P2,Nam,Truyền dẫn,Metro Ethernet,Phản ánh khách hàng,Cụm thuê bao,54,1,Bình thường,Dễ,42.6,4,1,0,18.12
+Đường truyền,P3,Bắc,Truyền dẫn,MPLS/VPN,Giám sát NMS,Cụm thuê bao,54,2,Bình thường,Trung bình,3.9,4,0,0,21.05
+Mạng lõi,P4,Nam,Lõi,MPLS/VPN,Phản ánh khách hàng,Cục bộ,1,4,Bình thường,Khó,4.0,6,0,0,52.46
+Đường truyền,P3,Bắc,Truyền dẫn,Metro Ethernet,Giám sát NMS,Cục bộ,32,3,Mưa lớn,Trung bình,3.8,2,0,0,21.71
+Phần mềm,P4,Trung,Ứng dụng,OSS/BSS,Phản ánh khách hàng,Cục bộ,1,3,Bình thường,Trung bình,3.4,8,0,1,23.56
+Đường truyền,P3,Bắc,Truyền dẫn,Metro Ethernet,Phản ánh khách hàng,Cụm thuê bao,173,4,Bình thường,Dễ,7.9,7,1,1,38.09
+Phần mềm,P4,Bắc,Ứng dụng,Ứng dụng nội bộ,Giám sát NMS,Cục bộ,16,2,Bình thường,Dễ,3.3,8,0,1,19.9
+Mạng lõi,P3,Nam,Lõi,MPLS/VPN,Giám sát NMS,Cụm thuê bao,48,4,Bình thường,Trung bình,16.0,3,1,1,33.09
+Đường truyền,P4,Trung,Truyền dẫn,FTTH,Cảnh báo tự động,Cụm thuê bao,307,2,Mưa,Trung bình,8.3,3,0,1,30.38
+Thiết bị đầu cuối,P4,Bắc,Truy nhập,FTTH,Cảnh báo tự động,Cục bộ,2,1,Bình thường,Dễ,3.7,11,0,1,6.04
+Phần mềm,P4,Bắc,Ứng dụng,Ứng dụng nội bộ,Phản ánh khách hàng,Cụm thuê bao,588,3,Bình thường,Dễ,2.4,4,1,1,22.68
+Mạng lõi,P3,Trung,Lõi,Internet backbone,Giám sát NMS,Liên khu vực,759,4,Bình thường,Khó,22.5,5,0,1,28.3
+Thiết bị đầu cuối,P3,Bắc,Truy nhập,Truy nhập doanh nghiệp,Giám sát NMS,Cụm thuê bao,41,1,Bình thường,Trung bình,1.4,2,1,1,23.86
+Thiết bị đầu cuối,P2,Nam,Truy nhập,Truy nhập doanh nghiệp,Phản ánh khách hàng,Liên khu vực,2024,2,Mưa,Khó,24.5,9,0,1,24.51
+Đường truyền,P4,Trung,Truyền dẫn,Metro Ethernet,Giám sát NMS,Cụm thuê bao,269,1,Bình thường,Khó,6.3,7,0,1,30.93
+Mạng lõi,P4,Nam,Lõi,Metro Ethernet,Giám sát NMS,Cục bộ,19,4,Mưa,Trung bình,7.0,6,1,1,43.47
+Thiết bị đầu cuối,P4,Bắc,Truy nhập,FTTH,Phản ánh khách hàng,Cục bộ,5,1,Bình thường,Trung bình,7.3,6,0,1,16.93
+Phần mềm,P3,Bắc,Ứng dụng,Cloud,Nhân viên kỹ thuật,Cục bộ,26,4,Bình thường,Dễ,9.8,2,0,1,3.76
+Phần mềm,P3,Bắc,Ứng dụng,Ứng dụng nội bộ,Giám sát NMS,Cụm thuê bao,121,3,Bình thường,Trung bình,8.3,8,0,1,18.16
+Thiết bị đầu cuối,P4,Nam,Truy nhập,FTTH,Phản ánh khách hàng,Cục bộ,1,2,Bình thường,Dễ,2.4,7,0,1,19.09
+Phần mềm,P2,Trung,Ứng dụng,Ứng dụng nội bộ,Giám sát NMS,Cụm thuê bao,79,3,Mưa,Khó,3.5,9,0,1,14.28
+Thiết bị đầu cuối,P3,Trung,Truy nhập,IPTV,Cảnh báo tự động,Cục bộ,16,1,Bình thường,Dễ,3.0,3,0,1,8.86
+Thiết bị đầu cuối,P4,Nam,Truy nhập,FTTH,Nhân viên kỹ thuật,Cục bộ,10,2,Mưa,Trung bình,12.8,5,0,1,7.87
+Mạng lõi,P4,Bắc,Lõi,Internet backbone,Giám sát NMS,Cục bộ,1,4,Bình thường,Dễ,4.1,5,1,0,34.42
+Mạng lõi,P3,Bắc,Lõi,Internet backbone,Giám sát NMS,Cụm thuê bao,56,3,Bình thường,Dễ,15.8,3,0,0,26.39
+Thiết bị đầu cuối,P4,Nam,Truy nhập,Truy nhập doanh nghiệp,Nhân viên kỹ thuật,Cục bộ,11,3,Bình thường,Trung bình,22.7,1,0,0,14.0
+Mạng lõi,P2,Nam,Lõi,Metro Ethernet,Giám sát NMS,Cụm thuê bao,62,4,Mưa lớn,Trung bình,3.7,3,0,0,11.17
+Thiết bị đầu cuối,P4,Trung,Truy nhập,IPTV,Cảnh báo tự động,Cục bộ,17,4,Bình thường,Dễ,5.9,2,1,0,13.1
+Mạng lõi,P4,Nam,Lõi,Internet backbone,Phản ánh khách hàng,Cục bộ,5,3,Mưa,Dễ,4.4,7,0,0,44.33
+Phần mềm,P4,Trung,Ứng dụng,Ứng dụng nội bộ,Giám sát NMS,Cụm thuê bao,211,4,Mưa,Dễ,2.3,3,0,0,17.7
+Đường truyền,P3,Nam,Truyền dẫn,MPLS/VPN,Phản ánh khách hàng,Cụm thuê bao,173,5,Mưa,Trung bình,4.7,7,1,0,37.03
+Phần mềm,P4,Bắc,Ứng dụng,Ứng dụng nội bộ,Cảnh báo tự động,Cụm thuê bao,133,3,Mưa lớn,Khó,5.0,4,0,0,38.93
+Phần mềm,P3,Nam,Ứng dụng,OSS/BSS,Phản ánh khách hàng,Liên khu vực,795,4,Mưa,Trung bình,18.5,7,0,0,31.6
+Thiết bị đầu cuối,P4,Trung,Truy nhập,FTTH,Giám sát NMS,Cục bộ,1,3,Bình thường,Khó,27.6,8,0,0,22.63
+Mạng lõi,P3,Nam,Lõi,MPLS/VPN,Cảnh báo tự động,Cụm thuê bao,87,5,Bình thường,Dễ,5.0,4,0,0,28.43
+Mạng lõi,P3,Bắc,Lõi,Metro Ethernet,Giám sát NMS,Cụm thuê bao,452,4,Bình thường,Dễ,11.2,2,0,0,19.67
+Phần mềm,P3,Bắc,Ứng dụng,Cloud,Nhân viên kỹ thuật,Cục bộ,6,2,Bình thường,Khó,24.2,6,0,0,33.65
+Mạng lõi,P3,Nam,Lõi,Metro Ethernet,Giám sát NMS,Cụm thuê bao,78,4,Mưa,Dễ,4.8,2,1,0,26.51
+Thiết bị đầu cuối,P3,Nam,Truy nhập,IPTV,Giám sát NMS,Cụm thuê bao,70,2,Mưa,Trung bình,3.8,6,0,0,5.89
+Phần mềm,P2,Bắc,Ứng dụng,Cloud,Giám sát NMS,Cụm thuê bao,62,1,Mưa,Trung bình,3.4,6,0,0,7.74
+Mạng lõi,P4,Bắc,Lõi,Metro Ethernet,Cảnh báo tự động,Cục bộ,1,3,Bình thường,Trung bình,2.2,4,0,0,35.58
+Đường truyền,P4,Trung,Truyền dẫn,Metro Ethernet,Phản ánh khách hàng,Cục bộ,15,2,Bình thường,Dễ,3.5,9,0,0,17.78
+Đường truyền,P4,Bắc,Truyền dẫn,Metro Ethernet,Phản ánh khách hàng,Cụm thuê bao,46,3,Bình thường,Dễ,3.9,5,0,0,23.29
+Đường truyền,P4,Bắc,Truyền dẫn,FTTH,Phản ánh khách hàng,Cụm thuê bao,479,3,Bình thường,Dễ,2.2,4,1,0,41.63
+Thiết bị đầu cuối,P4,Nam,Truy nhập,FTTH,Phản ánh khách hàng,Cụm thuê bao,95,2,Bình thường,Trung bình,13.2,9,1,1,30.41
+Mạng lõi,P4,Trung,Lõi,Metro Ethernet,Giám sát NMS,Cục bộ,15,3,Mưa lớn,Khó,10.6,6,1,1,47.36
+Mạng lõi,P3,Bắc,Lõi,Internet backbone,Giám sát NMS,Cụm thuê bao,586,3,Bình thường,Trung bình,12.4,5,0,1,37.31
+Đường truyền,P2,Trung,Truyền dẫn,FTTH,Phản ánh khách hàng,Cụm thuê bao,457,4,Bình thường,Trung bình,11.3,8,0,1,46.14
+Thiết bị đầu cuối,P3,Nam,Truy nhập,FTTH,Giám sát NMS,Cục bộ,7,1,Bình thường,Trung bình,38.5,7,0,1,0.5
+Mạng lõi,P3,Trung,Lõi,MPLS/VPN,Giám sát NMS,Cụm thuê bao,111,3,Bình thường,Dễ,15.6,6,0,1,21.54
+Mạng lõi,P3,Trung,Lõi,MPLS/VPN,Giám sát NMS,Cục bộ,4,4,Bình thường,Trung bình,15.3,7,0,1,30.26
+Phần mềm,P4,Nam,Ứng dụng,Ứng dụng nội bộ,Cảnh báo tự động,Cụm thuê bao,194,3,Bình thường,Trung bình,8.4,5,0,1,27.11
+Mạng lõi,P3,Bắc,Lõi,Metro Ethernet,Giám sát NMS,Cụm thuê bao,43,3,Bình thường,Dễ,7.6,7,0,1,21.68
+Phần mềm,P4,Nam,Ứng dụng,OSS/BSS,Nhân viên kỹ thuật,Cục bộ,20,3,Bình thường,Trung bình,2.9,9,0,1,30.96
+Đường truyền,P3,Nam,Truyền dẫn,MPLS/VPN,Phản ánh khách hàng,Cục bộ,12,3,Bình thường,Trung bình,32.0,6,1,1,33.7
+Đường truyền,P3,Bắc,Truyền dẫn,Metro Ethernet,Phản ánh khách hàng,Cụm thuê bao,266,3,Mưa,Trung bình,4.1,7,1,1,33.99
+Mạng lõi,P3,Bắc,Lõi,Internet backbone,Nhân viên kỹ thuật,Cục bộ,2,3,Bình thường,Dễ,27.6,6,1,1,25.74
+Đường truyền,P1,Nam,Truyền dẫn,FTTH,Nhân viên kỹ thuật,Liên khu vực,2383,4,Bình thường,Dễ,16.9,6,0,1,29.16
+Đường truyền,P3,Trung,Truyền dẫn,FTTH,Phản ánh khách hàng,Cục bộ,1,2,Mưa,Khó,6.7,8,0,1,23.49
+Mạng lõi,P4,Bắc,Lõi,Metro Ethernet,Giám sát NMS,Cụm thuê bao,291,3,Bình thường,Dễ,5.7,2,0,1,38.34
+Thiết bị đầu cuối,P2,Bắc,Truy nhập,FTTH,Phản ánh khách hàng,Cụm thuê bao,556,1,Mưa,Dễ,12.9,10,0,1,0.5
+Thiết bị đầu cuối,P3,Bắc,Truy nhập,FTTH,Phản ánh khách hàng,Cục bộ,3,1,Bình thường,Trung bình,10.2,1,0,1,4.09
+Đường truyền,P4,Bắc,Truyền dẫn,Metro Ethernet,Cảnh báo tự động,Cục bộ,1,2,Bình thường,Dễ,3.3,6,0,1,18.95
+Đường truyền,P1,Trung,Truyền dẫn,MPLS/VPN,Giám sát NMS,Liên khu vực,1598,3,Bình thường,Khó,26.4,10,1,1,25.4
+Đường truyền,P4,Nam,Truyền dẫn,FTTH,Nhân viên kỹ thuật,Cụm thuê bao,43,4,Mưa,Trung bình,9.5,3,1,0,49.58
+Mạng lõi,P3,Nam,Lõi,Internet backbone,Giám sát NMS,Cục bộ,11,4,Bình thường,Trung bình,4.5,3,0,0,40.94
+Mạng lõi,P3,Trung,Lõi,Internet backbone,Cảnh báo tự động,Cụm thuê bao,220,3,Mưa,Trung bình,7.3,4,0,0,33.89
+Mạng lõi,P4,Bắc,Lõi,Internet backbone,Phản ánh khách hàng,Cục bộ,1,4,Bình thường,Trung bình,15.8,6,0,0,35.78
+Đường truyền,P4,Trung,Truyền dẫn,FTTH,Phản ánh khách hàng,Cụm thuê bao,95,2,Bình thường,Trung bình,4.8,3,0,0,23.4
+Đường truyền,P3,Bắc,Truyền dẫn,FTTH,Nhân viên kỹ thuật,Liên khu vực,643,4,Bình thường,Trung bình,2.4,11,1,0,28.24
+Thiết bị đầu cuối,P3,Bắc,Truy nhập,Truy nhập doanh nghiệp,Giám sát NMS,Cục bộ,5,3,Bình thường,Trung bình,9.6,4,0,1,30.33
+Mạng lõi,P3,Nam,Lõi,MPLS/VPN,Giám sát NMS,Cục bộ,33,3,Bình thường,Dễ,12.2,9,0,1,25.15
+Thiết bị đầu cuối,P3,Bắc,Truy nhập,FTTH,Phản ánh khách hàng,Cục bộ,16,2,Bình thường,Dễ,10.1,2,0,1,11.35
+Thiết bị đầu cuối,P4,Nam,Truy nhập,IPTV,Phản ánh khách hàng,Cục bộ,1,1,Bình thường,Khó,7.9,7,0,1,20.37
+Mạng lõi,P3,Trung,Lõi,MPLS/VPN,Nhân viên kỹ thuật,Cục bộ,10,1,Bình thường,Dễ,8.9,6,0,1,19.24
+Đường truyền,P3,Trung,Truyền dẫn,MPLS/VPN,Nhân viên kỹ thuật,Cụm thuê bao,76,3,Bình thường,Khó,10.5,9,1,1,40.02
+Phần mềm,P4,Bắc,Ứng dụng,Ứng dụng nội bộ,Giám sát NMS,Cục bộ,9,4,Bình thường,Trung bình,6.8,8,0,1,39.54
+Mạng lõi,P4,Bắc,Lõi,Internet backbone,Nhân viên kỹ thuật,Cục bộ,20,4,Bình thường,Dễ,2.7,8,0,1,47.77
+Mạng lõi,P3,Bắc,Lõi,Metro Ethernet,Giám sát NMS,Cụm thuê bao,446,3,Mưa,Khó,14.5,8,0,1,49.24
+Thiết bị đầu cuối,P4,Trung,Truy nhập,FTTH,Giám sát NMS,Cụm thuê bao,102,2,Bình thường,Dễ,4.3,8,0,1,27.02
+Thiết bị đầu cuối,P4,Trung,Truy nhập,FTTH,Giám sát NMS,Cục bộ,5,2,Bình thường,Trung bình,10.9,13,0,1,12.98
+Đường truyền,P4,Nam,Truyền dẫn,FTTH,Cảnh báo tự động,Cục bộ,26,4,Mưa,Dễ,4.4,12,1,1,44.59
+Phần mềm,P4,Trung,Ứng dụng,Ứng dụng nội bộ,Cảnh báo tự động,Cục bộ,2,2,Mưa,Trung bình,27.3,8,0,1,38.36
+Phần mềm,P4,Nam,Ứng dụng,Ứng dụng nội bộ,Giám sát NMS,Cục bộ,1,4,Bình thường,Dễ,2.3,12,0,1,36.28
+Thiết bị đầu cuối,P2,Trung,Truy nhập,IPTV,Phản ánh khách hàng,Liên khu vực,1300,2,Bình thường,Khó,8.0,9,0,1,15.34
+Thiết bị đầu cuối,P3,Nam,Truy nhập,FTTH,Giám sát NMS,Cụm thuê bao,538,2,Mưa,Dễ,14.8,6,0,1,32.46
+Thiết bị đầu cuối,P3,Nam,Truy nhập,FTTH,Giám sát NMS,Cụm thuê bao,588,1,Mưa,Dễ,7.1,10,0,1,5.69
+Mạng lõi,P4,Nam,Lõi,Metro Ethernet,Nhân viên kỹ thuật,Cục bộ,2,3,Bình thường,Dễ,3.4,3,1,0,41.85
+Thiết bị đầu cuối,P4,Bắc,Truy nhập,FTTH,Phản ánh khách hàng,Cục bộ,5,2,Mưa lớn,Dễ,5.9,4,0,0,20.28
+Mạng lõi,P1,Nam,Lõi,Internet backbone,Giám sát NMS,Liên khu vực,5337,4,Bình thường,Dễ,2.4,8,1,0,20.53
+Mạng lõi,P3,Nam,Lõi,MPLS/VPN,Giám sát NMS,Cụm thuê bao,111,3,Bình thường,Dễ,4.7,6,0,0,23.91
+Đường truyền,P3,Bắc,Truyền dẫn,Metro Ethernet,Cảnh báo tự động,Cụm thuê bao,42,4,Bình thường,Dễ,4.1,3,0,0,31.36
+Mạng lõi,P4,Bắc,Lõi,Internet backbone,Giám sát NMS,Cục bộ,5,3,Mưa lớn,Dễ,16.3,4,0,0,52.93
+Phần mềm,P4,Nam,Ứng dụng,Ứng dụng nội bộ,Nhân viên kỹ thuật,Cục bộ,1,2,Mưa,Dễ,14.5,4,0,0,33.61
+Đường truyền,P4,Bắc,Truyền dẫn,Metro Ethernet,Phản ánh khách hàng,Cục bộ,6,2,Mưa,Dễ,3.5,4,0,0,27.78
+Phần mềm,P3,Bắc,Ứng dụng,Ứng dụng nội bộ,Phản ánh khách hàng,Cụm thuê bao,103,3,Mưa,Trung bình,2.9,8,0,0,29.04
+Mạng lõi,P3,Trung,Lõi,MPLS/VPN,Giám sát NMS,Cụm thuê bao,222,5,Bình thường,Khó,15.4,5,0,0,39.7
+Đường truyền,P3,Trung,Truyền dẫn,MPLS/VPN,Nhân viên kỹ thuật,Cụm thuê bao,284,4,Mưa,Dễ,20.7,3,1,0,34.06
+Đường truyền,P4,Trung,Truyền dẫn,FTTH,Giám sát NMS,Cục bộ,6,3,Bình thường,Khó,42.0,2,0,0,38.79
+Phần mềm,P4,Bắc,Ứng dụng,OSS/BSS,Phản ánh khách hàng,Cục bộ,1,1,Bình thường,Dễ,4.3,7,0,0,22.51
+Mạng lõi,P3,Trung,Lõi,MPLS/VPN,Nhân viên kỹ thuật,Cục bộ,8,2,Mưa lớn,Dễ,3.1,4,1,0,25.58
+Mạng lõi,P4,Trung,Lõi,Metro Ethernet,Giám sát NMS,Cục bộ,4,4,Mưa,Trung bình,27.0,4,0,0,43.11
+Mạng lõi,P3,Bắc,Lõi,Internet backbone,Nhân viên kỹ thuật,Cụm thuê bao,47,3,Bình thường,Trung bình,2.2,6,0,0,33.41
+Phần mềm,P4,Nam,Ứng dụng,Ứng dụng nội bộ,Giám sát NMS,Cục bộ,24,3,Bình thường,Dễ,4.5,2,0,0,19.55
+Đường truyền,P3,Nam,Truyền dẫn,Metro Ethernet,Cảnh báo tự động,Cục bộ,8,4,Bình thường,Khó,5.4,5,1,0,27.46
+Thiết bị đầu cuối,P4,Bắc,Truy nhập,FTTH,Phản ánh khách hàng,Liên khu vực,699,3,Bình thường,Dễ,2.4,4,0,0,21.71
+Mạng lõi,P3,Trung,Lõi,MPLS/VPN,Giám sát NMS,Cụm thuê bao,46,4,Bình thường,Trung bình,5.7,3,0,1,12.96
+Thiết bị đầu cuối,P2,Nam,Truy nhập,FTTH,Phản ánh khách hàng,Cụm thuê bao,358,2,Bình thường,Trung bình,5.0,8,0,1,6.93
+Mạng lõi,P3,Trung,Lõi,MPLS/VPN,Giám sát NMS,Cục bộ,10,5,Mưa,Dễ,5.1,7,1,1,27.23
+Phần mềm,P2,Nam,Ứng dụng,Ứng dụng nội bộ,Cảnh báo tự động,Cụm thuê bao,151,3,Bình thường,Khó,6.5,9,0,1,12.31
+Phần mềm,P1,Nam,Ứng dụng,Ứng dụng nội bộ,Nhân viên kỹ thuật,Liên khu vực,4038,3,Mưa,Dễ,4.3,9,0,1,36.03
+Mạng lõi,P1,Bắc,Lõi,Internet backbone,Giám sát NMS,Liên khu vực,3169,4,Bình thường,Trung bình,26.4,5,0,1,55.22
+Phần mềm,P3,Bắc,Ứng dụng,Ứng dụng nội bộ,Phản ánh khách hàng,Cụm thuê bao,292,2,Bình thường,Trung bình,3.8,7,0,1,29.71
+Thiết bị đầu cuối,P1,Nam,Truy nhập,IPTV,Nhân viên kỹ thuật,Liên khu vực,5666,2,Bình thường,Dễ,3.2,8,0,1,32.23
+Đường truyền,P1,Bắc,Truyền dẫn,FTTH,Phản ánh khách hàng,Liên khu vực,3298,2,Bình thường,Dễ,15.4,6,0,1,3.22
+Mạng lõi,P4,Bắc,Lõi,Internet backbone,Giám sát NMS,Cục bộ,1,4,Mưa,Dễ,9.8,5,0,1,31.07
+Đường truyền,P3,Bắc,Truyền dẫn,Metro Ethernet,Phản ánh khách hàng,Cục bộ,5,3,Bình thường,Dễ,2.0,6,0,1,2.8
+Thiết bị đầu cuối,P2,Nam,Truy nhập,FTTH,Nhân viên kỹ thuật,Cụm thuê bao,54,1,Bình thường,Trung bình,16.4,11,0,1,0.5
+Đường truyền,P3,Nam,Truyền dẫn,MPLS/VPN,Giám sát NMS,Cục bộ,4,2,Mưa,Dễ,1.9,3,0,1,21.76
+Mạng lõi,P4,Bắc,Lõi,MPLS/VPN,Cảnh báo tự động,Cục bộ,1,4,Bình thường,Khó,21.0,4,0,1,41.55
+Phần mềm,P3,Bắc,Ứng dụng,Cloud,Cảnh báo tự động,Cụm thuê bao,276,3,Bình thường,Dễ,6.0,5,0,1,17.07
+Thiết bị đầu cuối,P4,Bắc,Truy nhập,IPTV,Giám sát NMS,Cục bộ,16,2,Mưa,Trung bình,8.5,8,0,1,33.38
+Phần mềm,P3,Bắc,Ứng dụng,Ứng dụng nội bộ,Nhân viên kỹ thuật,Cục bộ,17,2,Bình thường,Khó,9.2,5,0,1,32.1
+Thiết bị đầu cuối,P4,Nam,Truy nhập,Truy nhập doanh nghiệp,Phản ánh khách hàng,Cục bộ,1,2,Bình thường,Dễ,1.3,12,1,1,18.4
+Mạng lõi,P1,Bắc,Lõi,MPLS/VPN,Cảnh báo tự động,Liên khu vực,3990,3,Mưa lớn,Trung bình,18.1,10,0,1,49.03
+Thiết bị đầu cuối,P4,Bắc,Truy nhập,FTTH,Cảnh báo tự động,Cục bộ,1,3,Bình thường,Dễ,7.1,8,0,1,8.44
+Mạng lõi,P3,Nam,Lõi,Internet backbone,Giám sát NMS,Cụm thuê bao,87,4,Bình thường,Dễ,1.6,6,0,1,29.41
+Mạng lõi,P3,Nam,Lõi,Internet backbone,Giám sát NMS,Cục bộ,4,3,Mưa,Dễ,2.6,8,0,1,19.72
+Phần mềm,P3,Bắc,Ứng dụng,OSS/BSS,Phản ánh khách hàng,Cụm thuê bao,239,3,Bình thường,Dễ,5.3,9,0,1,17.24
+Mạng lõi,P3,Nam,Lõi,MPLS/VPN,Giám sát NMS,Cụm thuê bao,197,3,Bình thường,Trung bình,16.0,4,0,1,21.9
+Thiết bị đầu cuối,P4,Nam,Truy nhập,FTTH,Phản ánh khách hàng,Cục bộ,20,1,Mưa,Trung bình,14.4,8,0,1,22.44
+Đường truyền,P4,Trung,Truyền dẫn,FTTH,Giám sát NMS,Cụm thuê bao,151,2,Bình thường,Dễ,4.2,6,1,1,41.38
+Đường truyền,P4,Trung,Truyền dẫn,MPLS/VPN,Giám sát NMS,Cục bộ,1,5,Bình thường,Dễ,5.5,2,1,0,28.82
+Phần mềm,P4,Nam,Ứng dụng,Cloud,Nhân viên kỹ thuật,Cục bộ,2,3,Mưa,Dễ,4.1,9,0,0,23.43
+Thiết bị đầu cuối,P4,Trung,Truy nhập,FTTH,Cảnh báo tự động,Cục bộ,7,1,Bình thường,Trung bình,30.7,1,0,0,10.01
+Mạng lõi,P3,Trung,Lõi,MPLS/VPN,Cảnh báo tự động,Cục bộ,9,2,Bình thường,Trung bình,25.2,4,0,0,27.36
+Phần mềm,P4,Nam,Ứng dụng,Cloud,Giám sát NMS,Cục bộ,21,4,Mưa,Trung bình,25.7,6,1,0,45.3
+Thiết bị đầu cuối,P2,Nam,Truy nhập,Truy nhập doanh nghiệp,Giám sát NMS,Cụm thuê bao,42,2,Bình thường,Trung bình,2.6,2,0,0,4.14
+Phần mềm,P4,Bắc,Ứng dụng,Ứng dụng nội bộ,Nhân viên kỹ thuật,Cụm thuê bao,163,4,Bình thường,Trung bình,4.0,4,0,0,30.8
+Mạng lõi,P4,Trung,Lõi,Internet backbone,Nhân viên kỹ thuật,Cụm thuê bao,121,4,Mưa,Dễ,7.3,3,0,0,63.19
+Đường truyền,P4,Trung,Truyền dẫn,FTTH,Phản ánh khách hàng,Cụm thuê bao,88,5,Mưa,Trung bình,3.7,4,0,0,38.28
+Thiết bị đầu cuối,P4,Bắc,Truy nhập,FTTH,Giám sát NMS,Cục bộ,6,3,Bình thường,Khó,30.2,2,0,1,25.63
+Phần mềm,P4,Nam,Ứng dụng,Ứng dụng nội bộ,Giám sát NMS,Cục bộ,8,2,Mưa lớn,Khó,17.4,9,0,1,44.63
+Đường truyền,P1,Nam,Truyền dẫn,FTTH,Giám sát NMS,Liên khu vực,5556,2,Bình thường,Trung bình,16.4,8,1,1,32.68
+Mạng lõi,P3,Bắc,Lõi,Metro Ethernet,Giám sát NMS,Cụm thuê bao,371,3,Bình thường,Trung bình,22.8,6,1,1,52.15
+Thiết bị đầu cuối,P4,Bắc,Truy nhập,IPTV,Nhân viên kỹ thuật,Cục bộ,20,2,Bình thường,Trung bình,8.3,3,0,1,23.69
+Mạng lõi,P1,Bắc,Lõi,MPLS/VPN,Giám sát NMS,Liên khu vực,2845,5,Bình thường,Khó,13.4,6,0,1,53.15
+Thiết bị đầu cuối,P4,Nam,Truy nhập,FTTH,Giám sát NMS,Cục bộ,3,1,Mưa,Trung bình,6.9,8,1,1,36.31
+Đường truyền,P4,Bắc,Truyền dẫn,Metro Ethernet,Nhân viên kỹ thuật,Cục bộ,2,2,Bình thường,Trung bình,13.9,8,0,1,49.2
+Mạng lõi,P4,Trung,Lõi,MPLS/VPN,Nhân viên kỹ thuật,Cục bộ,8,2,Mưa,Trung bình,9.3,6,1,1,47.14
+Thiết bị đầu cuối,P4,Bắc,Truy nhập,FTTH,Phản ánh khách hàng,Cục bộ,8,2,Bình thường,Trung bình,8.1,5,0,1,18.15
+Mạng lõi,P4,Bắc,Lõi,MPLS/VPN,Giám sát NMS,Cục bộ,21,3,Bình thường,Trung bình,2.2,9,0,1,46.33
+Thiết bị đầu cuối,P3,Bắc,Truy nhập,FTTH,Giám sát NMS,Cụm thuê bao,38,1,Mưa,Trung bình,21.8,7,0,1,4.42
+Mạng lõi,P3,Bắc,Lõi,MPLS/VPN,Giám sát NMS,Cục bộ,18,4,Mưa,Khó,17.3,6,1,1,43.32
+Thiết bị đầu cuối,P3,Nam,Truy nhập,FTTH,Nhân viên kỹ thuật,Cụm thuê bao,123,1,Mưa,Khó,14.9,5,0,1,26.17
+Mạng lõi,P1,Nam,Lõi,Internet backbone,Giám sát NMS,Liên khu vực,5256,4,Bình thường,Trung bình,9.5,11,1,1,24.21
+Thiết bị đầu cuối,P4,Bắc,Truy nhập,IPTV,Cảnh báo tự động,Cụm thuê bao,40,2,Bình thường,Khó,22.9,5,0,1,25.33
+Phần mềm,P4,Nam,Ứng dụng,Cloud,Phản ánh khách hàng,Cục bộ,23,2,Bình thường,Trung bình,4.7,8,0,1,26.6
+Phần mềm,P4,Nam,Ứng dụng,OSS/BSS,Phản ánh khách hàng,Cục bộ,1,3,Bình thường,Trung bình,22.0,10,0,1,39.39
+Thiết bị đầu cuối,P4,Bắc,Truy nhập,FTTH,Cảnh báo tự động,Cục bộ,14,1,Bình thường,Trung bình,33.3,4,0,1,19.9
+Mạng lõi,P3,Nam,Lõi,MPLS/VPN,Giám sát NMS,Cụm thuê bao,44,5,Mưa,Khó,27.5,9,0,1,31.88
+Thiết bị đầu cuối,P3,Trung,Truy nhập,Truy nhập doanh nghiệp,Cảnh báo tự động,Cục bộ,3,3,Bình thường,Khó,8.2,7,0,1,14.93
+Thiết bị đầu cuối,P3,Trung,Truy nhập,IPTV,Phản ánh khách hàng,Cục bộ,2,1,Mưa lớn,Khó,18.6,8,0,1,18.5
+Thiết bị đầu cuối,P3,Nam,Truy nhập,FTTH,Phản ánh khách hàng,Cụm thuê bao,536,3,Mưa,Trung bình,3.0,5,0,1,21.75
+Đường truyền,P4,Nam,Truyền dẫn,Metro Ethernet,Giám sát NMS,Cục bộ,8,3,Mưa,Dễ,3.4,8,1,1,44.6
+Phần mềm,P3,Trung,Ứng dụng,Cloud,Phản ánh khách hàng,Cụm thuê bao,145,2,Mưa,Khó,17.2,4,0,1,31.66
+Đường truyền,P3,Trung,Truyền dẫn,Metro Ethernet,Phản ánh khách hàng,Cụm thuê bao,139,4,Bình thường,Trung bình,3.6,5,0,1,36.05
+Thiết bị đầu cuối,P3,Trung,Truy nhập,IPTV,Phản ánh khách hàng,Cụm thuê bao,454,1,Bình thường,Dễ,3.3,8,0,1,10.74
+Phần mềm,P2,Bắc,Ứng dụng,OSS/BSS,Phản ánh khách hàng,Cụm thuê bao,407,4,Bình thường,Dễ,2.2,8,0,1,9.39
+Thiết bị đầu cuối,P4,Nam,Truy nhập,Truy nhập doanh nghiệp,Nhân viên kỹ thuật,Cụm thuê bao,141,1,Bình thường,Trung bình,7.0,5,0,1,8.37
+Đường truyền,P4,Nam,Truyền dẫn,MPLS/VPN,Nhân viên kỹ thuật,Liên khu vực,882,4,Bình thường,Trung bình,4.2,8,1,1,45.36
+Thiết bị đầu cuối,P4,Nam,Truy nhập,IPTV,Cảnh báo tự động,Cục bộ,3,1,Mưa lớn,Khó,34.4,5,0,1,19.93
+Phần mềm,P4,Nam,Ứng dụng,Ứng dụng nội bộ,Giám sát NMS,Cục bộ,21,4,Bình thường,Dễ,2.5,10,0,1,31.95
+Phần mềm,P4,Bắc,Ứng dụng,Cloud,Giám sát NMS,Cụm thuê bao,69,2,Mưa,Khó,3.1,2,0,1,27.85
+Đường truyền,P3,Trung,Truyền dẫn,FTTH,Phản ánh khách hàng,Cụm thuê bao,143,5,Bình thường,Trung bình,4.7,4,0,1,34.16
+Phần mềm,P3,Trung,Ứng dụng,Ứng dụng nội bộ,Nhân viên kỹ thuật,Cụm thuê bao,39,2,Bình thường,Dễ,9.0,5,0,1,13.52
+Mạng lõi,P2,Bắc,Lõi,MPLS/VPN,Giám sát NMS,Cục bộ,7,5,Bình thường,Dễ,2.7,9,0,1,25.89
+Phần mềm,P3,Bắc,Ứng dụng,Ứng dụng nội bộ,Giám sát NMS,Cụm thuê bao,464,4,Bình thường,Dễ,3.4,6,0,1,12.0
+Mạng lõi,P4,Nam,Lõi,Internet backbone,Giám sát NMS,Cục bộ,7,4,Mưa lớn,Trung bình,8.1,12,0,1,45.36
+Phần mềm,P4,Bắc,Ứng dụng,OSS/BSS,Giám sát NMS,Cụm thuê bao,135,2,Bình thường,Khó,9.4,6,1,1,40.61
+Thiết bị đầu cuối,P4,Nam,Truy nhập,IPTV,Phản ánh khách hàng,Cục bộ,3,1,Bình thường,Dễ,4.7,5,0,1,29.4
+Phần mềm,P4,Trung,Ứng dụng,OSS/BSS,Nhân viên kỹ thuật,Cục bộ,9,3,Bình thường,Dễ,10.2,5,0,1,29.28
+Đường truyền,P2,Bắc,Truyền dẫn,Metro Ethernet,Giám sát NMS,Cụm thuê bao,117,3,Bình thường,Dễ,4.1,7,0,1,14.97
+Phần mềm,P4,Nam,Ứng dụng,Ứng dụng nội bộ,Nhân viên kỹ thuật,Cụm thuê bao,108,4,Bình thường,Trung bình,3.4,5,0,1,39.59
+Mạng lõi,P3,Bắc,Lõi,MPLS/VPN,Giám sát NMS,Cục bộ,22,5,Bình thường,Trung bình,4.1,10,0,1,34.45
+Phần mềm,P1,Nam,Ứng dụng,Cloud,Phản ánh khách hàng,Liên khu vực,4425,5,Bình thường,Khó,18.3,7,0,1,45.27
+Mạng lõi,P4,Bắc,Lõi,Internet backbone,Giám sát NMS,Cục bộ,5,2,Mưa,Khó,21.5,10,1,1,41.63
+Mạng lõi,P4,Bắc,Lõi,Metro Ethernet,Giám sát NMS,Cục bộ,5,2,Bình thường,Trung bình,11.7,4,0,1,25.24
+Mạng lõi,P4,Nam,Lõi,MPLS/VPN,Giám sát NMS,Cục bộ,2,5,Mưa lớn,Dễ,3.5,2,1,1,54.24
+Mạng lõi,P3,Trung,Lõi,Internet backbone,Cảnh báo tự động,Cụm thuê bao,243,3,Bình thường,Trung bình,11.4,12,0,1,28.02
+Đường truyền,P3,Trung,Truyền dẫn,MPLS/VPN,Phản ánh khách hàng,Cục bộ,25,2,Mưa,Khó,6.1,3,0,1,11.16
+Đường truyền,P3,Bắc,Truyền dẫn,FTTH,Giám sát NMS,Cụm thuê bao,201,2,Bình thường,Trung bình,28.7,9,0,1,46.87
+Thiết bị đầu cuối,P4,Nam,Truy nhập,IPTV,Phản ánh khách hàng,Cục bộ,5,2,Mưa lớn,Dễ,6.1,12,0,1,19.02
+Thiết bị đầu cuối,P3,Trung,Truy nhập,IPTV,Giám sát NMS,Cụm thuê bao,118,1,Mưa,Dễ,3.1,5,1,1,10.22
+Mạng lõi,P3,Trung,Lõi,Internet backbone,Giám sát NMS,Cụm thuê bao,46,3,Bình thường,Trung bình,8.3,11,0,1,32.33
+Phần mềm,P4,Trung,Ứng dụng,Ứng dụng nội bộ,Giám sát NMS,Cục bộ,2,2,Bình thường,Trung bình,14.5,4,0,1,22.29
+Đường truyền,P3,Trung,Truyền dẫn,FTTH,Phản ánh khách hàng,Cục bộ,5,3,Mưa,Trung bình,12.6,7,0,1,31.52
+Đường truyền,P4,Trung,Truyền dẫn,MPLS/VPN,Phản ánh khách hàng,Cục bộ,3,2,Bình thường,Khó,3.5,14,0,1,34.62
+Mạng lõi,P4,Trung,Lõi,MPLS/VPN,Nhân viên kỹ thuật,Cục bộ,12,3,Mưa,Trung bình,31.1,4,0,1,48.06
+Đường truyền,P2,Nam,Truyền dẫn,Metro Ethernet,Cảnh báo tự động,Cụm thuê bao,36,3,Bình thường,Trung bình,4.9,5,0,1,24.28
+Phần mềm,P3,Trung,Ứng dụng,Ứng dụng nội bộ,Cảnh báo tự động,Cụm thuê bao,454,4,Bình thường,Dễ,3.8,10,1,1,33.52
+Đường truyền,P4,Bắc,Truyền dẫn,Metro Ethernet,Phản ánh khách hàng,Cục bộ,1,2,Mưa,Trung bình,9.0,7,0,1,26.61
+Phần mềm,P3,Trung,Ứng dụng,Ứng dụng nội bộ,Giám sát NMS,Liên khu vực,1525,3,Bình thường,Khó,32.3,9,0,1,34.58
+Mạng lõi,P3,Nam,Lõi,Metro Ethernet,Giám sát NMS,Cụm thuê bao,230,4,Bình thường,Khó,17.2,0,0,0,29.88
+Thiết bị đầu cuối,P4,Bắc,Truy nhập,Truy nhập doanh nghiệp,Cảnh báo tự động,Cục bộ,1,2,Bình thường,Dễ,3.0,3,0,0,12.4
+Đường truyền,P3,Nam,Truyền dẫn,MPLS/VPN,Phản ánh khách hàng,Cụm thuê bao,49,2,Mưa,Trung bình,2.8,3,1,0,13.61
+Thiết bị đầu cuối,P4,Nam,Truy nhập,FTTH,Phản ánh khách hàng,Cục bộ,2,2,Bình thường,Trung bình,2.0,7,0,0,18.5
+Mạng lõi,P3,Nam,Lõi,Metro Ethernet,Giám sát NMS,Cụm thuê bao,289,4,Mưa,Trung bình,1.6,3,0,0,31.64
+Phần mềm,P4,Bắc,Ứng dụng,Cloud,Phản ánh khách hàng,Cục bộ,1,2,Bình thường,Dễ,2.6,6,0,0,18.1
+Đường truyền,P3,Nam,Truyền dẫn,FTTH,Phản ánh khách hàng,Cụm thuê bao,194,5,Bình thường,Trung bình,18.8,4,0,0,32.35
+Đường truyền,P3,Bắc,Truyền dẫn,FTTH,Nhân viên kỹ thuật,Cụm thuê bao,207,3,Bình thường,Trung bình,43.1,3,0,0,18.22
+Thiết bị đầu cuối,P4,Nam,Truy nhập,FTTH,Phản ánh khách hàng,Cụm thuê bao,149,2,Mưa,Trung bình,8.7,2,0,0,34.86
+Thiết bị đầu cuối,P4,Bắc,Truy nhập,FTTH,Phản ánh khách hàng,Cục bộ,5,2,Bình thường,Trung bình,9.7,1,0,0,23.11
+Phần mềm,P4,Trung,Ứng dụng,Ứng dụng nội bộ,Phản ánh khách hàng,Cục bộ,4,3,Bình thường,Trung bình,9.9,8,0,0,23.98
+Mạng lõi,P4,Nam,Lõi,MPLS/VPN,Phản ánh khách hàng,Cục bộ,35,5,Mưa,Dễ,3.7,7,1,1,58.21
+Đường truyền,P4,Nam,Truyền dẫn,MPLS/VPN,Nhân viên kỹ thuật,Cục bộ,20,2,Bình thường,Trung bình,21.3,4,0,1,33.24
+Mạng lõi,P4,Bắc,Lõi,Metro Ethernet,Giám sát NMS,Cụm thuê bao,194,3,Bình thường,Khó,17.7,5,0,1,43.83
+Phần mềm,P3,Bắc,Ứng dụng,Ứng dụng nội bộ,Giám sát NMS,Cục bộ,3,4,Bình thường,Trung bình,23.8,6,0,1,20.7
+Đường truyền,P4,Bắc,Truyền dẫn,FTTH,Phản ánh khách hàng,Cục bộ,10,2,Mưa,Khó,15.3,9,0,1,43.12
+Thiết bị đầu cuối,P3,Nam,Truy nhập,FTTH,Giám sát NMS,Cụm thuê bao,52,1,Bình thường,Trung bình,2.2,7,0,1,7.48
+Đường truyền,P4,Bắc,Truyền dẫn,MPLS/VPN,Giám sát NMS,Cục bộ,1,3,Bình thường,Dễ,3.3,4,0,1,20.04
+Phần mềm,P3,Bắc,Ứng dụng,Cloud,Nhân viên kỹ thuật,Liên khu vực,737,4,Mưa,Dễ,2.2,7,1,1,24.37
+Mạng lõi,P3,Bắc,Lõi,Internet backbone,Giám sát NMS,Cụm thuê bao,47,4,Bình thường,Trung bình,13.6,8,0,1,35.04
+Mạng lõi,P4,Trung,Lõi,MPLS/VPN,Giám sát NMS,Cục bộ,3,3,Mưa,Khó,26.3,5,0,1,43.28
+Đường truyền,P2,Trung,Truyền dẫn,Metro Ethernet,Cảnh báo tự động,Cụm thuê bao,39,1,Bình thường,Dễ,22.7,9,1,1,21.04
+Mạng lõi,P4,Nam,Lõi,Metro Ethernet,Phản ánh khách hàng,Cục bộ,26,5,Bình thường,Dễ,2.3,10,0,1,52.38
+Mạng lõi,P4,Nam,Lõi,Internet backbone,Nhân viên kỹ thuật,Cục bộ,34,4,Mưa,Trung bình,8.1,5,0,1,47.32
+Mạng lõi,P4,Nam,Lõi,Metro Ethernet,Giám sát NMS,Cụm thuê bao,363,4,Bình thường,Trung bình,16.9,3,0,1,37.97
+Phần mềm,P3,Nam,Ứng dụng,Ứng dụng nội bộ,Phản ánh khách hàng,Cụm thuê bao,57,2,Mưa lớn,Trung bình,9.3,8,0,1,28.58
+Đường truyền,P3,Bắc,Truyền dẫn,FTTH,Phản ánh khách hàng,Cục bộ,3,4,Bình thường,Trung bình,14.0,4,0,0,31.18
+Đường truyền,P4,Bắc,Truyền dẫn,MPLS/VPN,Phản ánh khách hàng,Cụm thuê bao,135,4,Bình thường,Khó,6.9,8,0,0,47.9
+Thiết bị đầu cuối,P2,Nam,Truy nhập,FTTH,Giám sát NMS,Liên khu vực,779,1,Mưa lớn,Trung bình,10.4,7,0,0,29.26
+Đường truyền,P4,Trung,Truyền dẫn,Metro Ethernet,Giám sát NMS,Cục bộ,3,4,Mưa,Dễ,13.9,3,1,0,30.48
+Thiết bị đầu cuối,P4,Nam,Truy nhập,IPTV,Cảnh báo tự động,Cụm thuê bao,108,1,Mưa,Trung bình,4.6,5,0,0,14.82
+Mạng lõi,P2,Trung,Lõi,Metro Ethernet,Nhân viên kỹ thuật,Cụm thuê bao,46,4,Bình thường,Dễ,13.5,7,1,0,25.43
+Thiết bị đầu cuối,P4,Trung,Truy nhập,FTTH,Giám sát NMS,Cục bộ,6,2,Bình thường,Dễ,5.0,4,0,0,14.44
+Thiết bị đầu cuối,P4,Bắc,Truy nhập,FTTH,Phản ánh khách hàng,Cục bộ,4,1,Bình thường,Khó,22.6,1,0,0,12.68
+Thiết bị đầu cuối,P4,Trung,Truy nhập,IPTV,Phản ánh khách hàng,Cục bộ,35,1,Bình thường,Trung bình,11.0,6,0,0,14.8
+Thiết bị đầu cuối,P3,Trung,Truy nhập,FTTH,Nhân viên kỹ thuật,Cục bộ,5,3,Bình thường,Trung bình,21.3,5,0,0,19.77
+Thiết bị đầu cuối,P3,Bắc,Truy nhập,FTTH,Cảnh báo tự động,Cụm thuê bao,376,1,Bình thường,Dễ,12.2,7,0,1,0.5
+Mạng lõi,P4,Bắc,Lõi,Internet backbone,Giám sát NMS,Cục bộ,3,4,Bình thường,Dễ,4.5,6,0,1,37.6
+Mạng lõi,P4,Bắc,Lõi,MPLS/VPN,Giám sát NMS,Cục bộ,6,3,Bình thường,Trung bình,8.8,6,0,1,34.78
+Mạng lõi,P4,Bắc,Lõi,Metro Ethernet,Giám sát NMS,Cụm thuê bao,376,3,Bình thường,Dễ,12.3,7,0,1,41.21
+Thiết bị đầu cuối,P3,Nam,Truy nhập,FTTH,Cảnh báo tự động,Cụm thuê bao,293,1,Mưa lớn,Dễ,7.6,6,0,1,23.2
+Mạng lõi,P2,Nam,Lõi,MPLS/VPN,Giám sát NMS,Cục bộ,2,4,Mưa,Dễ,10.7,12,1,1,27.24
+Đường truyền,P2,Trung,Truyền dẫn,Metro Ethernet,Nhân viên kỹ thuật,Cụm thuê bao,157,3,Mưa,Khó,14.6,7,0,1,21.82
+Mạng lõi,P3,Trung,Lõi,MPLS/VPN,Giám sát NMS,Cụm thuê bao,70,5,Bình thường,Trung bình,8.5,5,0,1,36.2
+Phần mềm,P3,Nam,Ứng dụng,Cloud,Nhân viên kỹ thuật,Cụm thuê bao,572,3,Mưa,Trung bình,6.0,5,0,1,34.57
+Đường truyền,P2,Trung,Truyền dẫn,Metro Ethernet,Cảnh báo tự động,Cục bộ,7,3,Mưa,Khó,12.5,7,1,1,14.33
+Mạng lõi,P3,Bắc,Lõi,Internet backbone,Cảnh báo tự động,Cụm thuê bao,380,3,Bình thường,Dễ,6.6,5,0,1,28.49
+Đường truyền,P4,Nam,Truyền dẫn,Metro Ethernet,Phản ánh khách hàng,Cục bộ,3,4,Mưa,Trung bình,4.3,10,0,1,16.52
+Mạng lõi,P4,Trung,Lõi,MPLS/VPN,Nhân viên kỹ thuật,Cụm thuê bao,62,4,Mưa lớn,Khó,5.0,4,0,1,62.75
+Mạng lõi,P2,Bắc,Lõi,Metro Ethernet,Giám sát NMS,Liên khu vực,654,4,Bình thường,Trung bình,2.2,9,1,1,39.47
+Thiết bị đầu cuối,P3,Nam,Truy nhập,FTTH,Cảnh báo tự động,Cục bộ,33,2,Mưa,Dễ,2.0,6,0,1,6.05
+Đường truyền,P4,Bắc,Truyền dẫn,MPLS/VPN,Giám sát NMS,Cục bộ,12,3,Bình thường,Khó,32.2,5,0,1,42.34
+Phần mềm,P3,Trung,Ứng dụng,Cloud,Phản ánh khách hàng,Cụm thuê bao,425,3,Mưa,Trung bình,10.2,5,0,0,13.99
+Mạng lõi,P4,Trung,Lõi,Metro Ethernet,Giám sát NMS,Cục bộ,32,3,Bình thường,Dễ,14.7,5,1,0,44.37
+Đường truyền,P3,Bắc,Truyền dẫn,MPLS/VPN,Giám sát NMS,Cụm thuê bao,436,4,Bình thường,Trung bình,2.9,3,0,0,24.4
+Thiết bị đầu cuối,P4,Trung,Truy nhập,IPTV,Nhân viên kỹ thuật,Cục bộ,29,2,Bình thường,Trung bình,9.8,3,0,0,1.72
+Phần mềm,P4,Trung,Ứng dụng,Ứng dụng nội bộ,Giám sát NMS,Cụm thuê bao,493,2,Bình thường,Trung bình,32.6,6,0,0,152.3
+Thiết bị đầu cuối,P3,Nam,Truy nhập,IPTV,Phản ánh khách hàng,Cụm thuê bao,228,2,Bình thường,Khó,11.3,6,0,0,21.12
+Đường truyền,P3,Bắc,Truyền dẫn,Metro Ethernet,Phản ánh khách hàng,Cụm thuê bao,371,3,Bình thường,Khó,12.2,4,1,0,27.76
+Đường truyền,P3,Trung,Truyền dẫn,FTTH,Giám sát NMS,Cụm thuê bao,282,4,Mưa,Trung bình,2.3,2,0,1,15.22
+Mạng lõi,P3,Trung,Lõi,MPLS/VPN,Cảnh báo tự động,Cụm thuê bao,578,3,Bình thường,Trung bình,56.0,6,0,1,38.68
+Mạng lõi,P3,Bắc,Lõi,Internet backbone,Giám sát NMS,Liên khu vực,610,4,Bình thường,Trung bình,16.3,7,1,1,32.29
+Thiết bị đầu cuối,P4,Bắc,Truy nhập,FTTH,Giám sát NMS,Cục bộ,15,3,Bình thường,Dễ,2.1,6,0,1,36.84
+Thiết bị đầu cuối,P3,Trung,Truy nhập,FTTH,Giám sát NMS,Cụm thuê bao,229,1,Bình thường,Trung bình,8.4,3,0,1,7.95
+Thiết bị đầu cuối,P3,Bắc,Truy nhập,FTTH,Giám sát NMS,Cục bộ,17,3,Mưa,Dễ,5.5,7,0,1,1.35
+Phần mềm,P4,Bắc,Ứng dụng,Ứng dụng nội bộ,Phản ánh khách hàng,Cục bộ,26,3,Bình thường,Dễ,4.3,5,0,1,22.44
+Đường truyền,P4,Trung,Truyền dẫn,MPLS/VPN,Giám sát NMS,Cụm thuê bao,428,4,Bình thường,Dễ,2.7,10,0,1,47.94
+Phần mềm,P4,Nam,Ứng dụng,Ứng dụng nội bộ,Phản ánh khách hàng,Cục bộ,29,2,Bình thường,Dễ,2.9,7,0,1,18.18
+Mạng lõi,P4,Trung,Lõi,Metro Ethernet,Giám sát NMS,Cụm thuê bao,68,3,Bình thường,Dễ,3.1,4,0,1,38.12
+Mạng lõi,P3,Trung,Lõi,MPLS/VPN,Giám sát NMS,Cụm thuê bao,35,4,Bình thường,Dễ,7.7,5,1,1,38.67
+Mạng lõi,P3,Nam,Lõi,Internet backbone,Phản ánh khách hàng,Cục bộ,3,3,Mưa,Trung bình,13.5,7,1,1,47.66
+Đường truyền,P3,Trung,Truyền dẫn,MPLS/VPN,Giám sát NMS,Cụm thuê bao,83,2,Bình thường,Khó,23.9,2,0,1,21.68
+Mạng lõi,P3,Nam,Lõi,Internet backbone,Nhân viên kỹ thuật,Cụm thuê bao,153,5,Mưa,Trung bình,17.9,8,1,1,40.31
+Thiết bị đầu cuối,P2,Nam,Truy nhập,IPTV,Phản ánh khách hàng,Cụm thuê bao,338,1,Mưa,Trung bình,13.6,10,0,1,22.29
+Đường truyền,P4,Bắc,Truyền dẫn,FTTH,Phản ánh khách hàng,Cục bộ,2,2,Bình thường,Trung bình,10.0,4,0,0,17.24
+Mạng lõi,P3,Nam,Lõi,MPLS/VPN,Giám sát NMS,Cụm thuê bao,542,3,Mưa lớn,Trung bình,15.4,4,0,0,28.59
+Mạng lõi,P4,Bắc,Lõi,MPLS/VPN,Giám sát NMS,Cục bộ,2,5,Bình thường,Khó,27.4,6,0,0,52.26
+Phần mềm,P4,Trung,Ứng dụng,Ứng dụng nội bộ,Giám sát NMS,Cục bộ,17,3,Bình thường,Khó,11.2,2,0,0,19.47
+Mạng lõi,P4,Trung,Lõi,Internet backbone,Cảnh báo tự động,Cụm thuê bao,391,5,Mưa,Dễ,5.4,0,0,0,46.82
+Thiết bị đầu cuối,P4,Trung,Truy nhập,FTTH,Giám sát NMS,Cục bộ,1,1,Mưa,Trung bình,10.0,4,1,0,5.66
+Đường truyền,P2,Bắc,Truyền dẫn,Metro Ethernet,Cảnh báo tự động,Liên khu vực,1255,4,Bình thường,Dễ,6.9,8,0,0,33.48
+Mạng lõi,P4,Bắc,Lõi,MPLS/VPN,Giám sát NMS,Cục bộ,8,4,Mưa,Dễ,3.1,8,1,0,50.32
+Phần mềm,P4,Trung,Ứng dụng,Ứng dụng nội bộ,Giám sát NMS,Cục bộ,3,3,Bình thường,Dễ,12.4,6,0,0,10.17
+Phần mềm,P3,Bắc,Ứng dụng,Ứng dụng nội bộ,Giám sát NMS,Cụm thuê bao,152,4,Bình thường,Trung bình,6.0,1,1,0,23.08
+Thiết bị đầu cuối,P3,Nam,Truy nhập,FTTH,Giám sát NMS,Cụm thuê bao,49,3,Mưa,Trung bình,2.0,13,0,1,25.82
+Mạng lõi,P4,Bắc,Lõi,MPLS/VPN,Phản ánh khách hàng,Cục bộ,33,4,Bình thường,Dễ,2.6,7,1,1,46.16
+Phần mềm,P3,Nam,Ứng dụng,Ứng dụng nội bộ,Cảnh báo tự động,Cụm thuê bao,198,1,Bình thường,Dễ,3.2,9,0,1,1.95
+Mạng lõi,P4,Nam,Lõi,MPLS/VPN,Giám sát NMS,Cụm thuê bao,85,3,Mưa,Dễ,5.0,8,0,1,39.54
+Phần mềm,P4,Bắc,Ứng dụng,Cloud,Giám sát NMS,Cục bộ,26,2,Bình thường,Dễ,7.5,5,0,1,19.23
+Phần mềm,P2,Bắc,Ứng dụng,Ứng dụng nội bộ,Phản ánh khách hàng,Cụm thuê bao,35,3,Bình thường,Trung bình,16.8,5,0,1,2.06
+Thiết bị đầu cuối,P4,Trung,Truy nhập,FTTH,Nhân viên kỹ thuật,Cục bộ,20,1,Bình thường,Trung bình,6.2,7,0,1,27.16
+Mạng lõi,P3,Trung,Lõi,Internet backbone,Nhân viên kỹ thuật,Cục bộ,22,5,Mưa lớn,Trung bình,27.2,8,0,1,46.8
+Đường truyền,P4,Nam,Truyền dẫn,Metro Ethernet,Phản ánh khách hàng,Cục bộ,27,3,Mưa,Dễ,16.3,9,0,1,31.11
+Thiết bị đầu cuối,P4,Bắc,Truy nhập,FTTH,Phản ánh khách hàng,Cụm thuê bao,100,2,Bình thường,Trung bình,11.4,8,1,1,22.92
+Phần mềm,P4,Bắc,Ứng dụng,Cloud,Giám sát NMS,Cục bộ,8,2,Bình thường,Dễ,3.6,6,1,1,28.27
+Phần mềm,P4,Trung,Ứng dụng,Ứng dụng nội bộ,Phản ánh khách hàng,Cụm thuê bao,170,3,Mưa,Khó,49.9,3,0,1,26.14
+Phần mềm,P2,Nam,Ứng dụng,Ứng dụng nội bộ,Giám sát NMS,Cụm thuê bao,47,2,Bình thường,Dễ,5.0,10,1,1,18.62
+Phần mềm,P3,Nam,Ứng dụng,OSS/BSS,Giám sát NMS,Cục bộ,24,3,Bình thường,Khó,15.0,8,1,1,36.54
+Thiết bị đầu cuối,P1,Nam,Truy nhập,IPTV,Giám sát NMS,Liên khu vực,4387,1,Bình thường,Dễ,7.2,9,0,1,18.85
+Thiết bị đầu cuối,P4,Nam,Truy nhập,FTTH,Nhân viên kỹ thuật,Cục bộ,3,2,Bình thường,Khó,9.0,6,0,1,17.1
+Thiết bị đầu cuối,P1,Bắc,Truy nhập,Truy nhập doanh nghiệp,Cảnh báo tự động,Liên khu vực,4121,2,Bình thường,Trung bình,46.5,5,0,1,26.03
+Phần mềm,P3,Trung,Ứng dụng,OSS/BSS,Nhân viên kỹ thuật,Cụm thuê bao,63,3,Bình thường,Trung bình,5.6,3,0,0,16.64
+Đường truyền,P3,Bắc,Truyền dẫn,FTTH,Cảnh báo tự động,Cụm thuê bao,456,3,Mưa,Khó,28.9,1,0,0,22.98
+Phần mềm,P4,Nam,Ứng dụng,Ứng dụng nội bộ,Phản ánh khách hàng,Cục bộ,15,4,Bình thường,Trung bình,15.2,7,0,0,25.25
+Mạng lõi,P1,Bắc,Lõi,Metro Ethernet,Giám sát NMS,Liên khu vực,3520,5,Bình thường,Trung bình,11.8,4,0,0,35.15
+Mạng lõi,P3,Trung,Lõi,Metro Ethernet,Giám sát NMS,Cụm thuê bao,309,4,Mưa,Dễ,16.5,8,1,0,39.95
+Đường truyền,P4,Bắc,Truyền dẫn,FTTH,Phản ánh khách hàng,Cục bộ,1,3,Bình thường,Dễ,2.9,3,0,0,24.65
+Mạng lõi,P3,Bắc,Lõi,MPLS/VPN,Nhân viên kỹ thuật,Cụm thuê bao,51,3,Bình thường,Trung bình,9.7,5,0,0,20.28
+Phần mềm,P3,Bắc,Ứng dụng,OSS/BSS,Giám sát NMS,Cụm thuê bao,50,3,Bình thường,Dễ,2.3,2,0,0,21.27
+Mạng lõi,P3,Trung,Lõi,MPLS/VPN,Nhân viên kỹ thuật,Cục bộ,1,2,Bình thường,Khó,10.4,9,0,1,36.17
+Thiết bị đầu cuối,P4,Nam,Truy nhập,FTTH,Giám sát NMS,Cục bộ,8,1,Bình thường,Dễ,4.7,7,0,1,26.55
+Mạng lõi,P3,Trung,Lõi,Metro Ethernet,Giám sát NMS,Cục bộ,2,3,Mưa,Dễ,5.3,4,1,1,126.57
+Mạng lõi,P3,Bắc,Lõi,Metro Ethernet,Giám sát NMS,Cụm thuê bao,227,3,Bình thường,Dễ,2.1,5,0,1,21.07
+Thiết bị đầu cuối,P4,Bắc,Truy nhập,FTTH,Giám sát NMS,Cục bộ,2,2,Mưa,Trung bình,5.1,7,0,1,20.09
+Thiết bị đầu cuối,P3,Bắc,Truy nhập,IPTV,Phản ánh khách hàng,Cục bộ,8,1,Bình thường,Dễ,3.6,6,0,1,0.5
+Mạng lõi,P3,Trung,Lõi,MPLS/VPN,Cảnh báo tự động,Cụm thuê bao,532,4,Bình thường,Dễ,3.1,6,1,1,35.39
+Phần mềm,P4,Trung,Ứng dụng,Ứng dụng nội bộ,Phản ánh khách hàng,Cụm thuê bao,144,3,Bình thường,Khó,7.1,6,1,1,26.92
+Mạng lõi,P4,Trung,Lõi,Internet backbone,Giám sát NMS,Cụm thuê bao,435,3,Mưa,Trung bình,16.2,3,0,1,59.12
+Thiết bị đầu cuối,P3,Bắc,Truy nhập,FTTH,Phản ánh khách hàng,Cụm thuê bao,240,1,Bình thường,Khó,15.8,4,0,1,20.12
+Phần mềm,P3,Nam,Ứng dụng,Ứng dụng nội bộ,Nhân viên kỹ thuật,Cục bộ,6,2,Mưa,Trung bình,14.3,8,0,1,15.01
+Mạng lõi,P4,Bắc,Lõi,Internet backbone,Giám sát NMS,Cục bộ,3,3,Bình thường,Dễ,11.1,7,0,1,29.65
+Đường truyền,P4,Bắc,Truyền dẫn,FTTH,Phản ánh khách hàng,Cụm thuê bao,39,4,Bình thường,Dễ,8.2,6,0,1,47.78
+Mạng lõi,P2,Nam,Lõi,MPLS/VPN,Giám sát NMS,Cục bộ,20,4,Mưa,Dễ,3.5,5,1,1,26.54
+Phần mềm,P3,Bắc,Ứng dụng,Ứng dụng nội bộ,Giám sát NMS,Cục bộ,10,3,Bình thường,Khó,14.8,6,0,1,17.57
+Đường truyền,P4,Nam,Truyền dẫn,MPLS/VPN,Phản ánh khách hàng,Cụm thuê bao,464,4,Mưa,Trung bình,9.2,11,1,1,36.24
+Đường truyền,P4,Trung,Truyền dẫn,FTTH,Phản ánh khách hàng,Cục bộ,21,3,Mưa,Dễ,6.3,5,0,1,34.15
+Mạng lõi,P4,Nam,Lõi,Metro Ethernet,Phản ánh khách hàng,Cục bộ,1,4,Bình thường,Dễ,4.2,10,0,1,27.15
+Mạng lõi,P3,Bắc,Lõi,MPLS/VPN,Giám sát NMS,Liên khu vực,1817,2,Bình thường,Dễ,5.9,7,0,1,32.96
+Đường truyền,P4,Nam,Truyền dẫn,Metro Ethernet,Giám sát NMS,Cục bộ,2,3,Mưa,Dễ,5.1,7,1,1,45.89
+Thiết bị đầu cuối,P4,Bắc,Truy nhập,FTTH,Nhân viên kỹ thuật,Cục bộ,1,3,Bình thường,Trung bình,23.8,5,0,1,18.28
+Phần mềm,P4,Bắc,Ứng dụng,OSS/BSS,Phản ánh khách hàng,Cụm thuê bao,521,5,Bình thường,Dễ,8.7,6,1,1,35.89
+Mạng lõi,P3,Bắc,Lõi,Internet backbone,Giám sát NMS,Cụm thuê bao,440,2,Mưa,Trung bình,17.2,5,0,1,26.63
+Đường truyền,P3,Bắc,Truyền dẫn,Metro Ethernet,Phản ánh khách hàng,Cụm thuê bao,135,3,Mưa,Dễ,5.3,5,0,1,19.71
+Phần mềm,P3,Nam,Ứng dụng,Ứng dụng nội bộ,Phản ánh khách hàng,Cục bộ,4,2,Bình thường,Trung bình,20.4,6,1,1,26.44
+Mạng lõi,P4,Trung,Lõi,Internet backbone,Giám sát NMS,Cụm thuê bao,207,5,Mưa,Dễ,1.7,10,0,1,49.22
+Mạng lõi,P4,Trung,Lõi,Metro Ethernet,Phản ánh khách hàng,Cục bộ,24,4,Bình thường,Dễ,2.3,5,1,1,56.51
+Thiết bị đầu cuối,P4,Bắc,Truy nhập,FTTH,Cảnh báo tự động,Cụm thuê bao,556,2,Bình thường,Trung bình,13.1,5,0,1,118.64
+Đường truyền,P4,Bắc,Truyền dẫn,Metro Ethernet,Cảnh báo tự động,Cụm thuê bao,540,3,Mưa,Dễ,5.5,3,0,1,38.18
+Phần mềm,P3,Nam,Ứng dụng,OSS/BSS,Phản ánh khách hàng,Cục bộ,8,2,Mưa,Trung bình,3.9,4,0,1,13.56
+Mạng lõi,P4,Bắc,Lõi,MPLS/VPN,Giám sát NMS,Cụm thuê bao,35,3,Mưa,Dễ,4.9,6,0,1,44.2
+Thiết bị đầu cuối,P4,Trung,Truy nhập,FTTH,Nhân viên kỹ thuật,Cụm thuê bao,64,1,Bình thường,Trung bình,20.2,3,1,1,20.63
+Phần mềm,P4,Bắc,Ứng dụng,Ứng dụng nội bộ,Giám sát NMS,Cụm thuê bao,74,4,Bình thường,Trung bình,3.9,4,0,1,26.38
+Thiết bị đầu cuối,P3,Bắc,Truy nhập,IPTV,Phản ánh khách hàng,Cụm thuê bao,315,1,Bình thường,Trung bình,3.3,11,0,1,3.22
+Thiết bị đầu cuối,P3,Nam,Truy nhập,FTTH,Nhân viên kỹ thuật,Cục bộ,33,3,Bình thường,Trung bình,38.2,2,1,1,14.62
+Đường truyền,P4,Nam,Truyền dẫn,Metro Ethernet,Cảnh báo tự động,Cục bộ,4,3,Bình thường,Khó,20.0,7,0,1,45.16
+Phần mềm,P4,Trung,Ứng dụng,Cloud,Giám sát NMS,Cục bộ,7,3,Bình thường,Trung bình,8.4,7,0,1,34.71
+Mạng lõi,P3,Trung,Lõi,Internet backbone,Giám sát NMS,Cụm thuê bao,437,4,Bình thường,Trung bình,31.2,3,0,1,21.25
+Mạng lõi,P4,Nam,Lõi,Internet backbone,Giám sát NMS,Cục bộ,1,3,Mưa,Dễ,5.4,7,0,1,39.53
+Thiết bị đầu cuối,P3,Nam,Truy nhập,IPTV,Phản ánh khách hàng,Cụm thuê bao,71,1,Bình thường,Trung bình,25.2,3,1,1,8.24
+Phần mềm,P4,Nam,Ứng dụng,Ứng dụng nội bộ,Cảnh báo tự động,Cục bộ,2,3,Bình thường,Khó,23.4,15,0,1,36.15
+Thiết bị đầu cuối,P4,Bắc,Truy nhập,FTTH,Giám sát NMS,Cụm thuê bao,61,1,Mưa lớn,Trung bình,5.4,11,0,1,17.49
+Thiết bị đầu cuối,P2,Trung,Truy nhập,FTTH,Giám sát NMS,Cụm thuê bao,52,2,Bình thường,Dễ,9.0,7,0,1,6.93
+Phần mềm,P3,Nam,Ứng dụng,Cloud,Nhân viên kỹ thuật,Cục bộ,13,1,Bình thường,Trung bình,5.6,9,0,1,17.49
+Phần mềm,P3,Nam,Ứng dụng,Ứng dụng nội bộ,Phản ánh khách hàng,Cụm thuê bao,154,3,Mưa,Trung bình,16.3,9,0,1,21.0
+Đường truyền,P3,Nam,Truyền dẫn,FTTH,Nhân viên kỹ thuật,Cụm thuê bao,108,3,Bình thường,Trung bình,14.0,9,0,1,16.6
+Mạng lõi,P4,Trung,Lõi,MPLS/VPN,Giám sát NMS,Cục bộ,1,4,Bình thường,Dễ,11.4,7,0,1,46.2
+Mạng lõi,P3,Bắc,Lõi,MPLS/VPN,Giám sát NMS,Cục bộ,26,3,Bình thường,Dễ,4.6,5,1,1,24.27
+Đường truyền,P4,Trung,Truyền dẫn,FTTH,Phản ánh khách hàng,Cục bộ,22,2,Mưa,Trung bình,17.3,1,1,1,31.26
+Phần mềm,P4,Bắc,Ứng dụng,OSS/BSS,Cảnh báo tự động,Cụm thuê bao,368,3,Bình thường,Trung bình,20.5,7,0,1,29.56
+Đường truyền,P4,Trung,Truyền dẫn,Metro Ethernet,Phản ánh khách hàng,Cụm thuê bao,599,3,Mưa,Trung bình,10.8,8,1,1,49.46
+Đường truyền,P4,Bắc,Truyền dẫn,FTTH,Nhân viên kỹ thuật,Cục bộ,5,4,Bình thường,Dễ,2.1,7,0,1,43.32
+Thiết bị đầu cuối,P4,Trung,Truy nhập,Truy nhập doanh nghiệp,Giám sát NMS,Cục bộ,1,1,Mưa,Trung bình,2.7,7,0,1,17.02
+Thiết bị đầu cuối,P1,Nam,Truy nhập,IPTV,Giám sát NMS,Liên khu vực,5656,3,Bình thường,Trung bình,3.2,14,0,1,7.08
+Phần mềm,P3,Nam,Ứng dụng,OSS/BSS,Phản ánh khách hàng,Cục bộ,1,3,Bình thường,Trung bình,2.5,9,0,1,13.19
+Mạng lõi,P3,Nam,Lõi,MPLS/VPN,Nhân viên kỹ thuật,Cục bộ,23,4,Bình thường,Dễ,5.5,8,0,1,34.11
+Đường truyền,P4,Bắc,Truyền dẫn,MPLS/VPN,Nhân viên kỹ thuật,Cục bộ,24,3,Bình thường,Khó,38.2,4,0,1,34.5
+Đường truyền,P4,Nam,Truyền dẫn,MPLS/VPN,Giám sát NMS,Cụm thuê bao,96,4,Mưa,Khó,11.5,7,1,1,28.38
+Phần mềm,P3,Nam,Ứng dụng,OSS/BSS,Phản ánh khách hàng,Cụm thuê bao,49,1,Bình thường,Dễ,1.4,10,0,1,13.24
+Mạng lõi,P4,Bắc,Lõi,MPLS/VPN,Nhân viên kỹ thuật,Cục bộ,33,4,Bình thường,Dễ,4.7,9,0,1,43.26
+Mạng lõi,P4,Bắc,Lõi,Internet backbone,Giám sát NMS,Cục bộ,1,3,Bình thường,Khó,15.9,5,0,1,43.84
+Thiết bị đầu cuối,P3,Nam,Truy nhập,FTTH,Phản ánh khách hàng,Cụm thuê bao,593,2,Bình thường,Dễ,43.7,7,0,1,6.69
+Phần mềm,P4,Nam,Ứng dụng,Ứng dụng nội bộ,Phản ánh khách hàng,Cục bộ,2,2,Bình thường,Dễ,2.7,5,0,1,35.09
+Phần mềm,P3,Trung,Ứng dụng,Ứng dụng nội bộ,Phản ánh khách hàng,Cụm thuê bao,173,3,Bình thường,Trung bình,4.0,2,0,1,31.92
+Mạng lõi,P3,Nam,Lõi,Metro Ethernet,Giám sát NMS,Cụm thuê bao,501,4,Bình thường,Trung bình,42.9,10,0,0,26.37
+Phần mềm,P2,Bắc,Ứng dụng,Ứng dụng nội bộ,Cảnh báo tự động,Cụm thuê bao,86,4,Bình thường,Dễ,2.8,3,0,0,5.7
+Phần mềm,P4,Trung,Ứng dụng,OSS/BSS,Phản ánh khách hàng,Cục bộ,1,1,Mưa lớn,Khó,38.5,4,0,0,28.01
+Phần mềm,P3,Nam,Ứng dụng,OSS/BSS,Giám sát NMS,Cụm thuê bao,254,3,Bình thường,Dễ,24.7,12,0,0,26.6
+Thiết bị đầu cuối,P4,Trung,Truy nhập,IPTV,Phản ánh khách hàng,Cụm thuê bao,451,2,Mưa lớn,Khó,42.9,7,0,0,20.06
+Phần mềm,P4,Trung,Ứng dụng,OSS/BSS,Giám sát NMS,Cục bộ,3,2,Mưa,Trung bình,15.8,3,0,0,18.04
+Phần mềm,P3,Trung,Ứng dụng,Ứng dụng nội bộ,Cảnh báo tự động,Cụm thuê bao,205,4,Bình thường,Trung bình,6.0,5,1,0,20.02
+Đường truyền,P4,Nam,Truyền dẫn,MPLS/VPN,Cảnh báo tự động,Cụm thuê bao,528,3,Bình thường,Dễ,2.8,5,0,0,32.57
+Mạng lõi,P3,Nam,Lõi,Metro Ethernet,Giám sát NMS,Cục bộ,1,5,Bình thường,Trung bình,4.9,5,0,1,19.6
+Thiết bị đầu cuối,P4,Trung,Truy nhập,FTTH,Giám sát NMS,Cục bộ,31,3,Mưa,Dễ,8.0,2,1,1,35.18
+Thiết bị đầu cuối,P2,Nam,Truy nhập,FTTH,Phản ánh khách hàng,Cụm thuê bao,442,1,Mưa,Trung bình,52.3,8,0,1,18.6
+Mạng lõi,P4,Nam,Lõi,Metro Ethernet,Giám sát NMS,Cục bộ,1,3,Mưa,Dễ,35.5,8,0,1,38.64
+Phần mềm,P4,Nam,Ứng dụng,Ứng dụng nội bộ,Phản ánh khách hàng,Cụm thuê bao,83,3,Mưa,Trung bình,4.2,7,0,1,34.69
+Đường truyền,P4,Nam,Truyền dẫn,FTTH,Giám sát NMS,Cục bộ,3,3,Mưa,Trung bình,10.1,9,0,1,23.43
+Đường truyền,P3,Nam,Truyền dẫn,Metro Ethernet,Giám sát NMS,Cụm thuê bao,106,1,Mưa,Trung bình,8.9,10,0,1,41.83
+Mạng lõi,P4,Bắc,Lõi,MPLS/VPN,Giám sát NMS,Cụm thuê bao,148,3,Bình thường,Khó,40.8,4,0,1,41.41
+Thiết bị đầu cuối,P3,Bắc,Truy nhập,FTTH,Phản ánh khách hàng,Cụm thuê bao,494,1,Bình thường,Khó,27.6,11,0,1,21.56
+Mạng lõi,P3,Trung,Lõi,MPLS/VPN,Giám sát NMS,Cụm thuê bao,543,3,Mưa,Khó,21.4,6,0,1,35.82
+Phần mềm,P4,Bắc,Ứng dụng,OSS/BSS,Nhân viên kỹ thuật,Cục bộ,1,4,Bình thường,Dễ,6.6,6,0,1,21.0
+Mạng lõi,P4,Bắc,Lõi,Metro Ethernet,Giám sát NMS,Cục bộ,4,4,Bình thường,Trung bình,16.9,8,0,1,40.47
+Mạng lõi,P2,Nam,Lõi,MPLS/VPN,Giám sát NMS,Cụm thuê bao,38,4,Bình thường,Trung bình,11.6,12,0,1,19.52
+Đường truyền,P3,Bắc,Truyền dẫn,Metro Ethernet,Phản ánh khách hàng,Cụm thuê bao,49,3,Mưa lớn,Trung bình,6.7,5,0,1,29.28
+Phần mềm,P4,Nam,Ứng dụng,Ứng dụng nội bộ,Cảnh báo tự động,Cục bộ,3,2,Mưa,Khó,10.5,4,1,1,28.95
+Thiết bị đầu cuối,P1,Trung,Truy nhập,FTTH,Giám sát NMS,Liên khu vực,4729,2,Bình thường,Trung bình,3.1,2,0,1,12.95
+Mạng lõi,P4,Nam,Lõi,MPLS/VPN,Phản ánh khách hàng,Cục bộ,20,5,Bình thường,Khó,18.9,6,0,1,49.19
+Mạng lõi,P3,Nam,Lõi,MPLS/VPN,Nhân viên kỹ thuật,Cụm thuê bao,381,3,Bình thường,Dễ,3.1,6,0,1,21.02
+Phần mềm,P3,Trung,Ứng dụng,OSS/BSS,Giám sát NMS,Cục bộ,11,5,Bình thường,Trung bình,7.9,2,0,0,15.52
+Phần mềm,P2,Nam,Ứng dụng,Ứng dụng nội bộ,Giám sát NMS,Liên khu vực,1915,3,Mưa,Dễ,6.1,8,0,0,5.9
+Đường truyền,P4,Bắc,Truyền dẫn,FTTH,Giám sát NMS,Cục bộ,13,2,Bình thường,Trung bình,11.7,6,1,0,26.83
+Thiết bị đầu cuối,P4,Nam,Truy nhập,IPTV,Phản ánh khách hàng,Cục bộ,6,2,Bình thường,Dễ,31.8,4,0,0,11.35
+Đường truyền,P4,Bắc,Truyền dẫn,FTTH,Nhân viên kỹ thuật,Cụm thuê bao,136,2,Bình thường,Trung bình,2.3,2,0,0,26.79
+Thiết bị đầu cuối,P2,Trung,Truy nhập,FTTH,Giám sát NMS,Cụm thuê bao,43,2,Mưa,Dễ,10.9,4,0,0,0.5
+Đường truyền,P3,Bắc,Truyền dẫn,FTTH,Phản ánh khách hàng,Cụm thuê bao,44,5,Mưa,Dễ,7.2,7,0,0,32.44
+Mạng lõi,P4,Nam,Lõi,MPLS/VPN,Giám sát NMS,Cụm thuê bao,208,4,Bình thường,Trung bình,7.2,4,1,0,53.1
+Thiết bị đầu cuối,P3,Bắc,Truy nhập,IPTV,Giám sát NMS,Cục bộ,2,4,Mưa,Dễ,2.8,6,0,0,17.27
+Phần mềm,P4,Nam,Ứng dụng,Cloud,Phản ánh khách hàng,Cục bộ,19,2,Mưa lớn,Khó,16.9,11,0,1,46.34
+Thiết bị đầu cuối,P4,Trung,Truy nhập,FTTH,Nhân viên kỹ thuật,Cục bộ,22,2,Bình thường,Trung bình,12.9,10,0,1,17.29
+Mạng lõi,P4,Trung,Lõi,MPLS/VPN,Nhân viên kỹ thuật,Cục bộ,15,4,Bình thường,Dễ,4.2,6,0,1,31.87
+Thiết bị đầu cuối,P4,Nam,Truy nhập,FTTH,Phản ánh khách hàng,Cụm thuê bao,192,3,Mưa,Trung bình,4.1,8,0,1,18.95
+Phần mềm,P4,Nam,Ứng dụng,OSS/BSS,Cảnh báo tự động,Cục bộ,7,3,Bình thường,Dễ,10.5,10,0,1,32.71
+Phần mềm,P4,Nam,Ứng dụng,Ứng dụng nội bộ,Phản ánh khách hàng,Cụm thuê bao,399,2,Mưa,Khó,64.5,9,0,1,31.15
+Mạng lõi,P3,Nam,Lõi,Internet backbone,Giám sát NMS,Cục bộ,1,5,Bình thường,Trung bình,18.6,4,0,1,42.84
+Thiết bị đầu cuối,P3,Nam,Truy nhập,FTTH,Giám sát NMS,Cục bộ,20,1,Mưa,Khó,9.0,6,0,1,24.49
+Đường truyền,P4,Bắc,Truyền dẫn,Metro Ethernet,Phản ánh khách hàng,Cục bộ,20,3,Bình thường,Khó,23.1,5,1,1,38.8
+Thiết bị đầu cuối,P3,Trung,Truy nhập,Truy nhập doanh nghiệp,Phản ánh khách hàng,Cụm thuê bao,108,3,Mưa,Dễ,5.3,5,0,1,6.59
+Đường truyền,P4,Bắc,Truyền dẫn,Metro Ethernet,Phản ánh khách hàng,Cục bộ,28,4,Mưa,Trung bình,5.0,2,1,1,32.65
+Thiết bị đầu cuối,P4,Nam,Truy nhập,IPTV,Giám sát NMS,Cục bộ,20,1,Bình thường,Khó,34.4,9,0,1,11.86
+Mạng lõi,P3,Nam,Lõi,Internet backbone,Giám sát NMS,Cục bộ,9,3,Mưa lớn,Khó,35.2,5,1,1,58.64
+Mạng lõi,P2,Nam,Lõi,MPLS/VPN,Giám sát NMS,Cụm thuê bao,418,3,Bình thường,Trung bình,15.2,2,1,0,18.24
+Thiết bị đầu cuối,P3,Nam,Truy nhập,IPTV,Phản ánh khách hàng,Liên khu vực,647,1,Bình thường,Khó,25.9,5,0,0,8.84
+Mạng lõi,P3,Trung,Lõi,MPLS/VPN,Giám sát NMS,Cụm thuê bao,171,4,Bình thường,Trung bình,16.5,4,0,0,25.29
+Thiết bị đầu cuối,P4,Nam,Truy nhập,IPTV,Phản ánh khách hàng,Cục bộ,7,1,Bình thường,Trung bình,3.2,2,0,0,19.21
+Thiết bị đầu cuối,P4,Trung,Truy nhập,FTTH,Giám sát NMS,Cụm thuê bao,87,2,Bình thường,Trung bình,18.4,5,0,0,23.5
+Mạng lõi,P4,Bắc,Lõi,MPLS/VPN,Giám sát NMS,Cụm thuê bao,42,4,Bình thường,Dễ,3.7,5,0,0,44.63
+Phần mềm,P4,Bắc,Ứng dụng,OSS/BSS,Giám sát NMS,Cục bộ,21,3,Bình thường,Trung bình,19.3,6,0,0,19.86
+Mạng lõi,P4,Nam,Lõi,Metro Ethernet,Giám sát NMS,Cụm thuê bao,79,5,Mưa lớn,Dễ,2.7,10,0,0,38.59
+Mạng lõi,P2,Trung,Lõi,Internet backbone,Phản ánh khách hàng,Liên khu vực,2039,4,Bình thường,Khó,18.2,1,1,0,26.24
+Đường truyền,P3,Trung,Truyền dẫn,Metro Ethernet,Nhân viên kỹ thuật,Cụm thuê bao,226,5,Mưa,Trung bình,10.2,6,1,0,48.11
+Đường truyền,P3,Trung,Truyền dẫn,FTTH,Giám sát NMS,Cụm thuê bao,384,4,Bình thường,Khó,44.9,6,1,0,36.15
+Đường truyền,P3,Nam,Truyền dẫn,MPLS/VPN,Giám sát NMS,Cụm thuê bao,70,3,Bình thường,Trung bình,1.9,8,1,0,15.94
+Phần mềm,P4,Trung,Ứng dụng,Ứng dụng nội bộ,Phản ánh khách hàng,Cục bộ,32,4,Bình thường,Dễ,4.1,4,0,0,26.2
+Mạng lõi,P4,Bắc,Lõi,Metro Ethernet,Cảnh báo tự động,Cục bộ,32,4,Bình thường,Dễ,8.8,3,0,1,33.56
+Đường truyền,P3,Nam,Truyền dẫn,MPLS/VPN,Giám sát NMS,Cụm thuê bao,110,3,Mưa,Trung bình,3.7,6,1,1,28.8
+Đường truyền,P4,Bắc,Truyền dẫn,FTTH,Phản ánh khách hàng,Cụm thuê bao,174,3,Bình thường,Dễ,2.5,9,0,1,43.85
+Đường truyền,P3,Bắc,Truyền dẫn,FTTH,Cảnh báo tự động,Cụm thuê bao,321,5,Bình thường,Khó,10.9,8,0,1,41.56
+Đường truyền,P3,Bắc,Truyền dẫn,MPLS/VPN,Phản ánh khách hàng,Cụm thuê bao,227,2,Mưa,Trung bình,20.7,6,0,1,15.89
+Thiết bị đầu cuối,P3,Bắc,Truy nhập,FTTH,Giám sát NMS,Cụm thuê bao,146,4,Bình thường,Trung bình,9.0,9,1,1,25.65
+Phần mềm,P4,Trung,Ứng dụng,OSS/BSS,Phản ánh khách hàng,Cục bộ,29,5,Mưa,Trung bình,4.6,3,0,1,34.25
+Thiết bị đầu cuối,P3,Nam,Truy nhập,Truy nhập doanh nghiệp,Phản ánh khách hàng,Cụm thuê bao,314,3,Mưa,Trung bình,10.2,9,0,1,12.6
+Thiết bị đầu cuối,P4,Bắc,Truy nhập,FTTH,Phản ánh khách hàng,Cụm thuê bao,72,3,Bình thường,Trung bình,11.5,6,0,1,19.1
+Đường truyền,P4,Nam,Truyền dẫn,Metro Ethernet,Cảnh báo tự động,Cụm thuê bao,290,3,Mưa,Khó,3.4,4,1,1,35.69
+Thiết bị đầu cuối,P2,Trung,Truy nhập,FTTH,Giám sát NMS,Liên khu vực,755,2,Mưa,Dễ,2.6,6,0,1,18.25
+Thiết bị đầu cuối,P3,Trung,Truy nhập,FTTH,Cảnh báo tự động,Cụm thuê bao,164,3,Bình thường,Khó,23.9,5,0,1,23.84
+Thiết bị đầu cuối,P3,Bắc,Truy nhập,IPTV,Giám sát NMS,Cục bộ,32,2,Mưa,Dễ,4.6,12,0,1,9.49
+Phần mềm,P4,Nam,Ứng dụng,OSS/BSS,Cảnh báo tự động,Cục bộ,2,3,Bình thường,Dễ,13.1,8,0,1,33.24
+Thiết bị đầu cuối,P3,Trung,Truy nhập,FTTH,Giám sát NMS,Cục bộ,1,2,Bình thường,Khó,12.7,5,0,1,20.15
+Thiết bị đầu cuối,P4,Bắc,Truy nhập,FTTH,Phản ánh khách hàng,Cục bộ,28,3,Bình thường,Khó,13.6,4,1,0,33.56
+Mạng lõi,P3,Bắc,Lõi,Internet backbone,Giám sát NMS,Cục bộ,1,3,Bình thường,Dễ,2.9,4,0,0,20.18
+Mạng lõi,P4,Nam,Lõi,Internet backbone,Cảnh báo tự động,Cụm thuê bao,125,4,Mưa,Trung bình,11.9,7,0,0,38.91
+Mạng lõi,P3,Nam,Lõi,Internet backbone,Giám sát NMS,Cụm thuê bao,292,5,Bình thường,Trung bình,10.7,5,0,0,28.11
+Thiết bị đầu cuối,P4,Trung,Truy nhập,IPTV,Phản ánh khách hàng,Cục bộ,6,1,Mưa,Dễ,2.8,6,0,0,16.15
+Đường truyền,P4,Bắc,Truyền dẫn,Metro Ethernet,Cảnh báo tự động,Cụm thuê bao,446,3,Bình thường,Trung bình,1.0,3,1,0,38.39
+Đường truyền,P3,Bắc,Truyền dẫn,Metro Ethernet,Phản ánh khách hàng,Cục bộ,10,4,Bình thường,Dễ,7.6,2,1,0,17.01
+Thiết bị đầu cuối,P4,Bắc,Truy nhập,Truy nhập doanh nghiệp,Giám sát NMS,Cục bộ,1,2,Bình thường,Dễ,3.1,3,0,0,0.85
+Phần mềm,P4,Bắc,Ứng dụng,OSS/BSS,Phản ánh khách hàng,Cục bộ,1,3,Mưa,Khó,18.7,9,0,0,23.74
+Phần mềm,P4,Bắc,Ứng dụng,Cloud,Giám sát NMS,Cục bộ,14,2,Bình thường,Trung bình,11.2,3,0,0,22.48
+Phần mềm,P3,Bắc,Ứng dụng,Cloud,Giám sát NMS,Cục bộ,8,3,Mưa,Dễ,1.6,5,0,0,5.28
+Phần mềm,P3,Bắc,Ứng dụng,OSS/BSS,Cảnh báo tự động,Cục bộ,5,3,Bình thường,Trung bình,3.4,6,0,0,9.43
+Đường truyền,P4,Trung,Truyền dẫn,Metro Ethernet,Phản ánh khách hàng,Cụm thuê bao,154,4,Bình thường,Dễ,3.0,5,0,0,28.9
+Phần mềm,P3,Bắc,Ứng dụng,OSS/BSS,Phản ánh khách hàng,Cụm thuê bao,141,2,Bình thường,Dễ,41.4,3,0,0,20.66
+Thiết bị đầu cuối,P4,Trung,Truy nhập,IPTV,Giám sát NMS,Cụm thuê bao,155,1,Bình thường,Khó,18.8,9,1,1,20.16
+Mạng lõi,P2,Bắc,Lõi,MPLS/VPN,Cảnh báo tự động,Liên khu vực,839,3,Bình thường,Dễ,4.1,5,0,1,20.49
+Mạng lõi,P4,Trung,Lõi,MPLS/VPN,Giám sát NMS,Cục bộ,6,3,Bình thường,Dễ,2.8,3,0,1,43.53
+Mạng lõi,P3,Bắc,Lõi,Internet backbone,Giám sát NMS,Cục bộ,9,4,Bình thường,Trung bình,18.5,3,1,1,29.26
+Phần mềm,P4,Nam,Ứng dụng,OSS/BSS,Nhân viên kỹ thuật,Cục bộ,12,5,Bình thường,Dễ,4.2,10,0,1,36.26
+Phần mềm,P3,Nam,Ứng dụng,OSS/BSS,Phản ánh khách hàng,Cụm thuê bao,264,3,Mưa,Dễ,8.7,9,0,1,19.31
+Mạng lõi,P3,Bắc,Lõi,Metro Ethernet,Cảnh báo tự động,Cục bộ,2,4,Bình thường,Dễ,4.5,7,0,1,39.95
+Thiết bị đầu cuối,P4,Nam,Truy nhập,FTTH,Cảnh báo tự động,Cục bộ,2,2,Mưa,Trung bình,17.2,5,0,1,34.27
+Mạng lõi,P3,Nam,Lõi,Metro Ethernet,Phản ánh khách hàng,Cụm thuê bao,255,2,Bình thường,Trung bình,9.5,8,0,1,18.6
+Phần mềm,P4,Trung,Ứng dụng,OSS/BSS,Phản ánh khách hàng,Cục bộ,13,4,Bình thường,Trung bình,11.1,5,0,1,34.78
+Đường truyền,P3,Nam,Truyền dẫn,Metro Ethernet,Phản ánh khách hàng,Cục bộ,1,3,Mưa,Dễ,3.0,9,0,1,17.8
+Phần mềm,P4,Bắc,Ứng dụng,OSS/BSS,Giám sát NMS,Cục bộ,15,2,Bình thường,Trung bình,54.2,10,0,1,36.8
+Đường truyền,P3,Trung,Truyền dẫn,FTTH,Cảnh báo tự động,Cục bộ,10,4,Bình thường,Dễ,23.1,5,1,1,28.23
+Phần mềm,P3,Nam,Ứng dụng,Cloud,Giám sát NMS,Cụm thuê bao,102,3,Mưa,Dễ,2.2,8,1,1,32.38
+Mạng lõi,P3,Nam,Lõi,Internet backbone,Phản ánh khách hàng,Cục bộ,7,5,Bình thường,Khó,27.2,12,1,1,48.19
+Đường truyền,P2,Nam,Truyền dẫn,Metro Ethernet,Cảnh báo tự động,Cụm thuê bao,110,4,Bình thường,Dễ,3.6,5,0,0,6.68
+Phần mềm,P3,Nam,Ứng dụng,Ứng dụng nội bộ,Giám sát NMS,Cục bộ,6,3,Bình thường,Trung bình,6.7,4,0,0,15.09
+Đường truyền,P3,Trung,Truyền dẫn,FTTH,Giám sát NMS,Cụm thuê bao,186,3,Bình thường,Khó,21.8,5,1,0,29.51
+Mạng lõi,P3,Bắc,Lõi,Internet backbone,Giám sát NMS,Cụm thuê bao,39,4,Bình thường,Trung bình,12.5,3,0,0,34.91
+Mạng lõi,P3,Trung,Lõi,Metro Ethernet,Giám sát NMS,Cụm thuê bao,50,5,Mưa,Dễ,4.0,4,0,0,35.07
+Đường truyền,P3,Bắc,Truyền dẫn,MPLS/VPN,Giám sát NMS,Cụm thuê bao,246,3,Bình thường,Dễ,2.1,5,0,0,28.99
+Đường truyền,P4,Trung,Truyền dẫn,Metro Ethernet,Phản ánh khách hàng,Cụm thuê bao,542,2,Bình thường,Trung bình,9.5,6,0,0,40.68
+Đường truyền,P3,Bắc,Truyền dẫn,Metro Ethernet,Giám sát NMS,Cụm thuê bao,122,2,Bình thường,Trung bình,9.9,0,0,0,23.47
+Phần mềm,P4,Trung,Ứng dụng,Ứng dụng nội bộ,Giám sát NMS,Cục bộ,29,2,Mưa lớn,Khó,19.5,1,0,0,124.76
+Đường truyền,P4,Nam,Truyền dẫn,FTTH,Giám sát NMS,Cụm thuê bao,507,5,Bình thường,Dễ,3.1,9,0,0,49.94
+Đường truyền,P3,Bắc,Truyền dẫn,FTTH,Cảnh báo tự động,Cụm thuê bao,405,3,Bình thường,Khó,16.3,4,0,0,18.63
+Đường truyền,P4,Bắc,Truyền dẫn,MPLS/VPN,Nhân viên kỹ thuật,Cục bộ,4,3,Bình thường,Dễ,2.7,2,0,0,29.97
+Thiết bị đầu cuối,P4,Bắc,Truy nhập,FTTH,Nhân viên kỹ thuật,Cụm thuê bao,427,2,Bình thường,Dễ,2.8,3,0,0,2.45
+Thiết bị đầu cuối,P3,Nam,Truy nhập,IPTV,Phản ánh khách hàng,Liên khu vực,822,3,Bình thường,Trung bình,12.5,7,0,0,24.17
+Phần mềm,P2,Trung,Ứng dụng,Cloud,Giám sát NMS,Cụm thuê bao,82,2,Bình thường,Khó,9.6,8,0,1,25.15
+Thiết bị đầu cuối,P4,Bắc,Truy nhập,FTTH,Nhân viên kỹ thuật,Cụm thuê bao,548,3,Bình thường,Dễ,2.8,4,1,1,35.44
+Thiết bị đầu cuối,P3,Bắc,Truy nhập,FTTH,Nhân viên kỹ thuật,Cụm thuê bao,399,1,Mưa,Trung bình,9.7,5,0,1,4.67
+Mạng lõi,P4,Nam,Lõi,Metro Ethernet,Giám sát NMS,Cục bộ,1,3,Bình thường,Trung bình,6.1,6,0,1,49.47
+Thiết bị đầu cuối,P3,Bắc,Truy nhập,IPTV,Phản ánh khách hàng,Cụm thuê bao,230,2,Bình thường,Trung bình,29.6,7,0,1,0.5
+Phần mềm,P1,Nam,Ứng dụng,Ứng dụng nội bộ,Cảnh báo tự động,Liên khu vực,2974,3,Mưa lớn,Khó,4.1,5,1,1,28.48
+Mạng lõi,P3,Nam,Lõi,Metro Ethernet,Giám sát NMS,Cụm thuê bao,52,3,Bình thường,Trung bình,9.3,9,0,1,27.26
+Mạng lõi,P4,Bắc,Lõi,MPLS/VPN,Giám sát NMS,Cục bộ,1,3,Bình thường,Khó,36.5,10,1,1,52.11
+Phần mềm,P3,Bắc,Ứng dụng,OSS/BSS,Phản ánh khách hàng,Cụm thuê bao,77,4,Bình thường,Trung bình,16.2,7,0,1,25.22
+Thiết bị đầu cuối,P4,Trung,Truy nhập,FTTH,Phản ánh khách hàng,Cụm thuê bao,300,2,Mưa lớn,Trung bình,16.7,4,0,1,36.77
+Mạng lõi,P4,Bắc,Lõi,Metro Ethernet,Giám sát NMS,Cụm thuê bao,296,3,Bình thường,Trung bình,11.2,2,0,1,48.46
+Phần mềm,P3,Bắc,Ứng dụng,OSS/BSS,Giám sát NMS,Cục bộ,1,3,Bình thường,Trung bình,1.5,11,0,1,25.95
+Phần mềm,P4,Trung,Ứng dụng,Cloud,Phản ánh khách hàng,Cụm thuê bao,41,1,Bình thường,Dễ,2.5,9,0,1,29.29
+Thiết bị đầu cuối,P3,Trung,Truy nhập,FTTH,Nhân viên kỹ thuật,Cục bộ,4,3,Mưa,Dễ,3.3,6,0,1,14.59
+Thiết bị đầu cuối,P3,Bắc,Truy nhập,Truy nhập doanh nghiệp,Phản ánh khách hàng,Cục bộ,1,2,Bình thường,Dễ,4.1,7,0,1,10.99
+Phần mềm,P3,Bắc,Ứng dụng,Ứng dụng nội bộ,Nhân viên kỹ thuật,Cụm thuê bao,131,4,Bình thường,Dễ,4.2,4,0,1,12.96
+Phần mềm,P4,Nam,Ứng dụng,OSS/BSS,Phản ánh khách hàng,Cục bộ,5,5,Bình thường,Khó,26.3,5,0,1,40.25
+Đường truyền,P1,Nam,Truyền dẫn,FTTH,Phản ánh khách hàng,Liên khu vực,4699,4,Bình thường,Dễ,2.5,9,0,1,30.39
+Thiết bị đầu cuối,P2,Nam,Truy nhập,FTTH,Giám sát NMS,Liên khu vực,1446,1,Mưa,Dễ,3.6,4,0,1,10.99
+Đường truyền,P3,Nam,Truyền dẫn,FTTH,Phản ánh khách hàng,Cụm thuê bao,78,2,Bình thường,Dễ,16.8,7,1,1,141.15
+Đường truyền,P3,Nam,Truyền dẫn,FTTH,Phản ánh khách hàng,Cụm thuê bao,86,4,Mưa,Trung bình,15.4,5,0,1,32.56
+Thiết bị đầu cuối,P4,Trung,Truy nhập,FTTH,Nhân viên kỹ thuật,Cục bộ,9,3,Bình thường,Dễ,2.2,5,0,1,19.45
+Phần mềm,P3,Nam,Ứng dụng,Ứng dụng nội bộ,Phản ánh khách hàng,Cụm thuê bao,266,3,Mưa,Dễ,5.4,7,0,1,25.38
+Thiết bị đầu cuối,P3,Trung,Truy nhập,FTTH,Giám sát NMS,Cụm thuê bao,348,1,Mưa,Khó,32.8,15,0,1,33.36
+Đường truyền,P4,Trung,Truyền dẫn,Metro Ethernet,Giám sát NMS,Cụm thuê bao,111,4,Bình thường,Trung bình,21.1,7,0,1,33.58
+Mạng lõi,P4,Bắc,Lõi,Metro Ethernet,Giám sát NMS,Cục bộ,5,3,Mưa,Dễ,3.1,3,0,1,36.43
+Mạng lõi,P1,Nam,Lõi,Internet backbone,Cảnh báo tự động,Liên khu vực,1687,4,Mưa lớn,Khó,43.4,8,0,1,36.86
+Thiết bị đầu cuối,P3,Trung,Truy nhập,FTTH,Giám sát NMS,Cụm thuê bao,94,1,Mưa lớn,Khó,14.3,6,0,1,25.33
+Đường truyền,P4,Bắc,Truyền dẫn,FTTH,Phản ánh khách hàng,Cục bộ,1,3,Mưa,Dễ,4.9,5,1,1,39.89
+Phần mềm,P3,Trung,Ứng dụng,OSS/BSS,Cảnh báo tự động,Cục bộ,18,3,Bình thường,Trung bình,13.9,9,0,1,35.51
+Đường truyền,P3,Nam,Truyền dẫn,MPLS/VPN,Nhân viên kỹ thuật,Cục bộ,1,2,Mưa,Trung bình,36.5,9,0,1,33.37
+Thiết bị đầu cuối,P4,Trung,Truy nhập,FTTH,Phản ánh khách hàng,Cục bộ,4,3,Bình thường,Khó,35.6,8,0,1,19.42
+Phần mềm,P3,Bắc,Ứng dụng,OSS/BSS,Giám sát NMS,Cục bộ,5,3,Bình thường,Trung bình,3.8,3,0,1,25.71
+Thiết bị đầu cuối,P3,Trung,Truy nhập,FTTH,Cảnh báo tự động,Liên khu vực,1991,1,Mưa lớn,Trung bình,3.8,7,0,1,9.55
+Thiết bị đầu cuối,P4,Bắc,Truy nhập,FTTH,Giám sát NMS,Cục bộ,5,2,Mưa,Trung bình,6.6,4,1,1,30.6
+Phần mềm,P4,Nam,Ứng dụng,Cloud,Phản ánh khách hàng,Cục bộ,4,3,Mưa,Khó,3.2,8,1,1,41.01
+Mạng lõi,P3,Trung,Lõi,MPLS/VPN,Nhân viên kỹ thuật,Cụm thuê bao,89,4,Mưa,Khó,25.7,6,1,1,49.09
+Đường truyền,P3,Bắc,Truyền dẫn,MPLS/VPN,Phản ánh khách hàng,Cục bộ,3,2,Bình thường,Dễ,2.9,2,0,1,30.2
+Đường truyền,P2,Nam,Truyền dẫn,FTTH,Cảnh báo tự động,Cụm thuê bao,302,2,Mưa lớn,Khó,33.7,11,0,1,38.0
+Mạng lõi,P3,Trung,Lõi,Metro Ethernet,Giám sát NMS,Cụm thuê bao,360,5,Bình thường,Trung bình,14.3,3,0,1,27.88
+Phần mềm,P3,Bắc,Ứng dụng,OSS/BSS,Phản ánh khách hàng,Cục bộ,4,4,Bình thường,Trung bình,25.7,7,0,1,19.24
+Đường truyền,P1,Bắc,Truyền dẫn,Metro Ethernet,Nhân viên kỹ thuật,Liên khu vực,2448,3,Mưa,Dễ,2.0,6,0,1,27.01
+Mạng lõi,P3,Trung,Lõi,Metro Ethernet,Giám sát NMS,Cụm thuê bao,216,4,Bình thường,Dễ,3.7,7,1,1,25.67
+Mạng lõi,P1,Nam,Lõi,Metro Ethernet,Giám sát NMS,Cụm thuê bao,554,5,Bình thường,Trung bình,6.8,8,1,1,54.67
+Mạng lõi,P3,Bắc,Lõi,MPLS/VPN,Phản ánh khách hàng,Cục bộ,2,4,Mưa,Dễ,6.9,6,1,1,24.05
+Thiết bị đầu cuối,P4,Trung,Truy nhập,Truy nhập doanh nghiệp,Giám sát NMS,Cục bộ,1,3,Bình thường,Trung bình,4.2,3,0,1,11.07
+Mạng lõi,P4,Bắc,Lõi,MPLS/VPN,Cảnh báo tự động,Cục bộ,8,3,Mưa,Dễ,4.7,5,0,1,30.42
+Đường truyền,P4,Trung,Truyền dẫn,Metro Ethernet,Giám sát NMS,Cục bộ,2,3,Mưa lớn,Khó,16.5,8,0,1,55.46
+Phần mềm,P4,Nam,Ứng dụng,Ứng dụng nội bộ,Cảnh báo tự động,Cục bộ,4,4,Mưa,Dễ,23.8,5,0,1,42.16
+Đường truyền,P4,Bắc,Truyền dẫn,Metro Ethernet,Giám sát NMS,Cục bộ,4,2,Bình thường,Khó,30.6,8,1,1,36.78
+Phần mềm,P4,Nam,Ứng dụng,Ứng dụng nội bộ,Nhân viên kỹ thuật,Cục bộ,1,2,Mưa,Trung bình,13.8,4,0,1,31.07
+Đường truyền,P4,Bắc,Truyền dẫn,Metro Ethernet,Nhân viên kỹ thuật,Cục bộ,35,2,Bình thường,Khó,22.0,4,0,1,23.64
+Thiết bị đầu cuối,P4,Nam,Truy nhập,FTTH,Cảnh báo tự động,Cụm thuê bao,357,1,Bình thường,Dễ,3.8,6,0,1,18.48
+Đường truyền,P1,Nam,Truyền dẫn,Metro Ethernet,Nhân viên kỹ thuật,Liên khu vực,4454,4,Mưa lớn,Khó,11.8,9,1,1,28.71
+Mạng lõi,P2,Trung,Lõi,Metro Ethernet,Giám sát NMS,Cụm thuê bao,75,3,Bình thường,Trung bình,7.4,11,1,1,37.47
+Mạng lõi,P3,Bắc,Lõi,Metro Ethernet,Giám sát NMS,Cụm thuê bao,78,4,Mưa,Dễ,3.3,11,0,1,32.95
+Mạng lõi,P2,Bắc,Lõi,MPLS/VPN,Phản ánh khách hàng,Cụm thuê bao,76,2,Mưa,Dễ,11.4,5,0,1,12.58
+Phần mềm,P3,Nam,Ứng dụng,Ứng dụng nội bộ,Giám sát NMS,Liên khu vực,1288,3,Bình thường,Dễ,3.0,10,0,1,11.47
+Đường truyền,P4,Trung,Truyền dẫn,FTTH,Phản ánh khách hàng,Cụm thuê bao,395,3,Mưa lớn,Trung bình,9.4,4,0,1,37.91
+Thiết bị đầu cuối,P4,Nam,Truy nhập,FTTH,Giám sát NMS,Cục bộ,1,2,Bình thường,Dễ,6.8,5,0,1,20.35
+Đường truyền,P3,Nam,Truyền dẫn,MPLS/VPN,Nhân viên kỹ thuật,Cục bộ,1,4,Bình thường,Khó,19.2,5,1,1,44.05
+Đường truyền,P4,Nam,Truyền dẫn,Metro Ethernet,Giám sát NMS,Cục bộ,23,3,Mưa,Trung bình,18.4,6,0,1,44.27
+Mạng lõi,P4,Nam,Lõi,Metro Ethernet,Giám sát NMS,Cục bộ,2,5,Mưa,Trung bình,20.6,7,0,1,49.43
+Phần mềm,P3,Bắc,Ứng dụng,OSS/BSS,Cảnh báo tự động,Cụm thuê bao,148,2,Bình thường,Khó,6.4,4,0,1,19.9
+Mạng lõi,P4,Nam,Lõi,MPLS/VPN,Giám sát NMS,Cụm thuê bao,406,4,Mưa,Trung bình,18.3,8,1,0,64.68
+Đường truyền,P3,Bắc,Truyền dẫn,MPLS/VPN,Nhân viên kỹ thuật,Cụm thuê bao,519,3,Bình thường,Dễ,25.5,7,0,0,36.12
+Đường truyền,P3,Trung,Truyền dẫn,FTTH,Phản ánh khách hàng,Cụm thuê bao,236,3,Mưa,Khó,7.2,3,0,0,35.71
+Phần mềm,P3,Nam,Ứng dụng,Ứng dụng nội bộ,Giám sát NMS,Cục bộ,1,3,Mưa,Trung bình,8.4,12,0,0,11.56
+Mạng lõi,P4,Trung,Lõi,Internet backbone,Giám sát NMS,Cụm thuê bao,420,4,Bình thường,Trung bình,34.9,3,0,0,33.55
+Thiết bị đầu cuối,P4,Nam,Truy nhập,FTTH,Cảnh báo tự động,Cục bộ,2,1,Bình thường,Trung bình,7.4,6,1,0,33.68
+Đường truyền,P3,Bắc,Truyền dẫn,FTTH,Giám sát NMS,Cụm thuê bao,477,3,Bình thường,Dễ,9.3,6,1,1,18.27
+Đường truyền,P3,Nam,Truyền dẫn,MPLS/VPN,Giám sát NMS,Cục bộ,6,3,Mưa,Khó,20.8,6,0,1,30.16
+Thiết bị đầu cuối,P4,Nam,Truy nhập,FTTH,Cảnh báo tự động,Cục bộ,1,2,Bình thường,Khó,50.8,6,0,1,30.33
+Phần mềm,P4,Nam,Ứng dụng,OSS/BSS,Phản ánh khách hàng,Cục bộ,1,1,Mưa,Dễ,21.1,7,0,1,17.33
+Đường truyền,P3,Bắc,Truyền dẫn,Metro Ethernet,Giám sát NMS,Cụm thuê bao,395,2,Bình thường,Dễ,13.6,8,1,1,32.95
+Phần mềm,P4,Bắc,Ứng dụng,Cloud,Phản ánh khách hàng,Cục bộ,2,2,Mưa,Khó,16.0,5,0,1,27.17
+Phần mềm,P4,Bắc,Ứng dụng,Cloud,Giám sát NMS,Cục bộ,12,3,Bình thường,Trung bình,11.9,2,0,1,16.16
+Mạng lõi,P4,Bắc,Lõi,Internet backbone,Giám sát NMS,Cục bộ,16,4,Bình thường,Trung bình,2.2,8,1,1,47.8
+Phần mềm,P4,Bắc,Ứng dụng,Ứng dụng nội bộ,Nhân viên kỹ thuật,Cục bộ,1,3,Bình thường,Trung bình,7.6,8,0,1,15.24
+Thiết bị đầu cuối,P4,Trung,Truy nhập,IPTV,Cảnh báo tự động,Cục bộ,32,1,Mưa lớn,Dễ,5.0,8,0,1,14.52
+Mạng lõi,P1,Trung,Lõi,Internet backbone,Phản ánh khách hàng,Liên khu vực,2339,3,Mưa,Khó,6.6,6,0,1,24.79
+Mạng lõi,P3,Bắc,Lõi,MPLS/VPN,Giám sát NMS,Cụm thuê bao,463,5,Mưa lớn,Dễ,5.3,6,1,1,35.53
+Phần mềm,P4,Bắc,Ứng dụng,OSS/BSS,Phản ánh khách hàng,Cục bộ,1,4,Bình thường,Trung bình,1.8,6,0,1,35.89
+Đường truyền,P4,Bắc,Truyền dẫn,Metro Ethernet,Phản ánh khách hàng,Cục bộ,3,4,Bình thường,Dễ,2.2,1,0,1,34.39
+Thiết bị đầu cuối,P3,Bắc,Truy nhập,FTTH,Phản ánh khách hàng,Cụm thuê bao,293,2,Bình thường,Trung bình,10.7,8,0,1,37.67
+Đường truyền,P3,Trung,Truyền dẫn,MPLS/VPN,Giám sát NMS,Cụm thuê bao,48,3,Mưa,Trung bình,5.8,4,0,1,9.53
+Thiết bị đầu cuối,P4,Trung,Truy nhập,FTTH,Phản ánh khách hàng,Cụm thuê bao,510,1,Bình thường,Trung bình,1.4,9,1,1,15.87
+Phần mềm,P3,Bắc,Ứng dụng,Ứng dụng nội bộ,Nhân viên kỹ thuật,Cục bộ,3,3,Bình thường,Khó,28.8,10,1,1,40.14
+Phần mềm,P4,Nam,Ứng dụng,Ứng dụng nội bộ,Cảnh báo tự động,Cục bộ,35,2,Mưa,Trung bình,9.2,6,0,1,37.28
+Phần mềm,P4,Nam,Ứng dụng,OSS/BSS,Phản ánh khách hàng,Cục bộ,1,3,Mưa,Dễ,3.1,9,0,1,31.75
+Thiết bị đầu cuối,P4,Nam,Truy nhập,FTTH,Nhân viên kỹ thuật,Cục bộ,3,2,Mưa,Trung bình,5.8,5,0,1,26.05
+Mạng lõi,P3,Bắc,Lõi,Internet backbone,Phản ánh khách hàng,Cụm thuê bao,96,4,Mưa lớn,Trung bình,7.3,8,0,1,54.45
+Đường truyền,P3,Nam,Truyền dẫn,FTTH,Cảnh báo tự động,Liên khu vực,1026,4,Mưa,Trung bình,17.8,6,0,0,32.17
+Mạng lõi,P4,Bắc,Lõi,MPLS/VPN,Giám sát NMS,Liên khu vực,759,5,Bình thường,Trung bình,24.2,7,1,0,48.55
+Mạng lõi,P4,Bắc,Lõi,Metro Ethernet,Cảnh báo tự động,Cục bộ,3,5,Bình thường,Trung bình,29.3,5,0,0,38.32
+Đường truyền,P4,Nam,Truyền dẫn,FTTH,Giám sát NMS,Cục bộ,9,4,Mưa,Dễ,21.6,0,0,0,38.59
+Mạng lõi,P2,Nam,Lõi,Metro Ethernet,Giám sát NMS,Liên khu vực,609,4,Mưa,Dễ,3.6,4,1,0,35.76
+Phần mềm,P4,Bắc,Ứng dụng,OSS/BSS,Nhân viên kỹ thuật,Cục bộ,3,4,Mưa lớn,Dễ,3.6,1,0,0,21.37
+Phần mềm,P3,Nam,Ứng dụng,Cloud,Phản ánh khách hàng,Cụm thuê bao,36,2,Mưa,Trung bình,21.4,6,0,0,19.57
+Đường truyền,P4,Nam,Truyền dẫn,MPLS/VPN,Phản ánh khách hàng,Cục bộ,3,3,Bình thường,Dễ,16.9,4,0,0,33.16
+Mạng lõi,P3,Trung,Lõi,MPLS/VPN,Giám sát NMS,Cục bộ,9,3,Bình thường,Dễ,6.7,2,1,0,26.75
+Thiết bị đầu cuối,P4,Bắc,Truy nhập,FTTH,Phản ánh khách hàng,Cục bộ,5,2,Bình thường,Khó,14.5,3,0,0,20.11
+Phần mềm,P3,Trung,Ứng dụng,OSS/BSS,Giám sát NMS,Cục bộ,3,3,Bình thường,Dễ,5.3,7,0,0,18.23
+Phần mềm,P3,Trung,Ứng dụng,Ứng dụng nội bộ,Phản ánh khách hàng,Cụm thuê bao,103,3,Bình thường,Dễ,5.5,4,0,0,14.68
+Thiết bị đầu cuối,P3,Nam,Truy nhập,IPTV,Giám sát NMS,Cụm thuê bao,213,2,Bình thường,Khó,13.8,4,0,1,7.46
+Mạng lõi,P4,Trung,Lõi,Metro Ethernet,Giám sát NMS,Cục bộ,19,4,Mưa lớn,Trung bình,14.9,5,0,1,48.21
+Thiết bị đầu cuối,P3,Trung,Truy nhập,FTTH,Cảnh báo tự động,Cục bộ,6,1,Mưa,Dễ,7.0,7,0,1,7.92
+Mạng lõi,P3,Bắc,Lõi,Metro Ethernet,Giám sát NMS,Cụm thuê bao,361,4,Mưa lớn,Khó,38.3,6,0,1,41.5
+Đường truyền,P4,Bắc,Truyền dẫn,Metro Ethernet,Nhân viên kỹ thuật,Cụm thuê bao,241,2,Mưa lớn,Trung bình,20.8,8,0,1,47.55
+Đường truyền,P3,Nam,Truyền dẫn,Metro Ethernet,Phản ánh khách hàng,Cụm thuê bao,233,4,Mưa lớn,Trung bình,8.2,9,0,1,33.61
+Đường truyền,P4,Bắc,Truyền dẫn,Metro Ethernet,Nhân viên kỹ thuật,Cục bộ,23,4,Bình thường,Trung bình,2.5,7,0,1,43.37
+Mạng lõi,P3,Bắc,Lõi,MPLS/VPN,Giám sát NMS,Cục bộ,13,3,Bình thường,Dễ,2.2,9,1,1,42.84
+Mạng lõi,P3,Bắc,Lõi,MPLS/VPN,Giám sát NMS,Cụm thuê bao,52,4,Bình thường,Khó,13.0,6,0,1,31.6
+Phần mềm,P4,Bắc,Ứng dụng,OSS/BSS,Phản ánh khách hàng,Cục bộ,25,2,Mưa,Trung bình,8.4,6,0,1,24.28
+Đường truyền,P3,Bắc,Truyền dẫn,FTTH,Cảnh báo tự động,Cục bộ,1,2,Mưa lớn,Trung bình,5.3,5,0,1,22.5
+Phần mềm,P4,Trung,Ứng dụng,OSS/BSS,Phản ánh khách hàng,Cục bộ,7,4,Mưa,Khó,16.9,8,0,1,44.18
+Mạng lõi,P1,Bắc,Lõi,Internet backbone,Phản ánh khách hàng,Liên khu vực,1444,5,Bình thường,Khó,10.5,7,0,1,29.38
+Mạng lõi,P1,Nam,Lõi,Internet backbone,Phản ánh khách hàng,Cụm thuê bao,241,5,Bình thường,Trung bình,4.6,8,1,1,69.96
+Phần mềm,P3,Nam,Ứng dụng,Ứng dụng nội bộ,Phản ánh khách hàng,Cục bộ,6,3,Mưa lớn,Khó,11.4,4,0,1,24.42
+Phần mềm,P4,Bắc,Ứng dụng,OSS/BSS,Phản ánh khách hàng,Cụm thuê bao,119,3,Mưa,Dễ,25.5,3,0,0,21.31
+Mạng lõi,P4,Bắc,Lõi,Metro Ethernet,Giám sát NMS,Cục bộ,2,4,Bình thường,Dễ,4.5,4,1,0,53.16
+Mạng lõi,P4,Trung,Lõi,Metro Ethernet,Phản ánh khách hàng,Cục bộ,1,5,Mưa,Khó,14.8,5,1,0,57.16
+Thiết bị đầu cuối,P4,Nam,Truy nhập,IPTV,Phản ánh khách hàng,Cụm thuê bao,78,3,Bình thường,Dễ,3.1,8,0,0,7.7
+Phần mềm,P4,Trung,Ứng dụng,Ứng dụng nội bộ,Nhân viên kỹ thuật,Cục bộ,6,3,Bình thường,Dễ,4.0,1,0,0,5.35
+Mạng lõi,P4,Nam,Lõi,Metro Ethernet,Cảnh báo tự động,Cục bộ,32,4,Mưa,Trung bình,15.0,4,0,0,32.8
+Đường truyền,P3,Trung,Truyền dẫn,Metro Ethernet,Phản ánh khách hàng,Cụm thuê bao,135,2,Bình thường,Khó,9.5,2,0,0,17.69
+Phần mềm,P3,Nam,Ứng dụng,OSS/BSS,Phản ánh khách hàng,Cụm thuê bao,325,4,Mưa,Dễ,4.9,8,0,0,27.55
+Thiết bị đầu cuối,P4,Nam,Truy nhập,IPTV,Phản ánh khách hàng,Cục bộ,1,2,Bình thường,Trung bình,22.9,6,0,0,26.39
+Đường truyền,P3,Bắc,Truyền dẫn,FTTH,Phản ánh khách hàng,Liên khu vực,2230,3,Bình thường,Trung bình,6.6,3,0,0,30.32
+Phần mềm,P4,Bắc,Ứng dụng,OSS/BSS,Phản ánh khách hàng,Cục bộ,27,3,Mưa,Trung bình,11.1,5,0,1,34.22
+Phần mềm,P4,Nam,Ứng dụng,OSS/BSS,Phản ánh khách hàng,Cục bộ,1,2,Mưa lớn,Dễ,4.7,6,0,1,27.93
+Phần mềm,P4,Bắc,Ứng dụng,OSS/BSS,Phản ánh khách hàng,Cục bộ,18,3,Bình thường,Khó,26.9,5,0,1,50.45
+Đường truyền,P3,Trung,Truyền dẫn,FTTH,Giám sát NMS,Cục bộ,11,3,Bình thường,Trung bình,10.8,5,0,1,18.5
+Đường truyền,P3,Bắc,Truyền dẫn,MPLS/VPN,Nhân viên kỹ thuật,Cục bộ,2,3,Bình thường,Dễ,11.7,5,0,1,20.61
+Đường truyền,P4,Bắc,Truyền dẫn,Metro Ethernet,Nhân viên kỹ thuật,Cục bộ,2,5,Bình thường,Dễ,2.9,10,0,1,30.04
+Đường truyền,P3,Bắc,Truyền dẫn,MPLS/VPN,Giám sát NMS,Cụm thuê bao,510,3,Bình thường,Trung bình,11.0,0,0,1,13.02
+Đường truyền,P4,Bắc,Truyền dẫn,Metro Ethernet,Phản ánh khách hàng,Cục bộ,29,3,Bình thường,Dễ,6.9,11,0,1,36.35
+Thiết bị đầu cuối,P2,Trung,Truy nhập,IPTV,Nhân viên kỹ thuật,Cụm thuê bao,236,2,Mưa,Trung bình,11.9,8,0,1,0.5
+Mạng lõi,P3,Trung,Lõi,Internet backbone,Giám sát NMS,Cụm thuê bao,49,3,Mưa,Dễ,5.8,5,0,1,23.77
+Thiết bị đầu cuối,P3,Nam,Truy nhập,FTTH,Nhân viên kỹ thuật,Cục bộ,2,1,Mưa,Khó,23.4,10,0,1,19.48
+Phần mềm,P1,Nam,Ứng dụng,Ứng dụng nội bộ,Phản ánh khách hàng,Liên khu vực,2812,3,Bình thường,Trung bình,2.6,11,0,1,51.06
+Phần mềm,P4,Trung,Ứng dụng,Ứng dụng nội bộ,Giám sát NMS,Cục bộ,13,3,Mưa,Trung bình,21.8,2,0,1,41.15
+Thiết bị đầu cuối,P2,Bắc,Truy nhập,Truy nhập doanh nghiệp,Nhân viên kỹ thuật,Liên khu vực,1027,2,Bình thường,Dễ,2.4,9,0,1,15.09
+Phần mềm,P3,Nam,Ứng dụng,OSS/BSS,Nhân viên kỹ thuật,Cụm thuê bao,494,1,Mưa,Trung bình,2.7,11,0,1,29.24
+Đường truyền,P4,Trung,Truyền dẫn,Metro Ethernet,Giám sát NMS,Cục bộ,7,3,Bình thường,Khó,6.6,11,1,1,38.7
+Mạng lõi,P4,Bắc,Lõi,MPLS/VPN,Giám sát NMS,Cục bộ,11,4,Mưa,Trung bình,12.7,7,0,1,57.97
+Đường truyền,P3,Nam,Truyền dẫn,Metro Ethernet,Giám sát NMS,Cục bộ,3,3,Bình thường,Khó,10.5,3,0,0,20.39
+Thiết bị đầu cuối,P4,Nam,Truy nhập,Truy nhập doanh nghiệp,Phản ánh khách hàng,Cục bộ,7,2,Bình thường,Khó,16.6,8,1,0,21.83
+Mạng lõi,P4,Trung,Lõi,MPLS/VPN,Giám sát NMS,Cục bộ,1,5,Bình thường,Trung bình,8.8,9,0,0,51.58
+Đường truyền,P3,Trung,Truyền dẫn,MPLS/VPN,Giám sát NMS,Cụm thuê bao,135,1,Mưa,Khó,16.5,1,0,0,11.54
+Đường truyền,P3,Trung,Truyền dẫn,FTTH,Giám sát NMS,Cụm thuê bao,264,3,Mưa,Trung bình,13.6,4,1,0,28.35
+Đường truyền,P4,Nam,Truyền dẫn,MPLS/VPN,Cảnh báo tự động,Cục bộ,9,3,Mưa,Trung bình,6.7,11,0,0,23.34
+Thiết bị đầu cuối,P4,Bắc,Truy nhập,FTTH,Giám sát NMS,Cục bộ,12,4,Bình thường,Khó,13.3,2,0,0,15.41
+Phần mềm,P4,Trung,Ứng dụng,OSS/BSS,Giám sát NMS,Cụm thuê bao,53,2,Bình thường,Trung bình,19.4,3,0,0,17.15
+Phần mềm,P4,Bắc,Ứng dụng,Ứng dụng nội bộ,Giám sát NMS,Cục bộ,11,4,Mưa,Trung bình,19.0,3,1,0,32.3
+Mạng lõi,P3,Nam,Lõi,Internet backbone,Giám sát NMS,Cục bộ,6,1,Bình thường,Trung bình,2.5,4,1,0,31.31
+Phần mềm,P4,Trung,Ứng dụng,OSS/BSS,Giám sát NMS,Cục bộ,25,5,Bình thường,Trung bình,5.9,3,1,0,24.34
+Thiết bị đầu cuối,P4,Nam,Truy nhập,FTTH,Phản ánh khách hàng,Cục bộ,1,1,Bình thường,Dễ,4.5,4,0,0,13.75
+Đường truyền,P2,Bắc,Truyền dẫn,Metro Ethernet,Giám sát NMS,Cụm thuê bao,162,3,Bình thường,Dễ,10.1,5,1,0,15.85
+Đường truyền,P3,Nam,Truyền dẫn,Metro Ethernet,Phản ánh khách hàng,Cụm thuê bao,155,3,Bình thường,Khó,37.3,5,1,1,19.28
+Đường truyền,P3,Trung,Truyền dẫn,Metro Ethernet,Phản ánh khách hàng,Cụm thuê bao,157,3,Bình thường,Trung bình,8.3,9,0,1,29.08
+Đường truyền,P4,Trung,Truyền dẫn,FTTH,Nhân viên kỹ thuật,Cục bộ,3,4,Bình thường,Dễ,5.0,4,1,1,38.27
+Phần mềm,P4,Bắc,Ứng dụng,OSS/BSS,Giám sát NMS,Cục bộ,23,2,Mưa,Trung bình,9.0,5,0,1,22.81
+Thiết bị đầu cuối,P4,Nam,Truy nhập,FTTH,Phản ánh khách hàng,Cục bộ,9,3,Mưa,Khó,16.4,6,0,1,27.87
+Phần mềm,P4,Trung,Ứng dụng,Cloud,Giám sát NMS,Cục bộ,3,2,Bình thường,Trung bình,5.0,5,0,1,22.39
+Thiết bị đầu cuối,P3,Trung,Truy nhập,FTTH,Giám sát NMS,Cụm thuê bao,89,3,Mưa,Trung bình,7.6,7,0,1,14.75
+Phần mềm,P3,Bắc,Ứng dụng,OSS/BSS,Giám sát NMS,Cụm thuê bao,47,4,Bình thường,Dễ,5.5,10,0,1,33.66
+Thiết bị đầu cuối,P4,Nam,Truy nhập,Truy nhập doanh nghiệp,Phản ánh khách hàng,Cục bộ,3,3,Mưa,Dễ,17.5,1,0,1,24.04
+Mạng lõi,P1,Trung,Lõi,Internet backbone,Giám sát NMS,Liên khu vực,1200,5,Bình thường,Trung bình,16.8,7,0,1,56.75
+Mạng lõi,P3,Nam,Lõi,Metro Ethernet,Nhân viên kỹ thuật,Cục bộ,1,4,Bình thường,Trung bình,25.8,6,1,1,39.69
+Phần mềm,P3,Bắc,Ứng dụng,Ứng dụng nội bộ,Nhân viên kỹ thuật,Cục bộ,3,4,Bình thường,Dễ,8.5,9,0,1,24.81
+Thiết bị đầu cuối,P4,Trung,Truy nhập,FTTH,Giám sát NMS,Cục bộ,4,3,Bình thường,Trung bình,34.9,0,0,1,24.52
+Mạng lõi,P4,Trung,Lõi,Internet backbone,Giám sát NMS,Cục bộ,19,4,Bình thường,Dễ,10.6,7,0,1,37.67
+Đường truyền,P3,Bắc,Truyền dẫn,Metro Ethernet,Nhân viên kỹ thuật,Cụm thuê bao,175,2,Bình thường,Trung bình,4.8,7,1,1,21.88
+Đường truyền,P1,Nam,Truyền dẫn,Metro Ethernet,Cảnh báo tự động,Liên khu vực,2527,3,Bình thường,Khó,32.4,10,0,1,23.7
+Mạng lõi,P3,Trung,Lõi,Metro Ethernet,Giám sát NMS,Cụm thuê bao,38,3,Bình thường,Khó,25.6,3,0,1,26.59
+Mạng lõi,P4,Trung,Lõi,MPLS/VPN,Giám sát NMS,Cục bộ,27,3,Bình thường,Dễ,4.8,6,0,1,41.23
+Phần mềm,P4,Nam,Ứng dụng,Ứng dụng nội bộ,Giám sát NMS,Cục bộ,10,3,Mưa,Trung bình,11.9,7,0,1,30.43
+Mạng lõi,P3,Trung,Lõi,MPLS/VPN,Giám sát NMS,Cụm thuê bao,355,3,Bình thường,Dễ,5.7,7,0,1,21.36
+Đường truyền,P3,Bắc,Truyền dẫn,Metro Ethernet,Giám sát NMS,Cục bộ,5,4,Bình thường,Dễ,3.2,2,1,0,28.78
+Mạng lõi,P2,Nam,Lõi,MPLS/VPN,Giám sát NMS,Cụm thuê bao,553,4,Bình thường,Dễ,3.6,5,1,0,35.17
+Mạng lõi,P3,Bắc,Lõi,Internet backbone,Giám sát NMS,Cụm thuê bao,550,4,Bình thường,Trung bình,36.7,2,0,0,33.95
+Thiết bị đầu cuối,P3,Bắc,Truy nhập,FTTH,Giám sát NMS,Cục bộ,11,1,Bình thường,Khó,14.2,3,0,0,7.25
+Mạng lõi,P4,Bắc,Lõi,MPLS/VPN,Giám sát NMS,Cục bộ,3,4,Mưa lớn,Khó,7.7,2,0,0,44.61
+Mạng lõi,P3,Trung,Lõi,MPLS/VPN,Giám sát NMS,Cụm thuê bao,118,3,Bình thường,Trung bình,27.1,6,1,0,30.55
+Đường truyền,P4,Bắc,Truyền dẫn,Metro Ethernet,Phản ánh khách hàng,Cục bộ,22,2,Bình thường,Dễ,4.1,5,0,0,37.33
+Đường truyền,P2,Nam,Truyền dẫn,Metro Ethernet,Phản ánh khách hàng,Cụm thuê bao,313,2,Mưa,Trung bình,16.8,8,0,0,10.19
+Đường truyền,P3,Bắc,Truyền dẫn,Metro Ethernet,Nhân viên kỹ thuật,Cụm thuê bao,114,3,Bình thường,Trung bình,2.9,8,1,0,26.82
+Mạng lõi,P2,Bắc,Lõi,MPLS/VPN,Giám sát NMS,Cụm thuê bao,47,3,Mưa,Trung bình,5.6,6,0,0,8.59
+Thiết bị đầu cuối,P3,Bắc,Truy nhập,Truy nhập doanh nghiệp,Phản ánh khách hàng,Cụm thuê bao,151,4,Bình thường,Trung bình,9.0,3,0,0,23.56
+Đường truyền,P4,Nam,Truyền dẫn,Metro Ethernet,Giám sát NMS,Cục bộ,1,3,Bình thường,Khó,80.1,7,0,0,41.38
+Đường truyền,P1,Nam,Truyền dẫn,Metro Ethernet,Nhân viên kỹ thuật,Liên khu vực,4543,3,Mưa lớn,Dễ,5.2,9,0,0,25.28
+Mạng lõi,P3,Nam,Lõi,Metro Ethernet,Giám sát NMS,Cục bộ,6,4,Mưa lớn,Khó,24.6,10,0,1,34.65
+Mạng lõi,P4,Bắc,Lõi,MPLS/VPN,Nhân viên kỹ thuật,Cục bộ,7,4,Bình thường,Khó,8.3,6,0,1,44.23
+Phần mềm,P3,Bắc,Ứng dụng,Cloud,Phản ánh khách hàng,Cụm thuê bao,39,2,Bình thường,Trung bình,8.0,4,0,1,18.4
+Mạng lõi,P4,Bắc,Lõi,Metro Ethernet,Nhân viên kỹ thuật,Cụm thuê bao,86,4,Bình thường,Khó,8.2,3,0,1,56.36
+Mạng lõi,P3,Trung,Lõi,MPLS/VPN,Giám sát NMS,Cục bộ,4,5,Mưa,Trung bình,11.1,13,0,1,45.32
+Đường truyền,P4,Bắc,Truyền dẫn,FTTH,Phản ánh khách hàng,Cục bộ,8,3,Bình thường,Dễ,4.4,5,0,1,31.89
+Phần mềm,P4,Nam,Ứng dụng,Ứng dụng nội bộ,Phản ánh khách hàng,Cụm thuê bao,48,3,Bình thường,Khó,18.7,7,0,1,36.66
+Đường truyền,P4,Nam,Truyền dẫn,MPLS/VPN,Cảnh báo tự động,Cục bộ,2,3,Mưa,Trung bình,17.9,9,0,1,42.57
+Mạng lõi,P4,Bắc,Lõi,Metro Ethernet,Giám sát NMS,Cục bộ,19,4,Bình thường,Trung bình,9.1,6,0,1,48.67
+Thiết bị đầu cuối,P3,Nam,Truy nhập,IPTV,Phản ánh khách hàng,Cụm thuê bao,142,2,Bình thường,Khó,14.5,7,0,1,13.51
+Mạng lõi,P4,Bắc,Lõi,Internet backbone,Cảnh báo tự động,Cục bộ,27,2,Bình thường,Dễ,5.1,5,1,1,44.51
+Thiết bị đầu cuối,P4,Nam,Truy nhập,FTTH,Cảnh báo tự động,Cục bộ,1,1,Bình thường,Trung bình,13.4,9,1,1,11.55
+Đường truyền,P3,Nam,Truyền dẫn,FTTH,Phản ánh khách hàng,Cụm thuê bao,94,4,Bình thường,Khó,5.7,6,1,1,40.77
+Đường truyền,P3,Trung,Truyền dẫn,Metro Ethernet,Phản ánh khách hàng,Cục bộ,2,3,Mưa,Trung bình,47.9,14,1,1,46.98
+Phần mềm,P4,Nam,Ứng dụng,OSS/BSS,Phản ánh khách hàng,Cụm thuê bao,490,1,Mưa,Dễ,4.9,5,0,1,32.8
+Phần mềm,P2,Nam,Ứng dụng,Cloud,Phản ánh khách hàng,Cụm thuê bao,38,2,Mưa lớn,Dễ,3.4,10,0,1,6.99
+Phần mềm,P4,Trung,Ứng dụng,Ứng dụng nội bộ,Giám sát NMS,Cục bộ,25,3,Bình thường,Dễ,10.5,5,0,1,27.45
+Thiết bị đầu cuối,P4,Nam,Truy nhập,IPTV,Giám sát NMS,Cục bộ,14,2,Bình thường,Trung bình,6.9,4,0,1,22.08
+Thiết bị đầu cuối,P3,Bắc,Truy nhập,FTTH,Nhân viên kỹ thuật,Cụm thuê bao,115,2,Bình thường,Trung bình,11.5,1,0,1,10.97
+Thiết bị đầu cuối,P1,Nam,Truy nhập,FTTH,Phản ánh khách hàng,Liên khu vực,3443,4,Bình thường,Trung bình,10.8,10,0,1,28.43
+Thiết bị đầu cuối,P4,Bắc,Truy nhập,Truy nhập doanh nghiệp,Giám sát NMS,Cụm thuê bao,52,1,Bình thường,Trung bình,1.7,5,0,1,3.13
+Phần mềm,P3,Bắc,Ứng dụng,Cloud,Phản ánh khách hàng,Cụm thuê bao,286,3,Mưa,Trung bình,13.6,11,0,1,29.03
+Phần mềm,P4,Nam,Ứng dụng,OSS/BSS,Nhân viên kỹ thuật,Cục bộ,22,2,Mưa,Trung bình,22.9,7,0,1,32.5
+Mạng lõi,P4,Nam,Lõi,MPLS/VPN,Giám sát NMS,Cụm thuê bao,92,4,Bình thường,Dễ,6.5,8,1,1,45.19
+Thiết bị đầu cuối,P1,Bắc,Truy nhập,FTTH,Cảnh báo tự động,Liên khu vực,4706,2,Bình thường,Dễ,4.7,6,0,1,10.05
+Thiết bị đầu cuối,P2,Nam,Truy nhập,Truy nhập doanh nghiệp,Phản ánh khách hàng,Cục bộ,27,3,Mưa lớn,Khó,16.1,14,0,1,24.28
+Mạng lõi,P4,Nam,Lõi,Internet backbone,Giám sát NMS,Cục bộ,17,4,Bình thường,Dễ,4.0,6,0,1,44.87
+Phần mềm,P4,Bắc,Ứng dụng,Cloud,Giám sát NMS,Cục bộ,7,1,Bình thường,Trung bình,6.8,5,0,1,19.48
+Mạng lõi,P4,Nam,Lõi,MPLS/VPN,Giám sát NMS,Cụm thuê bao,125,4,Mưa,Trung bình,4.5,5,0,1,52.08
+Thiết bị đầu cuối,P3,Bắc,Truy nhập,IPTV,Nhân viên kỹ thuật,Cục bộ,29,1,Bình thường,Trung bình,4.0,6,0,1,4.89
+Phần mềm,P3,Trung,Ứng dụng,Ứng dụng nội bộ,Giám sát NMS,Cụm thuê bao,49,2,Bình thường,Khó,14.2,6,0,1,18.41
+Phần mềm,P4,Bắc,Ứng dụng,Ứng dụng nội bộ,Giám sát NMS,Cục bộ,9,3,Bình thường,Dễ,5.2,9,1,1,26.29
+Mạng lõi,P3,Bắc,Lõi,MPLS/VPN,Phản ánh khách hàng,Cụm thuê bao,66,4,Mưa lớn,Dễ,3.8,9,1,1,44.77
+Thiết bị đầu cuối,P4,Bắc,Truy nhập,IPTV,Phản ánh khách hàng,Cục bộ,2,2,Bình thường,Trung bình,3.8,6,1,1,23.28
+Phần mềm,P4,Bắc,Ứng dụng,OSS/BSS,Nhân viên kỹ thuật,Cục bộ,31,4,Bình thường,Dễ,5.4,6,0,1,23.2
+Phần mềm,P4,Nam,Ứng dụng,OSS/BSS,Phản ánh khách hàng,Cục bộ,1,3,Mưa lớn,Trung bình,15.7,5,0,1,34.68
+Đường truyền,P3,Trung,Truyền dẫn,Metro Ethernet,Cảnh báo tự động,Cụm thuê bao,499,3,Bình thường,Dễ,23.8,9,0,1,14.59
+Đường truyền,P4,Bắc,Truyền dẫn,Metro Ethernet,Giám sát NMS,Cục bộ,1,2,Bình thường,Trung bình,10.4,5,0,1,28.57
+Mạng lõi,P3,Trung,Lõi,MPLS/VPN,Giám sát NMS,Cục bộ,27,3,Bình thường,Trung bình,7.7,5,0,1,25.51
+Mạng lõi,P4,Bắc,Lõi,MPLS/VPN,Phản ánh khách hàng,Cục bộ,5,5,Bình thường,Dễ,6.3,5,1,1,53.6
+Phần mềm,P4,Trung,Ứng dụng,OSS/BSS,Phản ánh khách hàng,Cục bộ,19,2,Mưa,Khó,15.5,6,0,1,32.87
+Đường truyền,P3,Nam,Truyền dẫn,Metro Ethernet,Giám sát NMS,Cụm thuê bao,79,3,Mưa,Trung bình,15.2,3,0,1,23.99
+Phần mềm,P4,Nam,Ứng dụng,OSS/BSS,Phản ánh khách hàng,Cục bộ,1,3,Mưa lớn,Dễ,11.8,7,0,1,42.11
+Đường truyền,P3,Nam,Truyền dẫn,FTTH,Giám sát NMS,Cụm thuê bao,47,4,Mưa,Trung bình,36.7,6,1,1,23.2
+Đường truyền,P3,Bắc,Truyền dẫn,Metro Ethernet,Phản ánh khách hàng,Cụm thuê bao,67,3,Mưa lớn,Khó,18.4,5,0,1,26.25
+Thiết bị đầu cuối,P2,Bắc,Truy nhập,FTTH,Giám sát NMS,Cụm thuê bao,82,3,Mưa,Dễ,5.3,7,0,1,12.24
+Đường truyền,P4,Trung,Truyền dẫn,FTTH,Phản ánh khách hàng,Cục bộ,29,4,Bình thường,Dễ,5.4,8,0,1,37.29
+Mạng lõi,P3,Bắc,Lõi,MPLS/VPN,Giám sát NMS,Cục bộ,2,5,Bình thường,Trung bình,11.5,11,0,1,28.8
+Đường truyền,P4,Nam,Truyền dẫn,FTTH,Nhân viên kỹ thuật,Cụm thuê bao,50,3,Bình thường,Trung bình,20.0,7,0,1,25.67
+Đường truyền,P2,Trung,Truyền dẫn,Metro Ethernet,Giám sát NMS,Cụm thuê bao,42,3,Mưa,Trung bình,3.8,9,0,1,20.07
+Thiết bị đầu cuối,P3,Nam,Truy nhập,Truy nhập doanh nghiệp,Cảnh báo tự động,Cục bộ,2,3,Mưa,Dễ,19.4,7,0,1,23.37
+Thiết bị đầu cuối,P4,Bắc,Truy nhập,FTTH,Nhân viên kỹ thuật,Cục bộ,15,2,Mưa lớn,Trung bình,10.5,8,0,1,30.17
+Đường truyền,P3,Bắc,Truyền dẫn,Metro Ethernet,Nhân viên kỹ thuật,Cục bộ,35,3,Bình thường,Trung bình,23.7,3,1,1,48.25
+Mạng lõi,P3,Trung,Lõi,Metro Ethernet,Giám sát NMS,Cụm thuê bao,99,4,Bình thường,Trung bình,13.9,6,0,1,24.57
+Đường truyền,P3,Trung,Truyền dẫn,MPLS/VPN,Cảnh báo tự động,Cục bộ,11,4,Mưa lớn,Trung bình,6.6,3,1,1,31.64
+Đường truyền,P4,Bắc,Truyền dẫn,MPLS/VPN,Cảnh báo tự động,Cụm thuê bao,111,4,Bình thường,Dễ,9.2,5,0,1,26.2
+Thiết bị đầu cuối,P4,Bắc,Truy nhập,IPTV,Nhân viên kỹ thuật,Cụm thuê bao,222,3,Bình thường,Trung bình,18.6,7,0,1,15.36
+Đường truyền,P4,Nam,Truyền dẫn,Metro Ethernet,Giám sát NMS,Cụm thuê bao,293,2,Mưa,Dễ,2.7,7,0,1,40.85
+Đường truyền,P1,Nam,Truyền dẫn,FTTH,Giám sát NMS,Liên khu vực,1981,3,Bình thường,Dễ,4.4,10,0,1,23.74
+Phần mềm,P3,Bắc,Ứng dụng,Ứng dụng nội bộ,Phản ánh khách hàng,Cục bộ,9,4,Bình thường,Dễ,11.1,5,0,1,25.39
+Phần mềm,P4,Trung,Ứng dụng,Ứng dụng nội bộ,Phản ánh khách hàng,Cụm thuê bao,38,2,Mưa,Dễ,7.4,11,0,1,25.1
+Mạng lõi,P3,Nam,Lõi,MPLS/VPN,Cảnh báo tự động,Cục bộ,1,3,Bình thường,Dễ,5.5,6,0,1,15.83
+Thiết bị đầu cuối,P4,Trung,Truy nhập,FTTH,Phản ánh khách hàng,Cụm thuê bao,303,1,Bình thường,Trung bình,23.4,4,0,1,30.94
+Thiết bị đầu cuối,P3,Nam,Truy nhập,FTTH,Phản ánh khách hàng,Cụm thuê bao,39,2,Mưa,Khó,10.9,8,0,1,21.32
+Phần mềm,P1,Trung,Ứng dụng,Cloud,Nhân viên kỹ thuật,Liên khu vực,3777,5,Mưa,Dễ,3.7,10,0,1,13.84
+Thiết bị đầu cuối,P4,Bắc,Truy nhập,FTTH,Phản ánh khách hàng,Cục bộ,32,2,Bình thường,Dễ,2.6,9,0,1,15.31
+Thiết bị đầu cuối,P4,Trung,Truy nhập,IPTV,Giám sát NMS,Cụm thuê bao,99,2,Bình thường,Trung bình,47.2,6,0,1,32.67
+Đường truyền,P3,Nam,Truyền dẫn,MPLS/VPN,Phản ánh khách hàng,Cụm thuê bao,39,3,Mưa,Dễ,5.2,10,0,1,25.09
+Đường truyền,P3,Trung,Truyền dẫn,MPLS/VPN,Nhân viên kỹ thuật,Cụm thuê bao,74,5,Mưa,Trung bình,11.4,5,1,1,36.36
+Đường truyền,P3,Bắc,Truyền dẫn,FTTH,Giám sát NMS,Cục bộ,3,3,Bình thường,Trung bình,4.2,3,0,1,20.47
+Thiết bị đầu cuối,P4,Trung,Truy nhập,FTTH,Phản ánh khách hàng,Cụm thuê bao,109,2,Bình thường,Khó,13.0,6,0,1,20.8
+Thiết bị đầu cuối,P4,Bắc,Truy nhập,IPTV,Nhân viên kỹ thuật,Cục bộ,1,1,Bình thường,Trung bình,4.5,8,0,1,18.59
+Thiết bị đầu cuối,P4,Bắc,Truy nhập,Truy nhập doanh nghiệp,Phản ánh khách hàng,Cục bộ,35,1,Mưa,Khó,26.3,7,0,1,18.81
+Mạng lõi,P3,Bắc,Lõi,Internet backbone,Giám sát NMS,Cục bộ,1,4,Bình thường,Khó,2.9,11,1,1,38.05

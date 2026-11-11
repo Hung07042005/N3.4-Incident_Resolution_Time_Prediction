@@ -1,0 +1,41 @@
+{
+  "input_file": "N34_Time_Feature_Dataset.csv",
+  "output_file": "N34_Training_Feature_Dataset.csv",
+  "input_rows": 981,
+  "training_rows": 784,
+  "selected_features": [
+    "incident_type",
+    "priority",
+    "region",
+    "network_layer",
+    "service_type",
+    "incident_source",
+    "impact_scope",
+    "affected_customers_est_at_open",
+    "complexity_est_at_open",
+    "weather_at_open",
+    "site_access_at_open",
+    "distance_to_site_km_est_at_open",
+    "team_backlog_at_open",
+    "vendor_support_expected_at_open",
+    "is_off_hours_at_open"
+  ],
+  "target": "target_ttr_hours",
+  "excluded_columns": {
+    "ticket_id": "identifier, not predictive",
+    "open_time": "raw timestamp; represented by hour and weekday",
+    "open_date": "raw date; not needed for training",
+    "resolved_at": "available only after resolution",
+    "closed_at": "available only after closure",
+    "duration_hours": "direct target leakage",
+    "predicted_ttr_hours": "existing prediction, not an input feature",
+    "handover_count": "not reliably available at incident opening",
+    "day": "not selected as an important opening-time feature",
+    "month": "not selected as an important opening-time feature",
+    "open_hour": "duplicate of hour",
+    "open_weekday": "duplicate of weekday",
+    "incident_status": "post-processing status",
+    "data_split": "used only to select training rows"
+  },
+  "note": "Features are restricted to information available when the incident is opened."
+}

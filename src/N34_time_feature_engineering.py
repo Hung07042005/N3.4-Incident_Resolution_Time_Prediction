@@ -13,7 +13,7 @@ from pathlib import Path
 import pandas as pd
 
 
-DATA_DIR = Path(__file__).resolve().parent
+DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 DEFAULT_INPUT = DATA_DIR / "synthetic_itsm_n34_data.csv"
 DEFAULT_OUTPUT = DATA_DIR / "N34_Time_Feature_Dataset.csv"
 REQUIRED_COLUMNS = {"ticket_id", "open_time", "resolved_at"}

@@ -8,8 +8,9 @@ import json
 import sys
 from pathlib import Path
 
-DEFAULT_INPUT = Path(__file__).resolve().parent.parent / 'N34_Clean_Dataset_v1.csv'
-DEFAULT_OUTPUT = Path(__file__).resolve().parent / 'N34_SCRUM29_Encoded_Dataset.csv'
+DATA_DIR = Path(__file__).resolve().parent.parent / 'data'
+DEFAULT_INPUT = DATA_DIR / 'synthetic_itsm_n34_data.csv'
+DEFAULT_OUTPUT = DATA_DIR / 'N34_Encoded_Dataset.csv'
 PRIORITY_MAP = {'P1': 1, 'P2': 2, 'P3': 3, 'P4': 4}
 REGION_MAP = {'Bắc': 'Bac', 'Trung': 'Trung', 'Nam': 'Nam'}
 SOURCE_MAP = {
@@ -51,7 +52,7 @@ def encode(input_path=DEFAULT_INPUT, output_path=DEFAULT_OUTPUT):
         writer.writeheader()
         writer.writerows(rows)
     meta = {'input_rows': len(rows), 'input_columns': len(fields), 'output_columns': len(fields) + len(new_fields), 'train_rows': len(train), 'test_rows': len(rows) - len(train), 'priority_mapping': PRIORITY_MAP, 'region_categories_from_train': regions, 'incident_source_categories_from_train': sources, 'new_columns': new_fields, 'note': 'incident_source is a detection source, not a verified monitoring_system field. target_ttr_hours/predicted_ttr_hours are not input features.'}
-    output_path.with_name('N34_SCRUM29_encoding_metadata.json').write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding='utf-8')
+    output_path.with_name('N34_encoding_metadata.json').write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding='utf-8')
     return meta
 
 if __name__ == '__main__':

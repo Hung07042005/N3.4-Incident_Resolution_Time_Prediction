@@ -1,0 +1,19 @@
+{
+  "input_file": "N34_Training_Feature_Dataset.csv",
+  "rows": 784,
+  "features_evaluated": 15,
+  "test_rows": 157,
+  "random_state": 42,
+  "test_size": 0.2,
+  "importance_repeats": 10,
+  "scoring": "neg_mean_absolute_error",
+  "model": "RandomForestRegressor",
+  "ranking_file": "N34_feature_importance.csv",
+  "top_features": [
+    "priority",
+    "affected_customers_est_at_open",
+    "network_layer",
+    "incident_type",
+    "distance_to_site_km_est_at_open"
+  ]
+}
