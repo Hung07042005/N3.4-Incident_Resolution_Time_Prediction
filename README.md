@@ -37,3 +37,16 @@ Nhóm thực hiện gồm **8 thành viên**, được phân chia theo mô hình
 ├── dashboard/             # File thiết kế Power BI (.pbix) và tài nguyên trực quan
 ├── docs/                  # Tài liệu kỹ thuật, báo cáo tuần và biên bản họp nhóm
 └── README.md              # Tài liệu giới thiệu dự án
+
+## Chuẩn hóa dữ liệu thời gian
+
+Chạy lệnh sau để tạo dataset đặc trưng thời gian từ dữ liệu sự cố:
+
+```bash
+python data/N34_time_feature_engineering.py
+```
+
+Kết quả mặc định được ghi vào `data/N34_Time_Feature_Dataset.csv` với các
+trường `duration_hours`, `hour`, `day`, `month` và `weekday`. Duration được
+tính bằng `resolved_at - open_time` (đơn vị giờ); `weekday` dùng quy ước
+Thứ Hai = 0 đến Chủ Nhật = 6.
