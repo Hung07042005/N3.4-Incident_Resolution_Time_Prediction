@@ -1,3 +1,9 @@
+---
+noteId: "7e227800e03611f1ab30f92657f5ad33"
+tags: []
+
+---
+
 # 📋 LỘ TRÌNH 18 TUẦN & ĐỀ CƯƠNG CHI TIẾT ĐỒ ÁN N3.4
 
 > **Đồ án Học kỳ Doanh nghiệp:** Trường Đại học Giao thông vận tải TP.HCM (UTH) phối hợp cùng **VNPT NET**  
