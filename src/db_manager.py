@@ -1,0 +1,106 @@
+"""TASK-2: incident insertion and active-backlog queries.
+
+Designed to integrate with Nam's src/db_setup.py. No database is created on import.
+Run `python src/db_manager.py` after db_setup.py is available for integrated init/seed.
+"""
+from __future__ import annotations
+
+import sqlite3
+from datetime import datetime
+from pathlib import Path
+from typing import Any
+
+DEFAULT_DB_PATH = Path(__file__).resolve().parents[1] / 'data' / 'itsm_backlog.db'
+ALLOWED_STATUS = {'Open', 'In Progress', 'Resolved'}
+ALLOWED_PRIORITY = {'P1', 'P2', 'P3', 'P4'}
+INSERT_COLUMNS = (
+    'ticket_id', 'open_time', 'priority', 'incident_type', 'region',
+    'network_layer', 'affected_customers_est_at_open', 'team_backlog_at_open',
+    'status', 'predicted_ttr_hours',
+)
+REQUIRED = ('ticket_id', 'open_time')
+
+
+def _db_path(db_path=None) -> Path:
+    return Path(db_path) if db_path is not None else DEFAULT_DB_PATH
+
+
+def _valid_time(value: Any) -> str:
+    if isinstance(value, datetime):
+        return value.isoformat(sep=' ', timespec='seconds')
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError('open_time must be a non-empty ISO timestamp')
+    try:
+        datetime.fromisoformat(value.strip().replace('Z', '+00:00'))
+    except ValueError as exc:
+        raise ValueError('open_time must be an ISO timestamp') from exc
+    return value.strip()
+
+
+def insert_new_incident(incident: dict, db_path=None) -> None:
+    """Insert one incident; duplicate ticket_id raises sqlite3.IntegrityError.
+
+    Required: ticket_id, open_time. Defaults: status='Open', prediction=None.
+    Optional fields are NULL when absent. No actual TTR is used.
+    Database/schema must already exist (created by db_setup.init_db()).
+    """
+    if not isinstance(incident, dict):
+        raise TypeError('incident must be a dict')
+    for name in REQUIRED:
+        if name not in incident or incident[name] is None or not str(incident[name]).strip():
+            raise ValueError(f'{name} is required')
+    payload = {col: incident.get(col) for col in INSERT_COLUMNS}
+    payload['ticket_id'] = str(payload['ticket_id']).strip()
+    payload['open_time'] = _valid_time(payload['open_time'])
+    payload['status'] = incident.get('status', 'Open')
+    if payload['status'] not in ALLOWED_STATUS:
+        raise ValueError('status must be Open, In Progress, or Resolved')
+    if payload['priority'] is not None and payload['priority'] not in ALLOWED_PRIORITY:
+        raise ValueError('priority must be P1, P2, P3, or P4')
+    for field in ('affected_customers_est_at_open', 'team_backlog_at_open'):
+        value = payload[field]
+        if value is not None and (isinstance(value, bool) or not isinstance(value, int) or value < 0):
+            raise ValueError(f'{field} must be a non-negative integer')
+    prediction = payload['predicted_ttr_hours']
+    if prediction is not None:
+        if isinstance(prediction, bool) or not isinstance(prediction, (int, float)) or not (0 <= prediction < float('inf')):
+            raise ValueError('predicted_ttr_hours must be a finite non-negative number or None')
+    columns = ', '.join(INSERT_COLUMNS)
+    placeholders = ', '.join('?' for _ in INSERT_COLUMNS)
+    with sqlite3.connect(_db_path(db_path)) as connection:
+        connection.execute(
+            f'INSERT INTO incidents ({columns}) VALUES ({placeholders})',
+            tuple(payload[col] for col in INSERT_COLUMNS),
+        )
+
+
+def get_active_incidents(db_path=None) -> list[dict]:
+    """Return Open/In Progress tickets ordered by open_time then ticket_id."""
+    with sqlite3.connect(_db_path(db_path)) as connection:
+        connection.row_factory = sqlite3.Row
+        rows = connection.execute(
+            "SELECT * FROM incidents WHERE status IN ('Open', 'In Progress') "
+            'ORDER BY open_time ASC, ticket_id ASC'
+        ).fetchall()
+        return [dict(row) for row in rows]
+
+
+def main() -> None:
+    try:
+        from db_setup import init_db, seed_active_tickets
+    except ImportError as exc:
+        raise SystemExit(
+            'Missing src/db_setup.py. Merge Nam\'s TASK-2 code before running '
+            '`python src/db_manager.py`. Unit tests can run independently.'
+        ) from exc
+    init_db()
+    seed_active_tickets()
+    active = get_active_incidents()
+    print(f'Database: {DEFAULT_DB_PATH}')
+    print(f'Active incidents: {len(active)}')
+    for row in active[:5]:
+        print(f"  {row['ticket_id']}: {row['status']} ({row['open_time']})")
+
+
+if __name__ == '__main__':
+    main()
