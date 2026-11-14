@@ -1,8 +1,10 @@
-import pandas as pd, json, sys, os
+from pathlib import Path
+import json, sys
+import pandas as pd
 
 # Paths
-root = r'D:/N3.4 Dự báo thời gian hoàn thành xử lý sự cố'
-data_path = os.path.join(root, 'data', 'N34_Encoded_Dataset.csv')
+root = Path(__file__).resolve().parent.parent
+data_path = root / 'data' / 'N34_Encoded_Dataset.csv'
 
 # Load dataset
 try:

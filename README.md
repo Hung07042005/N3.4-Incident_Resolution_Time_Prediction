@@ -6,9 +6,9 @@
 
 ## 📖 Giới thiệu dự án
 
-Trong vận hành hạ tầng viễn thông cấp độ doanh nghiệp tại **VNPT NET**, việc dự báo chính xác thời gian xử lý sự cố (Time-to-Resolution - TTR) đóng vai trò then chốt giúp tối ưu hóa vận hành mạng và hỗ trợ điều phối nguồn lực hiệu quả[cite: 1].
+Trong vận hành hạ tầng viễn thông cấp độ doanh nghiệp tại **VNPT NET**, việc dự báo chính xác thời gian xử lý sự cố (Time-to-Resolution - TTR) đóng vai trò then chốt giúp tối ưu hóa vận hành mạng và hỗ trợ điều phối nguồn lực hiệu quả.
 
-Đồ án này xây dựng một hệ thống tích hợp **Khoa học Dữ liệu & Trí tuệ Nhân tạo (Machine Learning)** kết hợp với trực quan hóa báo cáo trên **Power BI**, nhằm cung cấp công cụ hỗ trợ ra quyết định cho các điều phối viên mà không làm thay thế quyết định nghiệp vụ con người[cite: 1].
+Đồ án này xây dựng một hệ thống tích hợp **Khoa học Dữ liệu & Trí tuệ Nhân tạo (Machine Learning)** kết hợp với trực quan hóa báo cáo trên **Power BI**, nhằm cung cấp công cụ hỗ trợ ra quyết định cho các điều phối viên mà không làm thay thế quyết định nghiệp vụ con người.
 
 ---
 
@@ -18,47 +18,115 @@ Nhóm thực hiện gồm **8 thành viên**, được phân chia theo mô hình
 
 - **Nhóm trưởng (PM / Lead Data Architect):** Nguyễn Phạm Hùng
 - **💻 Team Dev (4 thành viên):** Phụ trách Data Engineering, Feature Engineering và Xây dựng mô hình (Baseline, Random Forest, XGBoost).
-- **🧪 Team Test (3 thành viên):** Phụ trách kiểm thử mô hình (MAE, RMSE), rà soát dữ liệu sự cố ITSM và kiểm tra giao diện Power BI Dashboard.
+- **🧪 Team Test (3 thành viên):** Phụ trách kiểm thử mô hình (MAE, RMSE), rà soát chất lượng dữ liệu sự cố ITSM và kiểm tra giao diện Power BI Dashboard.
 
 ---
 
 ## 🛠️ Công nghệ & Công cụ sử dụng
 
-- **Ngôn ngữ lập trình:** Python
-- **Môi trường phát triển:** Jupyter Notebook / JupyterLab
-- **Thư viện xử lý dữ liệu & Machine Learning:** Pandas, NumPy, Scikit-learn, XGBoost, Random Forest
+- **Ngôn ngữ lập trình:** Python (>= 3.10)
+- **Môi trường phát triển:** Jupyter Notebook / JupyterLab, VS Code
+- **Thư viện xử lý dữ liệu & Machine Learning:** Pandas, NumPy, Scikit-learn, XGBoost, Matplotlib, Seaborn
 - **Trực quan hóa & Báo cáo:** Power BI Desktop
 - **Quản lý dự án & Version Control:** Git, GitHub, Atlassian Jira
 
 ---
 
-## 📂 Cấu trúc Thư mục Repository
+## 📂 Hướng dẫn Cấu trúc Thư mục & Mục lục File Repository
 
 ```text
-├── data/                  # Thứa chứa dữ liệu mẫu và dữ liệu sạch (synthetic_itsm_n34_data.csv)
-├── notebooks/             # Các Jupyter Notebook thử nghiệm, tiền xử lý và huấn luyện mô hình
-├── models/                # Lưu trữ các file mô hình đã huấn luyện (.pkl, .json)
-├── dashboard/             # File thiết kế Power BI (.pbix) và tài nguyên trực quan
-├── docs/                  # Tài liệu kỹ thuật, báo cáo tuần và biên bản họp nhóm
-├── src/                   # Mã nguồn xử lý dữ liệu và feature engineering
-└── README.md              # Tài liệu giới thiệu dự án
+N3.4-Incident_Resolution_Time_Prediction/
+├── data/                  # Dữ liệu dự án
+│   ├── synthetic_itsm_n34_data.csv        # Dữ liệu sự cố thô gốc ban đầu (981 dòng, 30 cột)
+│   ├── N34_Train_Set.csv                  # ⭐ TẬP CHUẨN: Train set 70% theo dòng thời gian (687 dòng)
+│   ├── N34_Validation_Set.csv             # ⭐ TẬP CHUẨN: Validation set 15% (147 dòng)
+│   ├── N34_Test_Set.csv                   # ⭐ TẬP CHUẨN: Test set 15% (147 dòng)
+│   ├── N34_Time_Feature_Dataset.csv       # Dữ liệu sau trích xuất đặc trưng thời gian
+│   ├── N34_Training_Feature_Dataset.csv   # Dữ liệu train 15 đặc trưng (split cũ 80/20)
+│   ├── N34_feature_selection_metadata.json# Metadata 15 đặc trưng tối ưu tại thời điểm mở ticket
+│   └── N34_feature_importance.csv         # Xếp hạng độ quan trọng đặc trưng bằng Random Forest
+│
+├── notebooks/             # Các Jupyter Notebook nghiên cứu & thực nghiệm
+│   ├── SCRUM-20_priority_severity_analysis_N34.ipynb  # Phân tích mức độ ưu tiên Priority (P1-P4)
+│   ├── SCRUM-21-Region_Analysis.ipynb                 # Phân tích sự cố theo 3 miền Bắc - Trung - Nam
+│   ├── SCRUM-23_Correlation.ipynb                     # Phân tích tương quan giữa các đặc trưng
+│   ├── SCRUM-19 Data Quality Report.ipynb             # Kiểm thử chất lượng dữ liệu (Missing, Outlier IQR)
+│   ├── SCRUM-140_Data_Quality_Train_Val_Test.ipynb    # Kiểm thử chất lượng trên 3 tập Train/Val/Test
+│   ├── N34_Baseline_Model_v1.ipynb                    # Huấn luyện mô hình cơ sở Baseline v1
+│   └── SCRUM-141_Model_Evaluation_Report.ipynb        # Đánh giá chi tiết Baseline Model & chỉ số sai số
+│
+├── src/                   # Toàn bộ mã nguồn Python tái sử dụng (.py)
+│   ├── N34_time_feature_engineering.py    # Chuẩn hóa đặc trưng thời gian (hour, weekday, ca trực)
+│   ├── N34_feature_selection.py           # Lọc đặc trưng chống rò rỉ dữ liệu (Anti-leakage)
+│   ├── N34_feature_importance.py          # Tính toán độ quan trọng của đặc trưng
+│   ├── N34_SCRUM31_split_data.py          # Phân chia dữ liệu Chronological Split (70/15/15)
+│   ├── N34_feature_encoding.py            # Pipeline mã hóa One-Hot / Ordinal
+│   └── N34_data_quality_check.py          # Script kiểm thử tự động chất lượng dữ liệu
+│
+├── models/                # Lưu trữ file mô hình đã huấn luyện (.joblib)
+│   ├── N34_Baseline_Dummy_Regressor_v1.joblib
+│   ├── N34_Baseline_Linear_Regression_v1.joblib
+│   └── N34_Baseline_Mean_Predictor_v1.joblib
+│
+├── reports/               # Báo cáo kỹ thuật, tài liệu đối soát và biểu đồ xuất bản
+│   ├── Correlation_Heatmap.png            # Ma trận nhiệt tương quan đặc trưng
+│   ├── eda_dashboard.png                  # Dashboard phân tích khám phá dữ liệu (EDA)
+│   ├── average_ttr_by_priority.png        # Biểu đồ thời gian xử lý trung bình theo Priority
+│   ├── priority_distribution.png          # Biểu đồ phân phối số lượng sự cố theo Priority
+│   ├── N34_SCRUM31_split_report.txt       # Báo cáo đối soát chia dữ liệu chuỗi thời gian
+│   └── Resolution_Time_Analysis.docx      # Báo cáo phân tích thời gian xử lý sự cố
+│
+├── docs/                  # Tài liệu quản lý đồ án & nghiệp vụ
+│   ├── Bang Phan Cong Vai Tro - Du An N3.4.pdf
+│   ├── Danh Sach Nhom - Du An N3.4.pdf
+│   ├── Ke_hoach_du_an_N3_4_Sprint.docx
+│   ├── N34_Data_Dictionary.xlsx           # Từ điển dữ liệu chi tiết
+│   └── N34_MoTa_Dataset.docx
+│
+└── requirements.txt       # Danh sách thư viện phụ thuộc
 ```
 
-## Chuẩn hóa dữ liệu thời gian
+---
 
-Chạy lệnh sau để tạo dataset đặc trưng thời gian từ dữ liệu sự cố:
+## ⚡ Hướng dẫn Chạy các Pipeline Xử lý Dữ liệu
 
+### 1. Chuẩn hóa dữ liệu thời gian
 ```bash
 python src/N34_time_feature_engineering.py
 ```
 
-Kết quả mặc định được ghi vào `data/N34_Time_Feature_Dataset.csv`.
-
-## Feature Selection
-
+### 2. Lựa chọn đặc trưng an toàn (Anti-Leakage)
 ```bash
 python src/N34_feature_selection.py
 python src/N34_feature_importance.py
 ```
 
-Training Dataset được ghi vào `data/N34_Training_Feature_Dataset.csv`.
+### 3. Phân chia tập dữ liệu Chronological 70/15/15
+```bash
+python src/N34_SCRUM31_split_data.py data/N34_Time_Feature_Dataset.csv data/N34_feature_selection_metadata.json data/
+```
+
+### 4. Kiểm thử tự động chất lượng dữ liệu
+```bash
+python src/N34_data_quality_check.py
+```
+
+---
+
+## 📜 Quy định Làm việc & Đóng góp Code (Team Guidelines)
+
+Để giữ repository luôn gọn gàng và không gây xung đột Git giữa 8 thành viên:
+
+1. **Cam kết nhánh & Mã task Jira:**
+   - Mỗi commit phải có mã task Jira tương ứng ở đầu message: `SCRUM-XX: <Nội dung công việc>`.
+2. **Quản lý Notebook sạch sẽ:**
+   - Không commit các file nháp tạm thời (như `test.ipynb`, `copy.ipynb`).
+   - Mỗi task chỉ đẩy **1 notebook hoàn chỉnh** vào thư mục `notebooks/`.
+   - Xóa outputs lỗi hoặc outputs nặng trước khi commit nếu không cần thiết.
+3. **Tuyệt đối không dùng đường dẫn tuyệt đối (Absolute Path):**
+   - Không viết cứng `D:/...` hoặc `C:/Users/...` trong code.
+   - Luôn sử dụng thư viện `pathlib.Path` với đường dẫn tương đối để đảm bảo code chạy được trên máy của tất cả thành viên.
+4. **Vị trí lưu trữ file đúng quy định:**
+   - Code logic xử lý $\rightarrow$ `src/`.
+   - File thử nghiệm $\rightarrow$ `notebooks/`.
+   - File kết quả báo cáo, đồ thị ảnh $\rightarrow$ `reports/`.
