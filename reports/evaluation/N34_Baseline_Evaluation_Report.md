@@ -1,3 +1,9 @@
+---
+noteId: "cefd4640e0ba11f18041690d8590f1b1"
+tags: []
+
+---
+
 # Báo cáo đánh giá Baseline N3.4
 
 ## Phạm vi và phương pháp
