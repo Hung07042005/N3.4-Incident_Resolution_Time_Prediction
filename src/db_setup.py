@@ -2,7 +2,7 @@
 
 Run ``python src/db_setup.py --init-only`` to create the database, or run
 ``python src/db_setup.py`` to seed data/N34_Test_Set.csv using its status column.
-Use --as-of only for historical CSV files WITHOUT a status column.
+The source status column is authoritative; timestamps do not override it.
 Source CSV files are never modified.
 """
 
@@ -124,15 +124,12 @@ def _validated_values(row: dict) -> tuple:
     )
 
 
-def seed_active_tickets(csv_path=None, db_path=None, *, as_of=None):
-    """Seed explicit Open/In Progress rows without updating existing IDs.
+def seed_active_tickets(csv_path=None, db_path=None):
+    """Read the source without inventing statuses or modifying existing IDs.
 
-    Return counters: read, inserted, skipped, inactive, invalid, duplicates,
-    and invalid_reasons. Invalid rows are skipped; unexpected database errors
-    roll back all inserts from this invocation. Missing/ambiguous headers fail
-    before any inserts. With as_of, simulate Open from the historical interval
-    open_time <= as_of < resolved_at (blank resolved_at means unresolved).
-    Use a separate database for each snapshot; existing IDs are never updated.
+    The CSV status column is authoritative. Only Open/In Progress are seeded.
+    Blank statuses are counted separately and never inferred from timestamps.
+    Unexpected SQL errors roll back the invocation.
     """
     source = _repo_path(csv_path, DEFAULT_CSV_PATH)
     with source.open(encoding="utf-8-sig", newline="") as handle:
@@ -140,68 +137,31 @@ def seed_active_tickets(csv_path=None, db_path=None, *, as_of=None):
         headers = reader.fieldnames or []
         rows = list(reader)
 
-    snapshot = None
     required = set(REQUIRED_FIELDS)
-    if as_of is not None:
-        try:
-            snapshot = datetime.strptime(as_of, "%Y-%m-%d %H:%M:%S")
-        except (ValueError, TypeError) as exc:
-            raise ValueError("as_of must use YYYY-MM-DD HH:MM:SS") from exc
-        if "status" in headers:
-            raise ValueError("as_of requires a historical CSV without status")
-        required = (required - {"status"}) | {"resolved_at"}
     missing = sorted(required - set(headers))
     if missing or len(headers) != len(set(headers)):
         problem = "missing columns: " + ", ".join(missing) if missing else "duplicate headers"
         raise ValueError(
             f"CSV rejected ({problem}). Read={len(rows)}, inserted=0, "
-            f"skipped={len(rows)}. Supply explicit status values or use "
-            "--as-of for a simulated historical backlog."
+            f"skipped={len(rows)}. Supply an explicit status column."
         )
 
-    stats = dict(read=len(rows), inserted=0, skipped=0, inactive=0, invalid=0, duplicates=0, future=0)
+    stats = dict(read=len(rows), inserted=0, skipped=0, inactive=0, invalid=0, duplicates=0, unknown_status=0)
     reasons = Counter()
     path = init_db(db_path)
     with closing(sqlite3.connect(path, timeout=10)) as connection:
         with connection:
-            connection.execute("CREATE TABLE IF NOT EXISTS seed_context (id INTEGER PRIMARY KEY CHECK(id=1), source TEXT NOT NULL, as_of TEXT NOT NULL)")
-            context = connection.execute("SELECT source, as_of FROM seed_context WHERE id=1").fetchone()
-            if snapshot is not None:
-                expected = (str(source.resolve()), snapshot.isoformat(sep=" "))
-                if context is not None and context != expected:
-                    raise ValueError("Use a separate database for a different source or snapshot")
-                if context is None:
-                    if connection.execute("SELECT COUNT(*) FROM incidents").fetchone()[0]:
-                        raise ValueError("Snapshot requires an empty database or matching seed_context")
-                    connection.execute("INSERT INTO seed_context VALUES (1, ?, ?)", expected)
-            elif context is not None:
-                raise ValueError("Historical snapshot database requires its original as_of")
             for row in rows:
                 if None in row or any(value is None for value in row.values()):
                     stats["invalid"] += 1
                     reasons["malformed_row"] += 1
                     continue
-                if snapshot is not None:
-                    try:
-                        opened = datetime.strptime(row["open_time"].strip(), "%Y-%m-%d %H:%M:%S")
-                        raw_resolved = row["resolved_at"].strip()
-                        resolved = datetime.strptime(raw_resolved, "%Y-%m-%d %H:%M:%S") if raw_resolved else None
-                        if resolved is not None and resolved < opened:
-                            raise ValueError("resolution precedes opening")
-                    except ValueError:
-                        stats["invalid"] += 1
-                        reasons["invalid_history_time"] += 1
-                        continue
-                    if opened > snapshot:
-                        stats["future"] += 1
-                        continue
-                    if resolved is not None and resolved <= snapshot:
-                        stats["inactive"] += 1
-                        continue
-                    row = dict(row, status="Open")
                 status = (row.get("status") or "").strip()
                 if status in {"Resolved", "Closed"}:
                     stats["inactive"] += 1
+                    continue
+                if not status:
+                    stats["unknown_status"] += 1
                     continue
                 try:
                     values = _validated_values(row)
@@ -220,12 +180,12 @@ def seed_active_tickets(csv_path=None, db_path=None, *, as_of=None):
     print(
         f"Read={stats['read']}, inserted={stats['inserted']}, skipped={stats['skipped']} "
         f"(inactive={stats['inactive']}, invalid={stats['invalid']}, "
-        f"duplicates={stats['duplicates']}, future={stats['future']})."
+        f"duplicates={stats['duplicates']}, unknown_status={stats['unknown_status']})."
     )
     if reasons:
         print(f"Invalid row reasons: {dict(reasons)}")
     if rows and stats["inactive"] == len(rows):
-        print("No active tickets in the supplied data at this snapshot.")
+        print("No active tickets: all input statuses are Resolved/Closed.")
     return stats
 
 
@@ -233,14 +193,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--db", help="SQLite path (relative paths use the repository root)")
     parser.add_argument("--csv", help="CSV path with an explicit status column")
-    parser.add_argument("--as-of", help="Simulate backlog at YYYY-MM-DD HH:MM:SS from historical CSV")
     parser.add_argument("--init-only", action="store_true", help="Create the schema without seeding")
     args = parser.parse_args()
     try:
         path = init_db(args.db)
         print(f"Database ready: {path}")
         if not args.init_only:
-            seed_active_tickets(args.csv, args.db, as_of=args.as_of)
+            seed_active_tickets(args.csv, args.db)
     except (OSError, ValueError, csv.Error, sqlite3.Error) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 1

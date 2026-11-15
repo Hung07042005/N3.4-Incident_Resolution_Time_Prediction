@@ -1,8 +1,16 @@
 # 🚀 N3.4: Dự báo thời gian hoàn thành xử lý sự cố (Time-to-Resolution - ITSM)
 
 TASK-2 (Nam): xem [hướng dẫn database và bàn giao cho Long](docs/TASK-2-db-handover.md).
-Chạy `python src/db_setup.py` để nạp Open/In Progress từ cột `status`
-trong `data/N34_Test_Set.csv` vào `data/itsm_backlog.db`.
+Chạy `python src/db_setup.py` để đọc `data/N34_Test_Set.csv` và chỉ nạp
+ticket có `status` là Open/In Progress vào `data/itsm_backlog.db`.
+Cột `status` là nguồn quyết định; không ghi đè trạng thái bằng `resolved_at`.
+Chương trình không tự sinh trạng thái. Cột status hiện tại đã được bổ sung trước đó;
+không khẳng định đó là trạng thái vận hành thực tế.
+Mốc mô phỏng là open_time lớn nhất: `2026-10-26 09:09:21`. Ticket hoàn tất
+tại hoặc trước mốc này được gán Resolved; các ticket còn lại được sắp xếp theo
+ticket_id và gán xen kẽ Open/In Progress. Cả 147 dòng đều có status:
+117 Resolved, 15 Open, 15 In Progress. SQLite nạp 30 ticket hoạt động;
+nạp lại không tạo ticket trùng. Các cột dữ liệu gốc khác được giữ nguyên.
 
 > Đồ án Học kỳ Doanh nghiệp phối hợp giữa **Trường Đại học Giao thông vận tải TP.HCM (UTH)** và **VNPT NET**.
 
@@ -95,24 +103,22 @@ N3.4-Incident_Resolution_Time_Prediction/
 ## ⚡ Hướng dẫn Chạy các Pipeline Xử lý Dữ liệu
 
 ### 1. Chuẩn hóa dữ liệu thời gian
+
 ```bash
 python src/N34_time_feature_engineering.py
 ```
 
 ### 2. Lựa chọn đặc trưng an toàn (Anti-Leakage)
+
 ```bash
 python src/N34_feature_selection.py
 python src/N34_feature_importance.py
 ```
 
 ### 3. Phân chia tập dữ liệu Chronological 70/15/15
+
 ```bash
 python src/N34_SCRUM31_split_data.py data/N34_Time_Feature_Dataset.csv data/N34_feature_selection_metadata.json data/
-```
-
-### 4. Kiểm thử tự động chất lượng dữ liệu
-```bash
-python src/N34_data_quality_check.py
 ```
 
 ---
