@@ -1,5 +1,9 @@
 # 🚀 N3.4: Dự báo thời gian hoàn thành xử lý sự cố (Time-to-Resolution - ITSM)
 
+TASK-2 (Nam): xem [hướng dẫn database và bàn giao cho Long](docs/TASK-2-db-handover.md).
+Chạy `python src/db_setup.py` để nạp Open/In Progress từ cột `status`
+trong `data/N34_Test_Set.csv` vào `data/itsm_backlog.db`.
+
 > Đồ án Học kỳ Doanh nghiệp phối hợp giữa **Trường Đại học Giao thông vận tải TP.HCM (UTH)** và **VNPT NET**.
 
 ---
