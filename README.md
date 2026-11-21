@@ -119,7 +119,7 @@ python src/N34_feature_importance.py
 ### 3. Phân chia tập dữ liệu Chronological 70/15/15
 
 ```bash
-python src/N34_SCRUM31_split_data.py data/N34_Time_Feature_Dataset.csv data/N34_feature_selection_metadata.json data/
+python src/N34_SCRUM31_split_data.py data/N34_Time_Feature_Dataset.csv data/N34_feature_selection_metadata.json data/model_splits/
 ```
 
 ### 4. Dự báo TTR và xếp hạng backlog (TASK-3)
@@ -145,3 +145,55 @@ python src/N34_SCRUM31_split_data.py data/N34_Time_Feature_Dataset.csv data/N34_
    - Code logic xử lý $\rightarrow$ `src/`.
    - File thử nghiệm $\rightarrow$ `notebooks/`.
    - File kết quả báo cáo, đồ thị ảnh $\rightarrow$ `reports/`.
+
+
+## TASK-4 — Giao diện và hàng đợi SQLite
+
+### 1. Tải dự án
+
+Tải từ [GitHub](https://github.com/Hung07042005/N3.4-Incident_Resolution_Time_Prediction):
+chọn nhánh có giao diện đã bàn giao → **Code → Download ZIP** → giải nén, mở thư mục bằng VS Code.
+Chọn **Terminal → New Terminal** tại thư mục chứa `app.py` và `requirements.txt`.
+Nếu chưa có `app.py`, kiểm tra lại nhánh với nhóm; code chưa push sẽ chưa tải được.
+
+### 2. Cài đặt lần đầu
+
+Cài **Python 3.10**, rồi chạy lần lượt:
+
+```powershell
+py -3.10 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --upgrade pip
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe src/db_setup.py
+```
+
+Giữ các file model và CSV đi kèm dự án. CSV `data/N34_Test_Set.csv` phải có cột `status`.
+Không cần chạy lại pipeline dữ liệu để mở web. `inserted=0, duplicates=30` nghĩa là DB đã nạp trước đó.
+
+### 3. Chạy web
+
+```powershell
+.\.venv\Scripts\python.exe -m streamlit run app.py
+```
+
+Mở **Local URL** trong Terminal, thường là http://localhost:8501.
+Giữ Terminal đang chạy; nhấn **Ctrl+C** để dừng. Những lần sau chỉ cần chạy lại lệnh mở web trên.
+
+### 4. Sử dụng
+
+- **Demo · Chỉ lưu trong phiên:** thử giao diện bằng TTR minh họa, không ghi SQLite.
+- **Mô hình thật · Lưu SQLite:** dùng model thật và lưu sự cố vào database.
+- Điền đủ 15 trường → bấm **Dự báo** → xem TTR, khoảng dự báo, Priority, vị trí và dòng **Mới** tô vàng.
+- Phần **Vì sao có dự báo này?** hiển thị giải thích cho ticket hiện tại; thiếu XAI vẫn giữ kết quả TTR.
+
+**Lỗi thường gặp:** chưa chọn Loại dịch vụ thì chọn lại dropdown; thiếu `status` thì lấy đúng CSV bàn giao;
+không tải được model thì kiểm tra Python 3.10 và cài đủ thư viện ở bước 2.
+
+**Kiểm thử (dành cho Dev):**
+
+```powershell
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+```
+
+Chi tiết API: [bàn giao của Long](docs/TASK4_Prediction_XAI_Integration.md).
+Kết quả đo: [máy chủ](reports/task4_day3_benchmark.json), [trình duyệt](reports/task4_day3_browser.json).

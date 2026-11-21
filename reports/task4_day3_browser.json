@@ -1,0 +1,54 @@
+{
+  "measurement_scope": "Localhost click-to-visible-highlight-and-ticket-bound-XAI DOM; includes browser automation overhead, does not independently measure paint or network phases",
+  "sample_count": 10,
+  "model_mocked": false,
+  "database": "Temporary UI test DB, never main DB",
+  "summary": {
+    "mean_ms": 589.9,
+    "max_ms": 1303,
+    "samples_below_1000_ms": 9,
+    "all_samples_below_1000_ms": false
+  },
+  "samples": [
+    {
+      "ticket_id": "INC-661DC9C69045449BBD5139ECBF394333",
+      "click_to_bound_xai_dom_ms": 518
+    },
+    {
+      "ticket_id": "INC-CC1E02B943CE4B32B18B1E8FA3DC7F1C",
+      "click_to_bound_xai_dom_ms": 1303
+    },
+    {
+      "ticket_id": "INC-1B4EE92B27F44FF48096EC9AFA110951",
+      "click_to_bound_xai_dom_ms": 579
+    },
+    {
+      "ticket_id": "INC-79C3E794317549D2BD7D170F94D751B5",
+      "click_to_bound_xai_dom_ms": 438
+    },
+    {
+      "ticket_id": "INC-0A6EC51D84B04DA4A30F0CE5103310FD",
+      "click_to_bound_xai_dom_ms": 590
+    },
+    {
+      "ticket_id": "INC-C418ADA671E940D9952C2E97157FEA92",
+      "click_to_bound_xai_dom_ms": 460
+    },
+    {
+      "ticket_id": "INC-5C3B5F4E860147B69670442DD3DBF5A3",
+      "click_to_bound_xai_dom_ms": 529
+    },
+    {
+      "ticket_id": "INC-AEE829B2307A479587416DD202D58C7B",
+      "click_to_bound_xai_dom_ms": 488
+    },
+    {
+      "ticket_id": "INC-DF39D09266CF4ACEBA66EE81848AF78C",
+      "click_to_bound_xai_dom_ms": 518
+    },
+    {
+      "ticket_id": "INC-CEE290C5EF0B461E9967A614AE688B65",
+      "click_to_bound_xai_dom_ms": 476
+    }
+  ]
+}
