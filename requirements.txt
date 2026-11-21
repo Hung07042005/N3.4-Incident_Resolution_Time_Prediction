@@ -11,3 +11,8 @@ joblib==1.6.0
 # TASK-4 UI; model environment validated with Python 3.10
 streamlit==1.65.0
 tzdata>=2025.2
+
+# Testing & UI automation
+pytest>=8.0.0
+openpyxl>=3.1.0
+playwright>=1.40.0

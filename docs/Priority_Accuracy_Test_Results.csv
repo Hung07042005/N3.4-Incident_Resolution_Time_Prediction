@@ -1,0 +1,9 @@
+﻿Test Case ID,Test Scenario,Status,Actual Result / Evidence
+TC-ACC-01,P1 always ranks above P2/P3/P4,PASS,"Rank 1 = INC-P1-NEW (score=4.071605), order=['P1', 'P2', 'P3', 'P4']"
+TC-ACC-02,Same priority: higher affected customers ranks higher,PASS,"INC-A (1000 cust, score=4.2) > INC-B (50 cust, score=4.156911)"
+TC-ACC-03,Same priority & customers: higher predicted TTR ranks higher,PASS,"INC-LONG (TTR=25h, score=3.2) > INC-SHORT (TTR=4h, score=3.149398)"
+TC-ACC-04,Tie-breaker: earlier open_time ranks higher,PASS,Equal score (3.2); INC-EARLY (08:30) ranked above INC-LATE (10:00)
+TC-ACC-05,Edge case: missing TTR falls back to priority_impact,PASS,"Fallback active: ranking_basis=priority_impact, top=INC-WITH-TTR"
+TC-ACC-06,"End-to-end prediction, ranking, and SQLite persistence",PASS,"Persisted in copy of real itsm_backlog.db; predicted_ttr=39.14h, rank=1/31"
+TC-ACC-07,DB & service validation guards for invalid inputs,PASS,"All 4 invalid cases rejected (Duplicate ID, Negative Customers, Invalid Priority, Resolved Status)"
+TC-ACC-08,TTR label boundaries and TreeSHAP additivity check,PASS,"Boundaries OK; SHAP additivity_error=0.000020h (pred=36.99h, base=28.74h)"
