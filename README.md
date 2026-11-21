@@ -1,17 +1,5 @@
 # 🚀 N3.4: Dự báo thời gian hoàn thành xử lý sự cố (Time-to-Resolution - ITSM)
 
-TASK-2 (Nam): xem [hướng dẫn database và bàn giao cho Long](docs/TASK-2-db-handover.md).
-Chạy `python src/db_setup.py` để đọc `data/N34_Test_Set.csv` và chỉ nạp
-ticket có `status` là Open/In Progress vào `data/itsm_backlog.db`.
-Cột `status` là nguồn quyết định; không ghi đè trạng thái bằng `resolved_at`.
-Chương trình không tự sinh trạng thái. Cột status hiện tại đã được bổ sung trước đó;
-không khẳng định đó là trạng thái vận hành thực tế.
-Mốc mô phỏng là open_time lớn nhất: `2026-10-26 09:09:21`. Ticket hoàn tất
-tại hoặc trước mốc này được gán Resolved; các ticket còn lại được sắp xếp theo
-ticket_id và gán xen kẽ Open/In Progress. Cả 147 dòng đều có status:
-117 Resolved, 15 Open, 15 In Progress. SQLite nạp 30 ticket hoạt động;
-nạp lại không tạo ticket trùng. Các cột dữ liệu gốc khác được giữ nguyên.
-
 > Đồ án Học kỳ Doanh nghiệp phối hợp giữa **Trường Đại học Giao thông vận tải TP.HCM (UTH)** và **VNPT NET**.
 
 ---
@@ -21,6 +9,26 @@ nạp lại không tạo ticket trùng. Các cột dữ liệu gốc khác đư�
 Trong vận hành hạ tầng viễn thông cấp độ doanh nghiệp tại **VNPT NET**, việc dự báo chính xác thời gian xử lý sự cố (Time-to-Resolution - TTR) đóng vai trò then chốt giúp tối ưu hóa vận hành mạng và hỗ trợ điều phối nguồn lực hiệu quả.
 
 Đồ án này xây dựng một hệ thống tích hợp **Khoa học Dữ liệu & Trí tuệ Nhân tạo (Machine Learning)** kết hợp với trực quan hóa báo cáo trên **Power BI**, nhằm cung cấp công cụ hỗ trợ ra quyết định cho các điều phối viên mà không làm thay thế quyết định nghiệp vụ con người.
+
+---
+
+## ⚡ Hướng dẫn Cài đặt & Khởi chạy nhanh (Quick Start)
+
+> 💡 **Lưu ý:** Để khởi chạy và sử dụng ứng dụng web, bạn **chỉ cần cài đặt 2 bước này là được** (không cần chạy lại các pipeline xử lý dữ liệu phức tạp phía dưới):
+
+### 1. Cài môi trường — máy cần có Python 3.10
+```powershell
+py -3.10 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --upgrade pip
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+### 2. Tạo database và mở web
+```powershell
+.\.venv\Scripts\python.exe src/db_setup.py
+.\.venv\Scripts\python.exe -m streamlit run app.py
+```
+> Mở trình duyệt và truy cập vào địa chỉ hiển thị trên terminal (mặc định: `http://localhost:8501`).
 
 ---
 
@@ -156,28 +164,26 @@ chọn nhánh có giao diện đã bàn giao → **Code → Download ZIP** → g
 Chọn **Terminal → New Terminal** tại thư mục chứa `app.py` và `requirements.txt`.
 Nếu chưa có `app.py`, kiểm tra lại nhánh với nhóm; code chưa push sẽ chưa tải được.
 
-### 2. Cài đặt lần đầu
+### 2. Cài đặt & Khởi chạy (Chỉ cần 2 bước)
 
-Cài **Python 3.10**, rồi chạy lần lượt:
+> 💡 **Lưu ý:** Chỉ cần thực hiện 2 bước dưới đây là có thể chạy web, không cần chạy lại các pipeline tiền xử lý dữ liệu.
 
+#### Bước 1: Cài môi trường — máy cần có Python 3.10
 ```powershell
 py -3.10 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install --upgrade pip
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe src/db_setup.py
 ```
 
-Giữ các file model và CSV đi kèm dự án. CSV `data/N34_Test_Set.csv` phải có cột `status`.
-Không cần chạy lại pipeline dữ liệu để mở web. `inserted=0, duplicates=30` nghĩa là DB đã nạp trước đó.
-
-### 3. Chạy web
-
+#### Bước 2: Tạo database và mở web
 ```powershell
+.\.venv\Scripts\python.exe src/db_setup.py
 .\.venv\Scripts\python.exe -m streamlit run app.py
 ```
 
-Mở **Local URL** trong Terminal, thường là http://localhost:8501.
-Giữ Terminal đang chạy; nhấn **Ctrl+C** để dừng. Những lần sau chỉ cần chạy lại lệnh mở web trên.
+Mở **Local URL** trong Terminal (thường là http://localhost:8501).
+Giữ Terminal đang chạy; nhấn **Ctrl+C** để dừng. Những lần sau chỉ cần chạy lại lệnh mở web `.\.venv\Scripts\python.exe -m streamlit run app.py`.
+*Lưu ý khi tạo DB:* `inserted=0, duplicates=30` nghĩa là dữ liệu DB đã được nạp trước đó, hệ thống vẫn hoạt động bình thường.
 
 ### 4. Sử dụng
 
