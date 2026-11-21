@@ -73,7 +73,8 @@ N3.4-Incident_Resolution_Time_Prediction/
 │   ├── N34_feature_importance.py          # Tính toán độ quan trọng của đặc trưng
 │   ├── N34_SCRUM31_split_data.py          # Phân chia dữ liệu Chronological Split (70/15/15)
 │   ├── N34_feature_encoding.py            # Pipeline mã hóa One-Hot / Ordinal
-│   └── N34_data_quality_check.py          # Script kiểm thử tự động chất lượng dữ liệu
+│   ├── N34_data_quality_check.py          # Script kiểm thử tự động chất lượng dữ liệu
+│   └── prediction_service.py              # Dự báo TTR và xếp hạng backlog
 │
 ├── models/                # Lưu trữ file mô hình đã huấn luyện (.joblib)
 │   ├── N34_Baseline_Dummy_Regressor_v1.joblib
@@ -120,6 +121,10 @@ python src/N34_feature_importance.py
 ```bash
 python src/N34_SCRUM31_split_data.py data/N34_Time_Feature_Dataset.csv data/N34_feature_selection_metadata.json data/
 ```
+
+### 4. Dự báo TTR và xếp hạng backlog (TASK-3)
+
+`src/prediction_service.py` cung cấp `predict_incident_ttr()`, `create_incident_and_rank()` và `rank_in_backlog()`. Module dùng `models/best_ttr_model.joblib` để dự báo từ đủ 15 đặc trưng thô, lưu ticket mới qua `db_manager.py` và trả backlog đã xếp hạng. Priority có trọng số cơ sở P1=4, P2=3, P3=2, P4=1; mức ảnh hưởng khách hàng được chuẩn hóa theo backlog. Công thức hiện coi TTR dài hơn là rủi ro/chiếm dụng lâu hơn và chỉ cộng thành phần TTR khi mọi ticket đang hoạt động đã có dự báo. Nếu còn ticket thiếu dự báo, cả backlog được xếp tạm theo Priority và ảnh hưởng khách hàng để tránh so sánh lệch thành phần. Đây là heuristic ban đầu, cần được nghiệp vụ ITSM xác nhận.
 
 ---
 
