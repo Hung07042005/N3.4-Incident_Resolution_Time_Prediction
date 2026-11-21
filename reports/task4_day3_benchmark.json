@@ -1,0 +1,247 @@
+{
+  "environment": {
+    "python": "3.10.1",
+    "scikit_learn": "1.7.2",
+    "xgboost": "3.2.0",
+    "streamlit": "1.65.0",
+    "pandas": "2.3.3"
+  },
+  "sample_source": "First valid Validation rows; no model/Form/DB stubs",
+  "sample_count": 10,
+  "warmup_ms": 2719.204199995147,
+  "measurement_scope": "Python model, XAI, SQLite, backlog and Streamlit server rendering; excludes browser, network and paint",
+  "browser_end_to_end_verified": false,
+  "summary": {
+    "prediction_ms": {
+      "mean_ms": 20.816929996362887,
+      "median_ms": 20.26905000093393,
+      "p95_ms": 27.37109997542575,
+      "max_ms": 27.37109997542575,
+      "samples_below_1000_ms": 10
+    },
+    "xai_ms": {
+      "mean_ms": 17.622269989806227,
+      "median_ms": 17.518149994430132,
+      "p95_ms": 20.517900004051626,
+      "max_ms": 20.517900004051626,
+      "samples_below_1000_ms": 10
+    },
+    "db_write_ms": {
+      "mean_ms": 6.451770002604462,
+      "median_ms": 6.220800001756288,
+      "p95_ms": 7.709500001510605,
+      "max_ms": 7.709500001510605,
+      "samples_below_1000_ms": 10
+    },
+    "backlog_ms": {
+      "mean_ms": 2.705119998427108,
+      "median_ms": 2.685850005946122,
+      "p95_ms": 3.0802999972365797,
+      "max_ms": 3.0802999972365797,
+      "samples_below_1000_ms": 10
+    },
+    "render_ms": {
+      "mean_ms": 24.016710004070774,
+      "median_ms": 24.021000004722737,
+      "p95_ms": 28.278300014790148,
+      "max_ms": 28.278300014790148,
+      "samples_below_1000_ms": 10
+    },
+    "server_total_ms": {
+      "mean_ms": 74.17342000990175,
+      "median_ms": 74.05635001487099,
+      "p95_ms": 85.23300001979806,
+      "max_ms": 85.23300001979806,
+      "samples_below_1000_ms": 10
+    }
+  },
+  "apptest_server_harness": {
+    "mean_ms": 113.47423000261188,
+    "median_ms": 111.06034999829717,
+    "p95_ms": 132.11089998367243,
+    "max_ms": 132.11089998367243,
+    "samples_below_1000_ms": 10
+  },
+  "max_shap_additivity_error_hours": 3.9803620893508196e-05,
+  "main_database_and_model_unchanged": true,
+  "protected_sha256_before": {
+    "main_db": "e4b7fb2184d461bb8abccd0acd7340076f765c2709a4f52228fc0e52f0355294",
+    "model": "bba5fa0f094d4e8a5c51b8df04cf6ab7b8c938de19dabd77fc5933c543543035"
+  },
+  "protected_sha256_after": {
+    "main_db": "e4b7fb2184d461bb8abccd0acd7340076f765c2709a4f52228fc0e52f0355294",
+    "model": "bba5fa0f094d4e8a5c51b8df04cf6ab7b8c938de19dabd77fc5933c543543035"
+  },
+  "samples": [
+    {
+      "sample": 1,
+      "ticket_id": "INC-6DF61B6D6FF8448B9ABECB363B74AEE5",
+      "ttr_hours": 40.73306655883789,
+      "rank": 12,
+      "backlog_count": 31,
+      "timings": {
+        "prediction_ms": 17.661799996858463,
+        "xai_ms": 16.82039999286644,
+        "db_write_ms": 7.146300020394847,
+        "backlog_ms": 2.419299999019131,
+        "render_ms": 21.739999996498227,
+        "server_total_ms": 69.07500000670552
+      },
+      "apptest_server_harness_ms": 108.76860001008026,
+      "shap_additivity_error_hours": 3.9803620893508196e-05
+    },
+    {
+      "sample": 2,
+      "ticket_id": "INC-3C3F0CCFE03B4D5DACD75D412E315786",
+      "ttr_hours": 21.60080337524414,
+      "rank": 12,
+      "backlog_count": 32,
+      "timings": {
+        "prediction_ms": 27.37109997542575,
+        "xai_ms": 20.517900004051626,
+        "db_write_ms": 6.214599998202175,
+        "backlog_ms": 2.880100015318021,
+        "render_ms": 25.80229999148287,
+        "server_total_ms": 85.23300001979806
+      },
+      "apptest_server_harness_ms": 132.11089998367243,
+      "shap_additivity_error_hours": 5.4935808293521404e-06
+    },
+    {
+      "sample": 3,
+      "ticket_id": "INC-8D40788F813B4E4A9DD308886980A93B",
+      "ttr_hours": 20.93218231201172,
+      "rank": 33,
+      "backlog_count": 33,
+      "timings": {
+        "prediction_ms": 20.16889999504201,
+        "xai_ms": 17.486299999291077,
+        "db_write_ms": 7.352100015850738,
+        "backlog_ms": 2.566399984061718,
+        "render_ms": 24.227699992479756,
+        "server_total_ms": 73.91930001904257
+      },
+      "apptest_server_harness_ms": 119.70670000300743,
+      "shap_additivity_error_hours": 8.299830369651318e-07
+    },
+    {
+      "sample": 4,
+      "ticket_id": "INC-0AC9007CC7C941D9BC7CC36322D0AE0F",
+      "ttr_hours": 40.509735107421875,
+      "rank": 33,
+      "backlog_count": 34,
+      "timings": {
+        "prediction_ms": 20.41820000158623,
+        "xai_ms": 17.868499999167398,
+        "db_write_ms": 7.709500001510605,
+        "backlog_ms": 2.716100018005818,
+        "render_ms": 25.050600001122802,
+        "server_total_ms": 76.44420000724494
+      },
+      "apptest_server_harness_ms": 119.7264000074938,
+      "shap_additivity_error_hours": 1.0469229891896248e-06
+    },
+    {
+      "sample": 5,
+      "ticket_id": "INC-583B5B702B6A474DA372FF21219C537C",
+      "ttr_hours": 34.47930145263672,
+      "rank": 14,
+      "backlog_count": 35,
+      "timings": {
+        "prediction_ms": 23.277000000234693,
+        "xai_ms": 17.549999989569187,
+        "db_write_ms": 5.950999999186024,
+        "backlog_ms": 3.0267999973148108,
+        "render_ms": 28.278300014790148,
+        "server_total_ms": 80.63690000562929
+      },
+      "apptest_server_harness_ms": 113.35209998651408,
+      "shap_additivity_error_hours": 1.93924643099308e-05
+    },
+    {
+      "sample": 6,
+      "ticket_id": "INC-32C84227DCF8464999157FC3CCD62D49",
+      "ttr_hours": 38.41382598876953,
+      "rank": 4,
+      "backlog_count": 36,
+      "timings": {
+        "prediction_ms": 22.49090000987053,
+        "xai_ms": 20.12769997236319,
+        "db_write_ms": 6.227000005310401,
+        "backlog_ms": 2.7268999838270247,
+        "render_ms": 27.637399995001033,
+        "server_total_ms": 81.57660000142641
+      },
+      "apptest_server_harness_ms": 122.89759999839589,
+      "shap_additivity_error_hours": 1.0502641089260578e-05
+    },
+    {
+      "sample": 7,
+      "ticket_id": "INC-9582666B632D47BB9406090FE14ED005",
+      "ttr_hours": 29.39314842224121,
+      "rank": 16,
+      "backlog_count": 37,
+      "timings": {
+        "prediction_ms": 20.36920000682585,
+        "xai_ms": 18.154799996409565,
+        "db_write_ms": 5.770999996457249,
+        "backlog_ms": 3.0802999972365797,
+        "render_ms": 23.814300016965717,
+        "server_total_ms": 74.1934000106994
+      },
+      "apptest_server_harness_ms": 107.08090002299286,
+      "shap_additivity_error_hours": 5.13734994456172e-06
+    },
+    {
+      "sample": 8,
+      "ticket_id": "INC-A6D6061C67C34AEFB6A8F187ED9A8111",
+      "ttr_hours": 38.51739501953125,
+      "rank": 38,
+      "backlog_count": 38,
+      "timings": {
+        "prediction_ms": 18.468599999323487,
+        "xai_ms": 16.772599978139624,
+        "db_write_ms": 5.424699978902936,
+        "backlog_ms": 2.435200003674254,
+        "render_ms": 21.446700004162267,
+        "server_total_ms": 67.1083000197541
+      },
+      "apptest_server_harness_ms": 101.63680001278408,
+      "shap_additivity_error_hours": 3.706838469952345e-06
+    },
+    {
+      "sample": 9,
+      "ticket_id": "INC-66B65F17B0C04F9DA3CD3214A74B5F80",
+      "ttr_hours": 29.247312545776367,
+      "rank": 38,
+      "backlog_count": 39,
+      "timings": {
+        "prediction_ms": 18.906199984485283,
+        "xai_ms": 15.634499985026196,
+        "db_write_ms": 6.148999993456528,
+        "backlog_ms": 2.655599993886426,
+        "render_ms": 21.672400005627424,
+        "server_total_ms": 67.16440001036972
+      },
+      "apptest_server_harness_ms": 104.29389998898841,
+      "shap_additivity_error_hours": 1.2234668247401714e-06
+    },
+    {
+      "sample": 10,
+      "ticket_id": "INC-63E7A75F39C04095BF3D36A5691B8334",
+      "ttr_hours": 27.244503021240234,
+      "rank": 17,
+      "backlog_count": 40,
+      "timings": {
+        "prediction_ms": 19.037399993976578,
+        "xai_ms": 15.28999998117797,
+        "db_write_ms": 6.57250001677312,
+        "backlog_ms": 2.544499991927296,
+        "render_ms": 20.497400022577494,
+        "server_total_ms": 66.38309999834746
+      },
+      "apptest_server_harness_ms": 105.16840001218952,
+      "shap_additivity_error_hours": 7.095048204064369e-06
+    }
+  ]
+}

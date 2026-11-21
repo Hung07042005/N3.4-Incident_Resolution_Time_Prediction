@@ -2,6 +2,7 @@
 from functools import lru_cache
 from pathlib import Path
 import math
+from time import perf_counter
 import numpy as np
 import pandas as pd
 from dashboard.incident_form import validate_features
@@ -53,11 +54,18 @@ def predict_incident_with_explanation(features: dict) -> dict:
     """Preserve the prediction if the optional explanation fails; no DB writes."""
     from src.explanation_service import explain_incident
     clean = validate_features(features)
+    started = perf_counter()
     result = predict_incident(clean)
+    prediction_ms = (perf_counter() - started) * 1000
+    started = perf_counter()
     try:
         result['explanation'] = explain_incident(clean, result['ttr_hours'])
         result['explanation_error'] = None
     except Exception as exc:
         result['explanation'] = None
         result['explanation_error'] = str(exc)
+    result['timings'] = {
+        'prediction_ms': prediction_ms,
+        'xai_ms': (perf_counter() - started) * 1000,
+    }
     return result

@@ -6,6 +6,7 @@ Run `python src/db_manager.py` after db_setup.py is available for integrated ini
 from __future__ import annotations
 
 import sqlite3
+from contextlib import closing
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -67,7 +68,7 @@ def insert_new_incident(incident: dict, db_path=None) -> None:
             raise ValueError('predicted_ttr_hours must be a finite non-negative number or None')
     columns = ', '.join(INSERT_COLUMNS)
     placeholders = ', '.join('?' for _ in INSERT_COLUMNS)
-    with sqlite3.connect(_db_path(db_path)) as connection:
+    with closing(sqlite3.connect(_db_path(db_path))) as connection, connection:
         connection.execute(
             f'INSERT INTO incidents ({columns}) VALUES ({placeholders})',
             tuple(payload[col] for col in INSERT_COLUMNS),
@@ -76,7 +77,7 @@ def insert_new_incident(incident: dict, db_path=None) -> None:
 
 def get_active_incidents(db_path=None) -> list[dict]:
     """Return Open/In Progress tickets ordered by open_time then ticket_id."""
-    with sqlite3.connect(_db_path(db_path)) as connection:
+    with closing(sqlite3.connect(_db_path(db_path))) as connection, connection:
         connection.row_factory = sqlite3.Row
         rows = connection.execute(
             "SELECT * FROM incidents WHERE status IN ('Open', 'In Progress') "
