@@ -1,0 +1,63 @@
+"""TASK-4: dự báo và khoảng thực nghiệm, không ghi SQLite."""
+from functools import lru_cache
+from pathlib import Path
+import math
+import numpy as np
+import pandas as pd
+from dashboard.incident_form import validate_features
+from src.prediction_service import FEATURE_COLUMNS, predict_incident_ttr
+
+VALIDATION_PATH = Path(__file__).resolve().parents[1] / 'data' / 'N34_Validation_Set.csv'
+INTERVAL_METHOD = 'Empirical absolute residual quantile (Validation, nominal 90%)'
+
+
+def residual_radius(actual, predicted, coverage=0.90):
+    """Phân vị sai số tuyệt đối theo thứ hạng ceil((n+1)*coverage)."""
+    a, p = np.asarray(actual, dtype=float), np.asarray(predicted, dtype=float)
+    if a.ndim != 1 or a.shape != p.shape or not a.size:
+        raise ValueError('Dữ liệu hiệu chỉnh không hợp lệ.')
+    if not np.isfinite(a).all() or not np.isfinite(p).all() or (a < 0).any() or (p < 0).any():
+        raise ValueError('TTR hiệu chỉnh phải hữu hạn và không âm.')
+    if not 0 < coverage < 1:
+        raise ValueError('Mức bao phủ phải nằm giữa 0 và 1.')
+    k = math.ceil((len(a)+1)*coverage)
+    if k > len(a):
+        raise ValueError('Không đủ mẫu hiệu chỉnh cho mức bao phủ này.')
+    return float(np.sort(np.abs(a-p))[k-1])
+
+
+@lru_cache(maxsize=1)
+def calibration_radius():
+    df = pd.read_csv(VALIDATION_PATH)
+    rows = df.loc[:, list(FEATURE_COLUMNS)].to_dict('records')
+    predictions = [predict_incident_ttr(row) for row in rows]
+    return residual_radius(df['target_ttr_hours'], predictions)
+
+
+def prepare_prediction():
+    """Gọi trước submit để làm nóng model và cache khoảng dự báo."""
+    return calibration_radius()
+
+
+def predict_incident(features: dict) -> dict:
+    clean = validate_features(features)
+    ttr = float(predict_incident_ttr(clean))
+    if not math.isfinite(ttr) or ttr < 0:
+        raise ValueError('TTR dự báo không hợp lệ.')
+    radius = calibration_radius()
+    return {'ttr_hours': ttr, 'lower_hours': max(0.0, ttr-radius),
+            'upper_hours': ttr+radius, 'interval_method': INTERVAL_METHOD}
+
+
+def predict_incident_with_explanation(features: dict) -> dict:
+    """Preserve the prediction if the optional explanation fails; no DB writes."""
+    from src.explanation_service import explain_incident
+    clean = validate_features(features)
+    result = predict_incident(clean)
+    try:
+        result['explanation'] = explain_incident(clean, result['ttr_hours'])
+        result['explanation_error'] = None
+    except Exception as exc:
+        result['explanation'] = None
+        result['explanation_error'] = str(exc)
+    return result
