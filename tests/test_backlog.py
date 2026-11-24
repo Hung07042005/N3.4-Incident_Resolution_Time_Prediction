@@ -128,8 +128,8 @@ class BacklogTests(unittest.TestCase):
             render_backlog(rows, '<script>new</script>')
             window = ui.markdown.call_args_list[1].args[0]
             self.assertIn('class="new"', window)
-            self.assertIn('★ 13', window)
-            self.assertIn('Chưa dự báo', window)
+            self.assertIn('★ 1', window)  # Predicted ticket ranks before missing-TTR rows.
+            self.assertIn('Chưa có khoảng dự báo', window)
             self.assertIn('&lt;script&gt;new&lt;/script&gt;', window)
             self.assertNotIn('<script>', window)
             self.assertIn('&lt;b&gt;region&lt;/b&gt;', window)

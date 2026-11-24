@@ -40,14 +40,52 @@ def prepare_prediction():
     return calibration_radius()
 
 
+def interval_from_ttr(ttr_hours: float) -> dict:
+    """Build a prediction interval from an existing TTR.
+
+    Reuse the current calibrated residual radius.
+    Do not predict the incident again or write to SQLite.
+    """
+
+    if (
+        isinstance(ttr_hours, bool)
+        or not isinstance(ttr_hours, (int, float))
+        or not math.isfinite(ttr_hours)
+        or ttr_hours < 0
+    ):
+        raise ValueError("TTR dự báo không hợp lệ.")
+
+    ttr = float(ttr_hours)
+
+    radius = calibration_radius()
+
+    if (
+        isinstance(radius, bool)
+        or not isinstance(radius, (int, float))
+        or not math.isfinite(radius)
+        or radius < 0
+    ):
+        raise ValueError("Bán kính hiệu chỉnh không hợp lệ.")
+
+    lower = max(0.0, ttr - radius)
+    upper = ttr + radius
+
+    if not math.isfinite(upper):
+        raise ValueError("Cận trên khoảng dự báo không hợp lệ.")
+
+    return {
+        "ttr_hours": ttr,
+        "lower_hours": lower,
+        "upper_hours": upper,
+        "interval_method": INTERVAL_METHOD,
+    }
+
+
 def predict_incident(features: dict) -> dict:
     clean = validate_features(features)
-    ttr = float(predict_incident_ttr(clean))
-    if not math.isfinite(ttr) or ttr < 0:
-        raise ValueError('TTR dự báo không hợp lệ.')
-    radius = calibration_radius()
-    return {'ttr_hours': ttr, 'lower_hours': max(0.0, ttr-radius),
-            'upper_hours': ttr+radius, 'interval_method': INTERVAL_METHOD}
+    ttr = predict_incident_ttr(clean)
+
+    return interval_from_ttr(ttr)
 
 
 def predict_incident_with_explanation(features: dict) -> dict:
