@@ -77,8 +77,8 @@ def render_prediction(prediction, priority, *, demo=True):
     coverage_text = f"<br>Mức bao phủ: {hours(coverage * 100)}%" if coverage is not None else ""
     source_label = "TTR · Minh họa DEMO" if demo else "TTR · Mô hình dự báo"
     cards = f'''<div class="summary-grid">
-    <div class="summary-card primary{empty_class}"><div class="card-label">{icon('clock')}Thời gian xử lý dự báo</div><div class="value">{value}</div><small>{source_label}</small></div>
-    <div class="summary-card interval"><div class="card-label">{icon('target')}Khoảng dự báo</div><div class="value">{interval}</div><small>Phương pháp: {method}{coverage_text}</small></div>
+    <div class="summary-card primary{empty_class}"><div class="card-label">{icon('clock')}Khoảng thời gian xử lý dự báo</div><div class="value">{interval}</div><small>{source_label} · Đơn vị: giờ</small></div>
+    <div class="summary-card interval"><div class="card-label">{icon('target')}Ước tính trung tâm</div><div class="value">{value}</div><small>Phương pháp: {method}{coverage_text}</small></div>
     <div class="summary-card priority"><div class="card-label">{icon('alert')}Mức độ ưu tiên</div><div class="value">{priority}</div><small>Ưu tiên theo đầu vào</small></div>
     <div class="summary-card group"><div class="card-label">{icon('layers')}Nhóm thời gian xử lý</div><span class="pill" style="background:{background};color:{color}">● {label}</span><small>{rule}</small></div></div>'''
     st.markdown(cards, unsafe_allow_html=True)

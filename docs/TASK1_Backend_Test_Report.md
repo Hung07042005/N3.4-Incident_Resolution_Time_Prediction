@@ -1,3 +1,9 @@
+---
+noteId: "bda91b30e7d611f1a2b11fc566cd41df"
+tags: []
+
+---
+
 # TASK-1 — Báo cáo kiểm thử và nghiệm thu Backend
 
 **Dự án:** N3.4 – Incident Resolution Time Prediction | **Ngày:** 24/11/2026

@@ -1,3 +1,9 @@
+---
+noteId: "bdafaae0e7d611f1a2b11fc566cd41df"
+tags: []
+
+---
+
 # TASK-1 — Tài liệu bàn giao Backend, Auto Prediction & TTR Ranking
 
 **Dự án:** N3.4 – Incident Resolution Time Prediction | **Ngày:** 24/11/2026

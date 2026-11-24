@@ -132,7 +132,7 @@ python src/N34_SCRUM31_split_data.py data/N34_Time_Feature_Dataset.csv data/N34_
 
 ### 4. Dự báo TTR và xếp hạng backlog (TASK-3)
 
-`src/prediction_service.py` cung cấp `predict_incident_ttr()`, `create_incident_and_rank()` và `rank_in_backlog()`. Module dùng `models/best_ttr_model.joblib` để dự báo từ đủ 15 đặc trưng thô, lưu ticket mới qua `db_manager.py` và trả backlog đã xếp hạng. Priority có trọng số cơ sở P1=4, P2=3, P3=2, P4=1; mức ảnh hưởng khách hàng được chuẩn hóa theo backlog. Công thức hiện coi TTR dài hơn là rủi ro/chiếm dụng lâu hơn và chỉ cộng thành phần TTR khi mọi ticket đang hoạt động đã có dự báo. Nếu còn ticket thiếu dự báo, cả backlog được xếp tạm theo Priority và ảnh hưởng khách hàng để tránh so sánh lệch thành phần. Đây là heuristic ban đầu, cần được nghiệp vụ ITSM xác nhận.
+`src/prediction_service.py` dùng `models/best_ttr_model.joblib` để dự báo từ đủ 15 đặc trưng thô. Theo cập nhật TASK-1, các hàm `rank_backlog()`, `get_ranked_backlog()` và `rank_in_backlog()` đều xếp TTR giảm dần; nếu bằng nhau thì xét Priority P1–P4, thời điểm mở và mã sự cố. Ticket thiếu TTR đứng cuối. `create_incident_and_rank()` dự báo, lưu ticket mới rồi trả vị trí theo cùng quy tắc này.
 
 ---
 
@@ -203,3 +203,35 @@ không tải được model thì kiểm tra Python 3.10 và cài đủ thư vi�
 
 Chi tiết API: [bàn giao của Long](docs/TASK4_Prediction_XAI_Integration.md).
 Kết quả đo: [máy chủ](reports/task4_day3_benchmark.json), [trình duyệt](reports/task4_day3_browser.json).
+
+## Frontend UX — nhánh feature/TASK-1-ui-ux
+
+- Form có hướng dẫn, đơn vị km/khách hàng/sự cố, độ phức tạp 1–5, các số không âm và help cho checkbox. Giới hạn số nguyên 2^53−1 là giới hạn kỹ thuật giao diện, không phải ngưỡng nghiệp vụ.
+- Tìm mã ticket không phân biệt hoa/thường, hỗ trợ một phần ID; số thứ tự luôn là vị trí toàn hàng đợi.
+- KPI chính và bảng ưu tiên khoảng TTR. Không có lower_hours/upper_hours thì hiện chưa có khoảng, không tự dựng từ TTR đơn lẻ.
+- Cập nhật trạng thái trong Demo chỉ sửa bộ nhớ phiên. Chọn mã → chọn trạng thái → xác nhận → Cập nhật; Resolved được loại khỏi Active Backlog ngay.
+- SQLite thật: giao diện gọi update_incident_status sau khi người dùng xác nhận; Resolved vẫn nằm trong DB nhưng không còn trong Active Backlog.
+
+Contract TASK-1 đã triển khai và kiểm tra tích hợp:
+
+- `predict_missing_backlog(db_path=None,csv_path=None)`: sau warm-up, trước đọc backlog, chỉ chế độ thật. UI gọi một lần mỗi DB/phiên; nút Tải lại cho phép thử lại. API dự báo các ticket còn thiếu, không ghi đè TTR có sẵn; lỗi từng ticket được báo riêng.
+- `rank_backlog(incidents)`: TTR giảm dần; hòa xét Priority → open_time → ticket_id; thiếu TTR cuối. UI hiện gọi trực tiếp API này. Stub chỉ phục vụ phát triển song song, không được dùng để nghiệm thu Backend.
+- `get_ranked_backlog(db_path=None)`: đọc bảng đã xếp hạng; UI giữ đúng thứ tự trả về và rank toàn cục khi tìm kiếm.
+- `update_incident_status(ticket_id,new_status,db_path=None)`: True thành công, False không tìm thấy, ValueError trạng thái sai. Demo chỉ sửa session, Resolved biến mất khỏi Active Backlog; SQLite vẫn lưu lịch sử.
+- `interval_from_ttr(ttr_hours)`: chỉ dùng khoảng do adapter cung cấp, giữ predicted_ttr_hours cho ranking. Ticket cũ và mới dùng cùng bán kính sai số Validation đã cache. Không suy ra khoảng bằng % tùy ý và không hiệu chỉnh trên Test.
+
+Các điểm nối nằm ở `dashboard/backend_contract.py`, đã tích hợp API TASK-1 mới của Long. XAI, chống trùng submission và 15 đặc trưng được giữ nguyên. Ứng dụng đọc thứ hạng bằng `get_ranked_backlog()` và lưu mỗi submission một lần qua `db_manager.py`.
+
+```powershell
+.\.venv\Scripts\python.exe -m streamlit run app.py
+.\.venv\Scripts\python.exe -m unittest discover -s tests -p test_frontend_ux.py -v
+```
+
+
+### Nghiệm thu đầy đủ TASK-1
+
+```powershell
+.\.venv\Scripts\python.exe -m unittest discover -s tests -p test_task1_acceptance.py -v
+```
+
+Kiểm tra bằng model thật, DB tạm: khởi tạo 30 ticket → tự dự báo 30/30 → có 30 khoảng TTR → xếp TTR giảm dần → tìm ID giữ rank → đổi một ticket sang Resolved → Active Backlog còn 29, SQLite vẫn có 30 bản ghi. Rerun không dự báo đè hoặc thêm ticket. Model, CSV và DB chính không bị thay đổi bởi các kiểm thử.

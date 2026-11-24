@@ -27,6 +27,15 @@ LABELS = dict(zip(FEATURE_COLUMNS, (
 INTEGER_FIELDS = ('affected_customers_est_at_open', 'complexity_est_at_open', 'team_backlog_at_open')
 BINARY_FIELDS = ('vendor_support_expected_at_open', 'is_off_hours_at_open')
 DISTANCE = 'distance_to_site_km_est_at_open'
+MAX_UI_INTEGER = 2**53 - 1  # JavaScript/Streamlit exact integer limit, not a business cap.
+FIELD_HELP = {
+    'affected_customers_est_at_open': 'Đơn vị: khách hàng. Số nguyên từ 0; 0 nghĩa là chưa ghi nhận khách hàng bị ảnh hưởng. Giới hạn nhập kỹ thuật: 9.007.199.254.740.991.',
+    'complexity_est_at_open': 'Thang điểm nguyên 1–5: 1 thấp nhất, 5 cao nhất. Nhập ước tính tại thời điểm mở sự cố.',
+    'team_backlog_at_open': 'Đơn vị: sự cố. Số nguyên từ 0, là số sự cố tồn đọng của đội tại lúc mở. Giới hạn nhập kỹ thuật: 9.007.199.254.740.991.',
+    DISTANCE: 'Đơn vị: km. Nhập khoảng cách ước tính không âm, ví dụ 12,5 km (có thể nhập 12.5). Không dùng khoảng cách sau khi xử lý.',
+    'vendor_support_expected_at_open': 'Đánh dấu nếu dự kiến cần nhà cung cấp hỗ trợ tại lúc mở. Có = 1, không = 0.',
+    'is_off_hours_at_open': 'Đánh dấu nếu sự cố mở ngoài giờ làm việc theo lịch vận hành của đơn vị. Có = 1, không = 0.',
+}
 
 
 def validate_features(features: dict) -> dict:
@@ -38,6 +47,8 @@ def validate_features(features: dict) -> dict:
         value = features[key]
         label = LABELS[key]
         if key in CATEGORIES:
+            if value is None or value == '':
+                raise ValueError(f'{label}: vui lòng chọn một giá trị.')
             if not isinstance(value, str) or value.strip() not in CATEGORIES[key]:
                 raise ValueError(f'{label}: lựa chọn không hợp lệ.')
             result[key] = value.strip()
@@ -49,6 +60,8 @@ def validate_features(features: dict) -> dict:
             if isinstance(value, bool) or not isinstance(value, Real) or not isfinite(value) or value < 0:
                 raise ValueError(f'{label}: phải là số hữu hạn không âm.')
             if key in INTEGER_FIELDS:
+                if value > MAX_UI_INTEGER:
+                    raise ValueError(f'{label}: vượt giới hạn nhập số nguyên của giao diện.')
                 if value != int(value):
                     raise ValueError(f'{label}: phải là số nguyên.')
                 if key == 'complexity_est_at_open' and not 1 <= value <= 5:
@@ -76,6 +89,7 @@ def render_incident_form() -> dict | None:
     with st.form('incident_input_form'):
         st.subheader('Thông tin sự cố mới')
         st.caption('Mã sự cố và thời gian mở được tạo tự động khi gửi form (UTC+7).')
+        st.info('Điền đủ các trường trước khi dự báo. Chỉ nhập thông tin đã biết tại lúc mở sự cố.')
         st.markdown('**Phân loại sự cố**')
         for key in list(CATEGORIES)[:7]:
             values[key] = st.selectbox(LABELS[key], CATEGORIES[key], index=None, placeholder='Chọn giá trị', key=f'input_{key}')
@@ -83,12 +97,12 @@ def render_incident_form() -> dict | None:
         for key in INTEGER_FIELDS:
             complexity = key == 'complexity_est_at_open'
             values[key] = st.number_input(LABELS[key], min_value=1 if complexity else 0,
-                max_value=5 if complexity else None, value=None, step=1, key=f'input_{key}')
+                max_value=5 if complexity else MAX_UI_INTEGER, value=None, step=1, help=FIELD_HELP[key], key=f'input_{key}')
         for key in ('weather_at_open', 'site_access_at_open'):
             values[key] = st.selectbox(LABELS[key], CATEGORIES[key], index=None, placeholder='Chọn giá trị', key=f'input_{key}')
-        values[DISTANCE] = st.number_input(LABELS[DISTANCE], min_value=0.0, value=None, step=0.1, key=f'input_{DISTANCE}')
+        values[DISTANCE] = st.number_input(LABELS[DISTANCE], min_value=0.0, value=None, step=0.1, help=FIELD_HELP[DISTANCE], key=f'input_{DISTANCE}')
         for key in BINARY_FIELDS:
-            values[key] = int(st.checkbox(LABELS[key], key=f'input_{key}'))
+            values[key] = int(st.checkbox(LABELS[key], help=FIELD_HELP[key], key=f'input_{key}'))
         submitted = st.form_submit_button('Dự báo', type='primary', use_container_width=True)
     if not submitted:
         return None
