@@ -68,24 +68,99 @@ class PredictionServiceTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "weather_at_open"):
                 prediction_service.predict_incident_ttr(incident)
 
-    def test_missing_backlog_predictions_use_consistent_priority_impact_ranking(self):
-        db_manager.insert_new_incident(self.ticket("INC-P4", "P4", 300), self.db)
-        db_manager.insert_new_incident(self.ticket("INC-P1", "P1", 1), self.db)
 
-        ranked = prediction_service.rank_in_backlog("INC-P4", self.db)
+    def test_missing_backlog_predictions_are_ranked_last(self):
+        db_manager.insert_new_incident(
+            self.ticket("INC-P4", "P4", 300, 40),
+            self.db,
+        )
 
-        self.assertEqual(ranked[0]["ticket_id"], "INC-P1")
-        self.assertEqual({row["ranking_basis"] for row in ranked}, {"priority_impact"})
-        self.assertEqual(ranked[1]["position_label"], "Vị trí 2 / 2 sự cố tồn đọng")
+        db_manager.insert_new_incident(
+            self.ticket("INC-P1", "P1", 1),
+            self.db,
+        )
 
-    def test_longer_ttr_increases_score_when_all_predictions_exist(self):
-        db_manager.insert_new_incident(self.ticket("INC-SHORT", "P2", 100, 4), self.db)
-        db_manager.insert_new_incident(self.ticket("INC-LONG", "P2", 100, 40), self.db)
+        ranked = prediction_service.rank_in_backlog(
+            "INC-P1", self.db
+        )
 
-        ranked = prediction_service.rank_in_backlog("INC-SHORT", self.db)
+        self.assertEqual(
+            ranked[0]["ticket_id"], "INC-P4"
+        )
 
-        self.assertEqual(ranked[0]["ticket_id"], "INC-LONG")
-        self.assertEqual({row["ranking_basis"] for row in ranked}, {"priority_impact_ttr"})
+        self.assertEqual(
+            ranked[1]["ticket_id"], "INC-P1"
+        )
+
+        self.assertEqual(
+            {row["ranking_basis"] for row in ranked},
+            {"ttr_desc"},
+        )
+
+        self.assertEqual(
+            ranked[1]["position_label"],
+            "Vị trí 2 / 2 sự cố tồn đọng",
+        )
+
+        self.assertIsNone(
+            ranked[1]["predicted_ttr_hours"]
+        )
+
+        self.assertTrue(
+            ranked[1]["is_new_incident"]
+        )
+
+        self.assertFalse(
+            ranked[0]["is_new_incident"]
+        )
+
+
+
+    def test_longer_ttr_ranks_first_regardless_of_priority(self):
+        db_manager.insert_new_incident(
+            self.ticket("INC-SHORT", "P1", 1000, 4),
+            self.db,
+        )
+
+        db_manager.insert_new_incident(
+            self.ticket("INC-LONG", "P4", 1, 40),
+            self.db,
+        )
+
+        ranked = prediction_service.rank_in_backlog(
+            "INC-SHORT", self.db
+        )
+
+        self.assertEqual(
+            ranked[0]["ticket_id"], "INC-LONG"
+        )
+
+        self.assertEqual(
+            ranked[1]["ticket_id"], "INC-SHORT"
+        )
+
+        self.assertEqual(
+            {row["ranking_basis"] for row in ranked},
+            {"ttr_desc"},
+        )
+
+        self.assertEqual(
+            [row["rank"] for row in ranked],
+            [1, 2],
+        )
+
+        self.assertEqual(
+            [row["position"] for row in ranked],
+            [1, 2],
+        )
+
+        self.assertTrue(
+            all(
+                "priority_score" not in row
+                for row in ranked
+            )
+        )
+
 
     def test_create_incident_predicts_persists_and_returns_rank(self):
         incident = {
@@ -99,6 +174,26 @@ class PredictionServiceTests(unittest.TestCase):
         self.assertEqual(result["rank"], 1)
         self.assertEqual(result["total_active_incidents"], 1)
         self.assertEqual(db_manager.get_active_incidents(self.db)[0]["predicted_ttr_hours"], 4.5)
+
+        self.assertEqual(
+            result["ranking_basis"],
+            "ttr_desc",
+        )
+
+        self.assertIsNone(
+            result["priority_score"]
+        )
+
+        self.assertEqual(
+            result["position_label"],
+            "Vị trí 1 / 1 sự cố tồn đọng",
+        )
+
+        self.assertEqual(
+            result["backlog"][0]["position"],
+            1,
+        )
+
 
 
 if __name__ == "__main__":

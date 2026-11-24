@@ -558,7 +558,7 @@ class BacklogPredictionServiceTests(unittest.TestCase):
             self.stored_prediction("INC100"), 12.0
         )
 
-    
+
     def test_invalid_stored_prediction_reported(self):
         self.insert_ticket()
 
@@ -605,7 +605,7 @@ class BacklogPredictionServiceTests(unittest.TestCase):
         self.assertIsNone(
             self.stored_prediction("INC100")
         )
-    
+
     def test_database_constraint_rejects_negative_ttr(self):
         self.insert_ticket()
 
