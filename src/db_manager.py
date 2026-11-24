@@ -131,6 +131,64 @@ def update_incident_prediction(
         return cursor.rowcount == 1
 
 
+def update_incident_status(
+    ticket_id: str,
+    new_status: str,
+    db_path=None,
+) -> bool:
+    """Update the status of an existing incident.
+
+    Allowed statuses: Open, In Progress, Resolved.
+
+    Return True if the ticket exists and the update succeeds,
+    including when the requested status is already assigned.
+
+    Return False if the ticket does not exist.
+
+    Raise ValueError for invalid ticket IDs or statuses.
+    Raise FileNotFoundError if the database does not exist.
+
+    Only the status field is updated. Existing predictions,
+    incident features and timestamps are preserved.
+    """
+    if not isinstance(ticket_id, str) or not ticket_id.strip():
+        raise ValueError(
+            'ticket_id must be a non-empty string'
+        )
+
+    if (
+        not isinstance(new_status, str)
+        or new_status not in ALLOWED_STATUS
+    ):
+        raise ValueError(
+            'new_status must be Open, In Progress, or Resolved'
+        )
+
+    path = _db_path(db_path).resolve()
+
+    if not path.is_file():
+        raise FileNotFoundError(
+            f'Database not found: {path}'
+        )
+
+    with closing(
+        sqlite3.connect(
+            path.as_uri() + '?mode=rw',
+            uri=True,
+        )
+    ) as connection, connection:
+
+        cursor = connection.execute(
+            """
+            UPDATE incidents
+            SET status = ?
+            WHERE ticket_id = ?
+            """,
+            (new_status, ticket_id.strip()),
+        )
+
+        return cursor.rowcount == 1
+
 
 def main() -> None:
     try:
