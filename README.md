@@ -130,7 +130,32 @@ python src/N34_feature_importance.py
 python src/N34_SCRUM31_split_data.py data/N34_Time_Feature_Dataset.csv data/N34_feature_selection_metadata.json data/model_splits/
 ```
 
-### 4. Dự báo TTR và xếp hạng backlog (TASK-3)
+### 4. Log-target XGBoost và khoảng dự báo động
+
+Artifact mặc định hiện là `models/best_ttr_model.joblib`, kế thừa model XGBoost v1 nhưng train mục tiêu bằng `log1p(TTR)` và inverse bằng `expm1` khi trả giờ. Bản v1 được giữ tại `models/best_ttr_model_v1.joblib` để rollback.
+
+Candidate cải thiện frozen Test: MAE `7.1494 giờ`, RMSE `13.6349 giờ`, R² `0.2322`; P1 MAE `17.7573 giờ`. Khoảng dự báo lấy 90% residual quantile theo `(Priority, Incident Type)` với fallback Priority → Incident Type → toàn bộ Validation.
+
+Tái huấn luyện chỉ trên Train và chọn hyperparameter trên Validation:
+
+```powershell
+python scripts/train_log_target_xgb.py
+python scripts/evaluate_log_target_xgb_test.py
+```
+
+Không chạy script Test để điều chỉnh tuning sau khi đã xem kết quả.
+
+### 5. Kiểm tra môi trường và smoke-test model/XAI
+
+Trước khi chạy dashboard hoặc package artifact, xác nhận phiên bản Python/library và khả năng load/dự báo/giải thích:
+
+```powershell
+python scripts/validate_environment.py
+```
+
+Script hiện yêu cầu môi trường đã xác thực: Python 3.10, scikit-learn 1.7.2, XGBoost 3.2.0, NumPy 2.2.6, pandas 2.3.3 và joblib 1.6.0. Nếu nâng scikit-learn/XGBoost, phải xuất lại artifact, chạy full test suite và sửa lại `validate_environment.py` sau cùng.
+
+### 6. Dự báo TTR và xếp hạng backlog (TASK-3)
 
 `src/prediction_service.py` cung cấp `predict_incident_ttr()`, `create_incident_and_rank()` và `rank_in_backlog()`. Module dùng `models/best_ttr_model.joblib` để dự báo từ đủ 15 đặc trưng thô, lưu ticket mới qua `db_manager.py` và trả backlog đã xếp hạng. Priority có trọng số cơ sở P1=4, P2=3, P3=2, P4=1; mức ảnh hưởng khách hàng được chuẩn hóa theo backlog. Công thức hiện coi TTR dài hơn là rủi ro/chiếm dụng lâu hơn và chỉ cộng thành phần TTR khi mọi ticket đang hoạt động đã có dự báo. Nếu còn ticket thiếu dự báo, cả backlog được xếp tạm theo Priority và ảnh hưởng khách hàng để tránh so sánh lệch thành phần. Đây là heuristic ban đầu, cần được nghiệp vụ ITSM xác nhận.
 

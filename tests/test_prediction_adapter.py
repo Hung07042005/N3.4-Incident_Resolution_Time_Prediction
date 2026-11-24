@@ -22,12 +22,13 @@ class PredictionAdapterTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             adapter.residual_radius([1],[1])
 
-    @patch.object(adapter,'calibration_radius',return_value=6)
+    @patch.object(adapter,'dynamic_radius',return_value=6)
     @patch.object(adapter,'predict_incident_ttr',return_value=4.5)
     def test_contract_and_clipping(self, predict, radius):
         result = adapter.predict_incident(self.features)
-        self.assertEqual(result, dict(ttr_hours=4.5, lower_hours=0.0, upper_hours=10.5,
-                                     interval_method=adapter.INTERVAL_METHOD))
+        self.assertEqual(result['ttr_hours'], 4.5)
+        self.assertEqual(result['lower_hours'], 0.0)
+        self.assertEqual(result['upper_hours'], 10.5)
         predict.assert_called_once_with(self.features)
 
     @patch.object(adapter,'predict_incident_ttr')
@@ -41,7 +42,12 @@ class PredictionAdapterTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             adapter.predict_incident(self.features)
 
-    @patch.object(adapter,'calibration_radius',return_value=2)
+    @patch.object(adapter,'dynamic_radius',return_value=2)
     @patch.object(adapter,'predict_incident_ttr',return_value=10)
     def test_positive_lower_bound(self,predict,radius):
         self.assertEqual(adapter.predict_incident(self.features)['lower_hours'],8)
+
+    def test_dynamic_radius_prefers_priority_incident_then_priority(self):
+        adapter.dynamic_radius.cache_clear()
+        self.assertAlmostEqual(adapter.dynamic_radius('P1', 'Phần mềm'), 11.211113638397617)
+        self.assertAlmostEqual(adapter.dynamic_radius('P3', 'Phần mềm'), 8.761135414341108)

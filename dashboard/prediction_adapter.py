@@ -6,7 +6,7 @@ from time import perf_counter
 import numpy as np
 import pandas as pd
 from dashboard.incident_form import validate_features
-from src.prediction_service import FEATURE_COLUMNS, predict_incident_ttr
+from src.prediction_service import FEATURE_COLUMNS, predict_incident_ttr, _load_model_artifact
 
 VALIDATION_PATH = Path(__file__).resolve().parents[1] / 'data' / 'N34_Validation_Set.csv'
 INTERVAL_METHOD = 'Empirical absolute residual quantile (Validation, nominal 90%)'
@@ -35,6 +35,32 @@ def calibration_radius():
     return residual_radius(df['target_ttr_hours'], predictions)
 
 
+@lru_cache(maxsize=256)
+def dynamic_radius(priority, incident_type):
+    """Chọn radius kiểm định động, ưu tiên exact → priority → incident → global."""
+    artifact = _load_model_artifact()
+    calibration = artifact.get('interval_calibration')
+    if not isinstance(calibration, dict):
+        return calibration_radius()
+
+    exact = calibration.get('priority_incident_radius_hours', {})
+    exact_key = f'{priority}__{incident_type}'
+    if exact_key in exact:
+        radius = exact[exact_key]
+    else:
+        priority_map = calibration.get('priority_radius_hours', {})
+        incident_map = calibration.get('incident_type_radius_hours', {})
+        if priority in priority_map:
+            radius = priority_map[priority]
+        elif incident_type in incident_map:
+            radius = incident_map[incident_type]
+        else:
+            radius = calibration.get('global_radius_hours')
+    if not isinstance(radius, (int, float)) or not math.isfinite(float(radius)) or radius < 0:
+        return calibration_radius()
+    return float(radius)
+
+
 def prepare_prediction():
     """Gọi trước submit để làm nóng model và cache khoảng dự báo."""
     return calibration_radius()
@@ -45,9 +71,17 @@ def predict_incident(features: dict) -> dict:
     ttr = float(predict_incident_ttr(clean))
     if not math.isfinite(ttr) or ttr < 0:
         raise ValueError('TTR dự báo không hợp lệ.')
-    radius = calibration_radius()
+    artifact = _load_model_artifact()
+    calibration = artifact.get('interval_calibration')
+    if isinstance(calibration, dict):
+        radius = dynamic_radius(str(clean.get('priority', '')), str(clean.get('incident_type', '')))
+        method = str(calibration.get('method', INTERVAL_METHOD))
+    else:
+        radius = calibration_radius()
+        method = INTERVAL_METHOD
     return {'ttr_hours': ttr, 'lower_hours': max(0.0, ttr-radius),
-            'upper_hours': ttr+radius, 'interval_method': INTERVAL_METHOD}
+            'upper_hours': ttr+radius, 'interval_method': method,
+            'coverage': float(calibration['coverage']) if isinstance(calibration, dict) and 'coverage' in calibration else None}
 
 
 def predict_incident_with_explanation(features: dict) -> dict:
