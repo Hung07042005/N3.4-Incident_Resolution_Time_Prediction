@@ -86,6 +86,52 @@ def get_active_incidents(db_path=None) -> list[dict]:
         return [dict(row) for row in rows]
 
 
+
+def update_incident_prediction(
+    ticket_id: str,
+    predicted_ttr_hours: float,
+    db_path=None,
+) -> bool:
+    """Update a missing TTR prediction for an active incident.
+
+    Existing predictions and resolved incidents are never overwritten.
+    Return True if one incident was updated, otherwise False.
+    """
+    if not isinstance(ticket_id, str) or not ticket_id.strip():
+        raise ValueError('ticket_id must be a non-empty string')
+
+    if (
+        isinstance(predicted_ttr_hours, bool)
+        or not isinstance(predicted_ttr_hours, (int, float))
+        or not (0 <= predicted_ttr_hours < float('inf'))
+    ):
+        raise ValueError(
+            'predicted_ttr_hours must be a finite non-negative number'
+        )
+
+    path = _db_path(db_path).resolve()
+
+    if not path.is_file():
+        raise FileNotFoundError(f'Database not found: {path}')
+
+    with closing(
+        sqlite3.connect(path.as_uri() + '?mode=rw', uri=True)
+    ) as connection, connection:
+        cursor = connection.execute(
+            """
+            UPDATE incidents
+            SET predicted_ttr_hours = ?
+            WHERE ticket_id = ?
+              AND status IN ('Open', 'In Progress')
+              AND predicted_ttr_hours IS NULL
+            """,
+            (float(predicted_ttr_hours), ticket_id.strip()),
+        )
+
+        return cursor.rowcount == 1
+
+
+
 def main() -> None:
     try:
         from db_setup import init_db, seed_active_tickets

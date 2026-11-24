@@ -6,8 +6,11 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
-from db_manager import get_active_incidents, insert_new_incident
-
+from db_manager import (
+    get_active_incidents,
+    insert_new_incident,
+    update_incident_prediction,
+)
 SCHEMA = '''
 CREATE TABLE incidents (
  ticket_id TEXT PRIMARY KEY NOT NULL,
@@ -85,6 +88,141 @@ class DBManagerTests(unittest.TestCase):
     def test_negative_backlog_rejected(self):
         with self.assertRaises(ValueError):
             insert_new_incident(self.ticket(team_backlog_at_open=-1), self.db)
+
+
+    def test_update_missing_prediction_open(self):
+        insert_new_incident(
+            self.ticket(predicted_ttr_hours=None),
+            self.db,
+        )
+
+        updated = update_incident_prediction(
+            'INC100', 25.5, self.db
+        )
+
+        self.assertTrue(updated)
+        self.assertEqual(
+            get_active_incidents(self.db)[0]['predicted_ttr_hours'],
+            25.5,
+        )
+
+    def test_update_missing_prediction_in_progress(self):
+        insert_new_incident(
+            self.ticket(
+                status='In Progress',
+                predicted_ttr_hours=None,
+            ),
+            self.db,
+        )
+
+        self.assertTrue(
+            update_incident_prediction('INC100', 18.0, self.db)
+        )
+
+        self.assertEqual(
+            get_active_incidents(self.db)[0]['predicted_ttr_hours'],
+            18.0,
+        )
+
+    def test_existing_prediction_not_overwritten(self):
+        insert_new_incident(self.ticket(), self.db)
+
+        self.assertFalse(
+            update_incident_prediction('INC100', 99.0, self.db)
+        )
+
+        self.assertEqual(
+            get_active_incidents(self.db)[0]['predicted_ttr_hours'],
+            12.5,
+        )
+
+    def test_resolved_prediction_not_updated(self):
+        insert_new_incident(
+            self.ticket(
+                status='Resolved',
+                predicted_ttr_hours=None,
+            ),
+            self.db,
+        )
+
+        self.assertFalse(
+            update_incident_prediction('INC100', 20.0, self.db)
+        )
+
+        with sqlite3.connect(self.db) as conn:
+            value = conn.execute(
+                "SELECT predicted_ttr_hours FROM incidents "
+                "WHERE ticket_id = ?",
+                ('INC100',),
+            ).fetchone()[0]
+
+        self.assertIsNone(value)
+
+    def test_update_prediction_unknown_ticket(self):
+        self.assertFalse(
+            update_incident_prediction('INC-NOT-FOUND', 10.0, self.db)
+        )
+
+    def test_update_invalid_prediction_rejected(self):
+        insert_new_incident(
+            self.ticket(predicted_ttr_hours=None),
+            self.db,
+        )
+
+        invalid_values = [
+            -1,
+            float('nan'),
+            float('inf'),
+            float('-inf'),
+            True,
+            None,
+            '12.5',
+        ]
+
+        for value in invalid_values:
+            with self.subTest(value=value):
+                with self.assertRaises(ValueError):
+                    update_incident_prediction(
+                        'INC100', value, self.db
+                    )
+
+        self.assertIsNone(
+            get_active_incidents(self.db)[0]['predicted_ttr_hours']
+        )
+
+    def test_update_invalid_ticket_id_rejected(self):
+        for ticket_id in ('', '   ', None, 123):
+            with self.subTest(ticket_id=ticket_id):
+                with self.assertRaises(ValueError):
+                    update_incident_prediction(
+                        ticket_id, 10.0, self.db
+                    )
+
+    def test_update_prediction_missing_database(self):
+        missing_db = Path(self.tempdir.name) / 'missing.db'
+
+        with self.assertRaises(FileNotFoundError):
+            update_incident_prediction(
+                'INC100', 10.0, missing_db
+            )
+
+        self.assertFalse(missing_db.exists())
+
+    def test_update_zero_prediction_allowed(self):
+        insert_new_incident(
+            self.ticket(predicted_ttr_hours=None),
+            self.db,
+        )
+
+        self.assertTrue(
+            update_incident_prediction('INC100', 0.0, self.db)
+        )
+
+        self.assertEqual(
+            get_active_incidents(self.db)[0]['predicted_ttr_hours'],
+            0.0,
+        )
+
 
 
 if __name__ == '__main__':
