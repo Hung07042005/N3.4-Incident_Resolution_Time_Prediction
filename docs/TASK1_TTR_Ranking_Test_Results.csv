@@ -1,0 +1,9 @@
+﻿Test Case ID,Test Scenario,Status,Actual Result / Evidence
+TC-ACC-01,Longest TTR ranks first regardless of priority,PASS,"Rank 1 = INC-P4 (50h); order=['INC-P4', 'INC-P3', 'INC-P2', 'INC-P1-NEW']"
+TC-ACC-02,Equal TTR: priority P1 to P4 breaks ties,PASS,"Equal TTR=20h; priority order=['P1', 'P2', 'P3', 'P4']"
+TC-ACC-03,Predicted TTR descending order including zero,PASS,"Descending TTR order=[25.0, 15.0, 4.0, 0.0]; ranks=1..4"
+TC-ACC-04,Equal TTR and priority: earlier open time first,PASS,"Equal TTR=12h and priority=P2; INC-EARLY (08:30) ranked above INC-LATE (10:00), regardless of customer count"
+TC-ACC-05,Missing TTR ranks last; zero TTR is valid,PASS,"Missing TTR ranked last; order=['INC-WITH-TTR', 'INC-ZERO', 'INC-NO-TTR']; zero TTR remains valid"
+TC-ACC-06,"Actual model prediction, TTR ranking and SQLite persistence",PASS,"Actual model prediction=39.1368h; persisted in SQLite; rank=2/4; resolved excluded; order=['INC-LONG', 'INC-TEST-E2E-001', 'INC-EQUAL', 'INC-MISSING']"
+TC-ACC-07,DB and service validation guards for invalid inputs,PASS,"All 4 invalid cases rejected (Duplicate ID, Negative Customers, Invalid Priority, Resolved Status)"
+TC-ACC-08,TTR label boundaries and TreeSHAP additivity check,PASS,"Boundaries OK; SHAP additivity_error=0.000020h (pred=36.99h, base=28.74h)"

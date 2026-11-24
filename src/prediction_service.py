@@ -7,6 +7,8 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
+from datetime import datetime, timedelta, timezone
+
 import joblib
 import pandas as pd
 
@@ -31,10 +33,17 @@ FEATURE_COLUMNS = (
     "vendor_support_expected_at_open",
     "is_off_hours_at_open",
 )
-PRIORITY_WEIGHTS = {"P1": 4.0, "P2": 3.0, "P3": 2.0, "P4": 1.0}
-IMPACT_WEIGHT = 0.1
-TTR_WEIGHT = 0.1
+# TASK-1: TTR-first backlog ranking.
+PRIORITY_ORDER = {
+    "P1": 1,
+    "P2": 2,
+    "P3": 3,
+    "P4": 4,
+}
 
+RANKING_BASIS = "ttr_desc"
+
+LOCAL_TIMEZONE = timezone(timedelta(hours=7))
 
 @lru_cache(maxsize=1)
 def _load_model_artifact() -> dict[str, Any]:
@@ -80,105 +89,211 @@ def classify_ttr_hours(hours: float) -> str:
     return "Phức tạp"
 
 
-def _validated_backlog_values(incidents: list[dict[str, Any]]) -> tuple[list[float], list[float]]:
-    priorities = []
-    customers = []
-    for incident in incidents:
-        priority = incident.get("priority")
-        if priority not in PRIORITY_WEIGHTS:
-            raise ValueError(f"Ticket {incident.get('ticket_id')} has an invalid priority: {priority!r}")
+def _normalize_open_time(value) -> datetime:
+    """Normalize incident timestamps to UTC for stable ranking."""
 
-        affected = incident.get("affected_customers_est_at_open")
-        if isinstance(affected, bool) or not isinstance(affected, (int, float)):
-            raise ValueError(
-                f"Ticket {incident.get('ticket_id')} is missing a numeric "
-                "affected_customers_est_at_open value"
+    try:
+        if isinstance(value, datetime):
+            parsed = value
+        elif isinstance(value, str) and value.strip():
+            parsed = datetime.fromisoformat(
+                value.strip().replace("Z", "+00:00")
             )
-        if not math.isfinite(affected) or affected < 0:
-            raise ValueError(
-                f"Ticket {incident.get('ticket_id')} has an invalid "
-                "affected_customers_est_at_open value"
-            )
+        else:
+            raise ValueError("open_time is required")
 
-        priorities.append(PRIORITY_WEIGHTS[priority])
-        customers.append(float(affected))
-    return priorities, customers
+        if parsed.tzinfo is None:
+            parsed = parsed.replace(tzinfo=LOCAL_TIMEZONE)
+
+        return parsed.astimezone(timezone.utc)
+
+    except (TypeError, ValueError, OverflowError) as exc:
+        raise ValueError(
+            f"Invalid incident open_time: {value!r}"
+        ) from exc
 
 
-def rank_in_backlog(new_incident_id: str, db_path=None) -> list[dict[str, Any]]:
-    """Rank active incidents; omit the TTR component while any prediction is missing.
+def _validate_ranking_ttr(value):
+    """Accept a finite non-negative TTR or None."""
 
-    Priority bases are P1=4, P2=3, P3=2, P4=1. Customer impact and, when
-    available for every active ticket, predicted TTR add up to 0.1 points each.
-    Higher predicted TTR is treated as longer-duration operational risk.
+    if value is None:
+        return None
+
+    if (
+        isinstance(value, bool)
+        or not isinstance(value, (int, float))
+        or not math.isfinite(value)
+        or value < 0
+    ):
+        raise ValueError(
+            "predicted_ttr_hours must be a finite "
+            "non-negative number or None"
+        )
+
+    return float(value)
+
+
+def rank_backlog(incidents: list[dict]) -> list[dict]:
+    """Return ranked copies without mutating the input.
+
+    Ranking rules:
+        1. Valid TTR before missing TTR.
+        2. Predicted TTR descending.
+        3. Priority P1 -> P4.
+        4. Open time ascending.
+        5. Ticket ID ascending.
+
+    This function performs no prediction or database writes.
     """
-    incidents = db_manager.get_active_incidents(db_path)
-    if not incidents:
-        raise ValueError("The active backlog is empty")
-    if not any(row["ticket_id"] == new_incident_id for row in incidents):
-        raise ValueError(f"Incident {new_incident_id!r} is not in the active backlog")
 
-    priority_values, customer_values = _validated_backlog_values(incidents)
-    impact_max = max(customer_values)
-    impact_denominator = math.log1p(impact_max)
-    ttr_values = []
-    for row in incidents:
-        value = row.get("predicted_ttr_hours")
-        if value is None:
-            ttr_values.append(None)
-            continue
-        if isinstance(value, bool) or not isinstance(value, (int, float)):
-            raise ValueError(f"Ticket {row['ticket_id']} has a non-numeric TTR prediction")
-        if not math.isfinite(value) or value < 0:
-            raise ValueError(f"Ticket {row['ticket_id']} has an invalid TTR prediction")
-        ttr_values.append(float(value))
-    has_all_predictions = all(value is not None for value in ttr_values)
+    if not isinstance(incidents, list):
+        raise ValueError("incidents must be a list")
 
-    available_ttr_values = [value for value in ttr_values if value is not None]
-    ttr_max = max(available_ttr_values, default=0.0)
-    ttr_denominator = math.log1p(ttr_max)
-    ranking_basis = "priority_impact_ttr" if has_all_predictions else "priority_impact"
+    prepared = []
+    seen_ids = set()
+
+    for incident in incidents:
+
+        if not isinstance(incident, dict):
+            raise ValueError(
+                "Each incident must be a dictionary"
+            )
+
+        row = dict(incident)
+
+        ticket_id = row.get("ticket_id")
+
+        if (
+            not isinstance(ticket_id, str)
+            or not ticket_id.strip()
+            or ticket_id != ticket_id.strip()
+        ):
+            raise ValueError(
+                "ticket_id must be a non-empty string "
+                "without surrounding whitespace"
+            )
+
+        if ticket_id in seen_ids:
+            raise ValueError(
+                f"Duplicate ticket_id: {ticket_id}"
+            )
+
+        seen_ids.add(ticket_id)
+
+        priority = row.get("priority")
+
+        if (
+            not isinstance(priority, str)
+            or priority not in PRIORITY_ORDER
+        ):
+            raise ValueError(
+                f"Invalid priority for {ticket_id}: "
+                f"{priority!r}"
+            )
+
+        ttr = _validate_ranking_ttr(
+            row.get("predicted_ttr_hours")
+        )
+
+        opened = _normalize_open_time(
+            row.get("open_time")
+        )
+
+        sort_key = (
+            ttr is None,
+            -ttr if ttr is not None else 0.0,
+            PRIORITY_ORDER[priority],
+            opened,
+            ticket_id,
+        )
+
+        prepared.append((sort_key, row))
+
+    prepared.sort(key=lambda item: item[0])
+
     ranked = []
 
-    for index, incident in enumerate(incidents):
-        impact_component = (
-            math.log1p(customer_values[index]) / impact_denominator
-            if impact_denominator
-            else 0.0
-        )
-        ttr_component = (
-            math.log1p(ttr_values[index]) / ttr_denominator
-            if has_all_predictions and ttr_denominator and ttr_values[index] is not None
-            else 0.0
-        )
-        score = priority_values[index] + IMPACT_WEIGHT * impact_component
-        if has_all_predictions:
-            score += TTR_WEIGHT * ttr_component
+    for position, (_, row) in enumerate(prepared, 1):
 
-        result = dict(incident)
-        result["priority_score"] = score
-        result["ranking_basis"] = ranking_basis
-        result["is_new_incident"] = incident["ticket_id"] == new_incident_id
-        ranked.append(result)
+        # Remove obsolete weighted ranking metadata.
+        row.pop("priority_score", None)
+        row.pop("position_label", None)
+        row.pop("is_new_incident", None)
 
-    ranked.sort(
-        key=lambda row: (
-            -row["priority_score"],
-            -PRIORITY_WEIGHTS[row["priority"]],
-            -row["affected_customers_est_at_open"],
-            -(row["predicted_ttr_hours"] or 0) if has_all_predictions else 0,
-            str(row["open_time"]),
-            str(row["ticket_id"]),
-        )
-    )
-    for position, row in enumerate(ranked, start=1):
-        row["priority_score"] = round(row["priority_score"], 6)
         row["rank"] = position
+        row["position"] = position
+        row["ranking_basis"] = RANKING_BASIS
+
+        ranked.append(row)
+
+    return ranked
+
+def get_ranked_backlog(db_path=None) -> list[dict]:
+    """Read active SQLite incidents and apply TTR ranking."""
+
+    path = (
+        Path(db_path)
+        if db_path is not None
+        else db_manager.DEFAULT_DB_PATH
+    )
+
+    if not path.is_file():
+        raise FileNotFoundError(
+            f"Database not found: {path}"
+        )
+
+    incidents = db_manager.get_active_incidents(path)
+
+    return rank_backlog(incidents)
+
+
+def rank_in_backlog(
+    new_incident_id: str,
+    db_path=None,
+) -> list[dict]:
+    """Rank active incidents and identify the selected incident.
+
+    TASK-1 uses predicted TTR descending as the primary
+    ranking criterion instead of weighted priority scores.
+    """
+
+    if (
+        not isinstance(new_incident_id, str)
+        or not new_incident_id.strip()
+    ):
+        raise ValueError(
+            "new_incident_id must be a non-empty string"
+        )
+
+    new_incident_id = new_incident_id.strip()
+
+    ranked = get_ranked_backlog(db_path)
+
+    if not ranked:
+        raise ValueError("Active backlog is empty")
+
+    if not any(
+        row["ticket_id"] == new_incident_id
+        for row in ranked
+    ):
+        raise ValueError(
+            f"Incident {new_incident_id} "
+            "was not found in the active backlog"
+        )
+
+    total = len(ranked)
+
+    for row in ranked:
+        is_new = row["ticket_id"] == new_incident_id
+
+        row["is_new_incident"] = is_new
+
         row["position_label"] = (
-            f"Vị trí {position} / {len(ranked)} sự cố tồn đọng"
-            if row["is_new_incident"]
+            f"Vị trí {row['rank']} / {total} sự cố tồn đọng"
+            if is_new
             else None
         )
+
     return ranked
 
 
@@ -192,7 +307,7 @@ def create_incident_and_rank(incident_dict: dict[str, Any], db_path=None) -> dic
     ticket_id = str(incident_dict["ticket_id"]).strip()
     if not ticket_id:
         raise ValueError("ticket_id must be a non-empty value")
-    if incident_dict["priority"] not in PRIORITY_WEIGHTS:
+    if incident_dict["priority"] not in PRIORITY_ORDER:
         raise ValueError(f"Invalid priority: {incident_dict['priority']!r}")
     affected = incident_dict["affected_customers_est_at_open"]
     if isinstance(affected, bool) or not isinstance(affected, int) or affected < 0:
@@ -211,7 +326,7 @@ def create_incident_and_rank(incident_dict: dict[str, Any], db_path=None) -> dic
     return {
         "predicted_ttr_hours": predicted_ttr,
         "ttr_category": classify_ttr_hours(predicted_ttr),
-        "priority_score": new_incident["priority_score"],
+        "priority_score": None,
         "rank": new_incident["rank"],
         "total_active_incidents": len(ranked),
         "position_label": new_incident["position_label"],

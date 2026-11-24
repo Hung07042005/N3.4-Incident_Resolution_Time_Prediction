@@ -66,22 +66,59 @@ def prepare_prediction():
     return calibration_radius()
 
 
-def predict_incident(features: dict) -> dict:
-    clean = validate_features(features)
-    ttr = float(predict_incident_ttr(clean))
-    if not math.isfinite(ttr) or ttr < 0:
-        raise ValueError('TTR dự báo không hợp lệ.')
+def interval_from_ttr(ttr_hours: float, priority: str | None = None, incident_type: str | None = None) -> dict:
+    """Build a prediction interval without predicting or writing another ticket."""
+    if (
+        isinstance(ttr_hours, bool)
+        or not isinstance(ttr_hours, (int, float))
+        or not math.isfinite(ttr_hours)
+        or ttr_hours < 0
+    ):
+        raise ValueError("TTR dự báo không hợp lệ.")
+
+    ttr = float(ttr_hours)
     artifact = _load_model_artifact()
-    calibration = artifact.get('interval_calibration')
-    if isinstance(calibration, dict):
-        radius = dynamic_radius(str(clean.get('priority', '')), str(clean.get('incident_type', '')))
-        method = str(calibration.get('method', INTERVAL_METHOD))
+    calibration = artifact.get("interval_calibration")
+
+    if priority is not None and incident_type is not None:
+        radius = dynamic_radius(str(priority), str(incident_type))
+        method = str(calibration.get("method", INTERVAL_METHOD)) if isinstance(calibration, dict) else INTERVAL_METHOD
+        coverage = float(calibration["coverage"]) if isinstance(calibration, dict) and "coverage" in calibration else None
     else:
         radius = calibration_radius()
         method = INTERVAL_METHOD
-    return {'ttr_hours': ttr, 'lower_hours': max(0.0, ttr-radius),
-            'upper_hours': ttr+radius, 'interval_method': method,
-            'coverage': float(calibration['coverage']) if isinstance(calibration, dict) and 'coverage' in calibration else None}
+        coverage = None
+
+    if (
+        isinstance(radius, bool)
+        or not isinstance(radius, (int, float))
+        or not math.isfinite(radius)
+        or radius < 0
+    ):
+        raise ValueError("Bán kính hiệu chỉnh không hợp lệ.")
+
+    lower = max(0.0, ttr - radius)
+    upper = ttr + radius
+    if not math.isfinite(upper):
+        raise ValueError("Cận trên khoảng dự báo không hợp lệ.")
+
+    result = {
+        "ttr_hours": ttr,
+        "lower_hours": lower,
+        "upper_hours": upper,
+        "interval_method": method,
+    }
+    if coverage is not None:
+        result["coverage"] = coverage
+    return result
+
+
+def predict_incident(features: dict) -> dict:
+    clean = validate_features(features)
+    ttr = predict_incident_ttr(clean)
+    if not math.isfinite(ttr) or ttr < 0:
+        raise ValueError("TTR dự báo không hợp lệ.")
+    return interval_from_ttr(ttr, str(clean.get("priority", "")), str(clean.get("incident_type", "")))
 
 
 def predict_incident_with_explanation(features: dict) -> dict:
