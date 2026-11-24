@@ -17,7 +17,7 @@ import streamlit as st
 
 from dashboard.design import heading
 from dashboard.results import hours, validate_prediction
-from src import db_manager
+from src import db_manager, prediction_service
 
 PRIORITIES = {"P1": 1, "P2": 2, "P3": 3, "P4": 4}
 DB_FEATURES = (
@@ -36,31 +36,45 @@ def _opened(value):
 
 
 def sort_backlog(rows):
-    """Return sorted copies with one-based positions; never mutate DB rows."""
-    ordered = sorted(
-        (dict(row) for row in rows),
-        key=lambda row: (PRIORITIES.get(row.get("priority"), 99),
-                         _opened(row.get("open_time")).astimezone(timezone.utc),
-                         str(row.get("ticket_id", ""))),
-    )
+    """Backend ranker or explicitly temporary UI stub: TTR DESC, missing last."""
+    copies = [dict(row) for row in rows]
+    ranker = getattr(prediction_service, 'rank_backlog', None)
+    if callable(ranker):
+        ordered = ranker(copies)
+    else:
+        # Temporary read-only stub for parallel development; no Priority-first fallback.
+        def key(row):
+            ttr = row.get('predicted_ttr_hours')
+            valid = not isinstance(ttr, bool) and isinstance(ttr, (int, float)) and math.isfinite(ttr) and ttr >= 0
+            return (not valid, -ttr if valid else 0, PRIORITIES.get(row.get('priority'),99),
+                    _opened(row.get('open_time')).astimezone(timezone.utc), str(row.get('ticket_id','')))
+        ordered = sorted(copies, key=key)
+    output = []
     for position, row in enumerate(ordered, 1):
-        row["position"] = position
-    return ordered
+        item = dict(row)
+        item.update(rank=position, position=position)
+        output.append(item)
+    return output
 
 
 def load_backlog(db_path=None):
-    """Read active SQLite incidents, then apply the TASK-4 display order."""
     path = Path(db_path) if db_path is not None else db_manager.DEFAULT_DB_PATH
     if not path.is_file():
-        raise FileNotFoundError("Chưa có database. Hãy khởi tạo bằng python src/db_setup.py trước.")
+        raise FileNotFoundError('Chưa có database. Hãy khởi tạo bằng python src/db_setup.py trước.')
+    reader = getattr(prediction_service, 'get_ranked_backlog', None)
+    if callable(reader):
+        # Preserve the authoritative backend order; do not apply the old UI sorter.
+        return [dict(row, rank=i, position=i) for i,row in enumerate(reader(db_path=path),1)]
     return sort_backlog(db_manager.get_active_incidents(path))
 
 
 def position_of(rows, ticket_id):
     if ticket_id is None:
         return None
-    return next((i for i, row in enumerate(sort_backlog(rows), 1)
-                 if row.get("ticket_id") == ticket_id), None)
+    items = list(rows)
+    if not all('position' in row for row in items):
+        items = sort_backlog(items)
+    return next((row['position'] for row in items if row.get('ticket_id') == ticket_id), None)
 
 
 def save_submission_once(state, submission, prediction, *, demo=False, db_path=None):
@@ -129,53 +143,92 @@ def save_submission_once(state, submission, prediction, *, demo=False, db_path=N
     return record
 
 
+def active_demo_rows(state):
+    return sort_backlog(row for row in state.get('demo_tickets', []) if row.get('status') in ('Open', 'In Progress'))
+
+
+def enrich_intervals(rows, state):
+    """Overlay confirmed session predictions; no invented intervals or DB writes."""
+    predictions = {record['submission']['ticket_id']: record['prediction']
+                   for record in state.get('submission_results', {}).values() if record.get('saved')}
+    output = []
+    for row in rows:
+        item = dict(row)
+        prediction = predictions.get(row['ticket_id'])
+        if prediction and prediction.get('ttr_hours') == row.get('predicted_ttr_hours'):
+            for key in ('lower_hours', 'upper_hours', 'interval_method'):
+                item[key] = prediction.get(key)
+        output.append(item)
+    return output
+
+
+def interval_text(row):
+    lower, upper = row.get('lower_hours'), row.get('upper_hours')
+    valid = lambda value: not isinstance(value, bool) and isinstance(value, (int, float)) and math.isfinite(value) and value >= 0
+    if not valid(lower) or not valid(upper) or lower > upper:
+        return 'Chưa có khoảng dự báo'
+    return f'{hours(lower)} – {hours(upper)} giờ'
+
+
+def search_backlog(rows, query):
+    needle = query.strip().casefold() if isinstance(query, str) else ''
+    # Filter AFTER ranking: retain global positions, do not number matches again.
+    items = list(rows)
+    if not all('position' in row for row in items):
+        items = sort_backlog(items)
+    return [row for row in items if needle in str(row['ticket_id']).casefold()]
+
+
 def _table_rows(rows, highlight_id):
     rendered = []
     for row in rows:
-        is_new = row["ticket_id"] == highlight_id
-        priority = str(row.get("priority") or "Chưa có")
-        color, background = {"P1": ("#a84454", "#fbe8eb"), "P2": ("#926927", "#fff1d3"),
-                             "P3": ("#075caf", "#deefff"), "P4": ("#15714d", "#dff4e8")}.get(priority, ("#405975", "#eef3f8"))
-        active = row.get("status") == "In Progress"
-        status = "Đang xử lý" if active else "Chờ xử lý"
-        ttr = row.get("predicted_ttr_hours")
-        valid = not isinstance(ttr, bool) and isinstance(ttr, (int, float)) and math.isfinite(ttr) and ttr >= 0
-        ttr_label = f"{hours(ttr)} giờ" if valid else "Chưa dự báo"
-        opened = _opened(row["open_time"]).astimezone(LOCAL_TIMEZONE).strftime("%d/%m/%Y %H:%M")
-        marker = '<span class="new-tag">Mới</span>' if is_new else ""
+        is_new = row['ticket_id'] == highlight_id
+        priority = str(row.get('priority') or 'Chưa có')
+        status = 'Đang xử lý' if row.get('status') == 'In Progress' else 'Chờ xử lý'
+        marker = '<span class="new-tag">Mới</span>' if is_new else ''
+        opened = _opened(row['open_time']).astimezone(LOCAL_TIMEZONE).strftime('%d/%m/%Y %H:%M')
         rendered.append(
             f'<tr class="{"new" if is_new else ""}"><td>{"★ " if is_new else ""}{row["position"]}</td>'
-            f'<td>{escape(str(row["ticket_id"]))} {marker}</td>'
-            f'<td><span class="pill" style="background:{background};color:{color}">{escape(priority)}</span></td>'
+            f'<td class="ticket-cell">{escape(str(row["ticket_id"]))} {marker}</td>'
+            f'<td><span class="pill priority-{escape(priority)}">{escape(priority)}</span></td>'
             f'<td>{escape(str(row.get("region") or "Chưa có"))}</td>'
-            f'<td><span class="pill" style="background:{"#e6f4ec" if active else "#fff2d9"}">{status}</span></td>'
-            f'<td><b>{ttr_label}</b></td><td>{opened}</td></tr>'
+            f'<td><span class="pill">{status}</span></td>'
+            f'<td><b>{interval_text(row)}</b></td><td>{opened}</td></tr>'
         )
     return rendered
 
 
 def render_backlog(rows, highlight_id=None, *, demo=False):
-    """Render a compact window containing the new ticket, with global positions."""
-    rows = sort_backlog(rows)
-    counts = Counter(row.get("priority") for row in rows)
-    chips = "".join(f'<span>{p}: <b>{counts[p]}</b></span>' for p in PRIORITIES)
-    title = "Hàng đợi sự cố — Minh họa" if demo else "Hàng đợi sự cố — SQLite"
+    rows = list(rows)
+    if not all('position' in row for row in rows):
+        rows = sort_backlog(rows)
+    counts = Counter(row.get('priority') for row in rows)
+    chips = ''.join(f'<span>{p}: <b>{counts[p]}</b></span>' for p in PRIORITIES)
+    title = 'Hàng đợi sự cố — Minh họa' if demo else 'Hàng đợi sự cố — SQLite'
     st.markdown(f'<div class="queue-top">{heading(title, "list")}<div class="priority-counts">{chips}</div></div>', unsafe_allow_html=True)
+    query = st.text_input('Tìm theo mã sự cố', placeholder='Nhập toàn bộ hoặc một phần mã sự cố…', key='backlog_search_demo' if demo else 'backlog_search_live')
+    visible = search_backlog(rows, query)
+    st.caption(f'{len(visible)} kết quả / {len(rows)} sự cố đang hoạt động · Vị trí giữ nguyên trong toàn hàng đợi.')
     if not rows:
-        st.info("Chưa có sự cố đang hoạt động trong hàng đợi.")
+        st.info('Chưa có sự cố đang hoạt động trong hàng đợi.')
         return
-    rendered = _table_rows(rows, highlight_id)
-    index = next((i for i, row in enumerate(rows) if row["ticket_id"] == highlight_id), 0)
-    start = max(0, min(index - 2, len(rows) - 6))
+    if not visible:
+        st.info('Không tìm thấy mã sự cố phù hợp. Xóa nội dung tìm kiếm để xem toàn bộ.')
+        return
+    if highlight_id and any(row['ticket_id'] == highlight_id for row in rows) and not any(row['ticket_id'] == highlight_id for row in visible):
+        st.caption('Ticket vừa tạo đang bị bộ lọc tìm kiếm ẩn; xóa từ khóa để xem highlight.')
+    rendered = _table_rows(visible, highlight_id)
+    index = next((i for i, row in enumerate(visible) if row['ticket_id'] == highlight_id), 0)
+    start = max(0, min(index - 2, len(visible) - 6))
     def table(items, css_class):
         return (f'<div class="{css_class}"><table class="queue-table"><thead><tr>'
                 '<th>Vị trí</th><th>Mã sự cố</th><th>Ưu tiên</th><th>Khu vực</th>'
-                '<th>Trạng thái</th><th>TTR dự báo</th><th>Thời điểm mở</th>'
-                '</tr></thead><tbody>' + "".join(items) + '</tbody></table></div>')
-    st.markdown(table(rendered[start:start + 6], "queue-window"), unsafe_allow_html=True)
-    st.caption(f"Hiển thị vị trí {start + 1}–{min(start + 6, len(rows))}/{len(rows)} · Ưu tiên → Thời điểm mở → Mã sự cố.")
-    if len(rows) > 6:
-        with st.expander(f"Xem toàn bộ {len(rows)} sự cố"):
-            st.markdown(table(rendered, "queue-scroll"), unsafe_allow_html=True)
+                '<th>Trạng thái</th><th>Khoảng dự báo TTR</th><th>Thời điểm mở</th>'
+                '</tr></thead><tbody>' + ''.join(items) + '</tbody></table></div>')
+    st.markdown(table(rendered[start:start + 6], 'queue-window'), unsafe_allow_html=True)
+    if len(visible) > 6:
+        with st.expander(f'Xem toàn bộ {len(visible)} sự cố'):
+            st.markdown(table(rendered, 'queue-scroll'), unsafe_allow_html=True)
+    st.caption('TTR giảm dần → Priority → thời điểm mở → mã sự cố; thiếu TTR đứng cuối. Khoảng còn thiếu cần Backend cung cấp; không tự tạo từ một giá trị TTR.')
     if demo:
-        st.caption("Dữ liệu minh họa chỉ lưu trong phiên; không ghi SQLite.")
+        st.caption('Dữ liệu minh họa chỉ lưu trong phiên; không ghi SQLite.')

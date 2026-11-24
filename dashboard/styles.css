@@ -142,3 +142,9 @@ header[data-testid="stHeader"] { height: 0; background: transparent; }
 .xai-real .factor-name { overflow-wrap: anywhere; }
 .xai-real .neutral { color: #60768c; }
 .xai-real .baseline-formula { overflow-wrap: anywhere; }
+.summary-card.primary .value { font-size: 27px; overflow-wrap: anywhere; }
+.queue-table .ticket-cell { min-width: 180px; max-width: 255px; white-space: normal; overflow-wrap: anywhere; }
+.priority-P1 { background: #fbe8eb; color: #a84454; }
+.priority-P2 { background: #fff1d3; color: #926927; }
+.priority-P3 { background: #deefff; color: #075caf; }
+.priority-P4 { background: #dff4e8; color: #15714d; }

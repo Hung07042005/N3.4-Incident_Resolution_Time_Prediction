@@ -7,7 +7,7 @@ from zoneinfo import ZoneInfo
 from time import perf_counter
 
 import streamlit as st
-from dashboard.backlog import load_backlog, position_of, render_backlog, save_submission_once, sort_backlog
+from dashboard.backlog import load_backlog, position_of, render_backlog, save_submission_once, sort_backlog, active_demo_rows, enrich_intervals
 from dashboard.demo import SCENARIOS, initial_queue, mock_predict
 from dashboard.design import header, load_custom_css, heading
 from dashboard.incident_form import render_incident_form
@@ -15,6 +15,8 @@ from dashboard.prediction_adapter import prepare_prediction, predict_incident_wi
 from dashboard.results import render_prediction, validate_prediction
 from dashboard.explanation_view import render_explanation, render_global_importance
 from src.db_manager import DEFAULT_DB_PATH
+from dashboard.status_view import render_status_editor
+from dashboard.backend_contract import prepare_missing, attach_intervals, pending_apis
 
 logger = logging.getLogger(__name__)
 
@@ -39,6 +41,19 @@ if not is_demo:
     try:
         with st.spinner("Đang chuẩn bị mô hình…"):
             prepare_prediction()
+            pending = pending_apis()
+            if pending:
+                st.info('Backend đang bàn giao API: ' + ', '.join(pending) + ('. Xếp hạng hiện dùng stub UI theo TTR giảm dần.' if 'rank_backlog' in pending else '. Xếp hạng dùng API Backend.'))
+            try:
+                summary = prepare_missing(state, db_path)
+            except Exception:
+                logger.exception('Backlog preparation failed')
+                summary = None
+                st.warning('Chưa chuẩn bị được TTR cho backlog. Có thể dự báo sự cố mới; các ticket thiếu TTR vẫn đứng cuối.')
+            if summary:
+                st.caption(f"Khởi tạo backlog: {summary['total_active']} ticket; đã có TTR: {summary['already_predicted']}; dự báo mới: {summary['predicted_count']}; lỗi: {summary['failed_count']}.")
+            if summary and summary.get('failed_count'):
+                st.warning(f"Có {summary['failed_count']} ticket chưa dự báo được. Những ticket này đứng cuối hàng đợi.")
     except Exception:
         logger.exception("Model preparation failed")
         ready = False
@@ -87,7 +102,9 @@ current = state.get("current")
 queue_error = None
 backlog_started = perf_counter()
 try:
-    queue = sort_backlog(state.get("demo_tickets", [])) if is_demo else load_backlog(db_path)
+    queue = active_demo_rows(state) if is_demo else load_backlog(db_path)
+    queue = enrich_intervals(queue, state)
+    queue = attach_intervals(queue, demo=is_demo)
 except Exception:
     logger.exception("Backlog read failed")
     queue = []
@@ -112,6 +129,13 @@ with right:
         if queue_error:
             st.error(queue_error)
         else:
+            if state.get('status_notice'):
+                st.success(state.pop('status_notice'))
+            if st.button('Tải lại hàng đợi', key='refresh_'+state_key):
+                state.pop('backlog_prepared_for', None)
+                st.rerun()
+            if render_status_editor(state, queue, demo=is_demo, db_path=db_path, key_prefix='edit_'+state_key):
+                st.rerun()
             render_backlog(queue, highlight, demo=is_demo)
     with st.container(key="xai_panel"):
         render_explanation(current["prediction"] if current else None, demo=is_demo,

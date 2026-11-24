@@ -19,7 +19,10 @@ def initial_queue(now):
              ("P4", "Thiết bị truy nhập", "Nam", 4.5)]
     return [dict(ticket_id=f"DEMO-{i:03}", priority=p, incident_type=kind, region=region,
                  open_time=(now-timedelta(hours=6-i)).isoformat(sep=" ", timespec="seconds"),
-                 status="In Progress" if i % 2 else "Open", predicted_ttr_hours=ttr)
+                 status="In Progress" if i % 2 else "Open", predicted_ttr_hours=ttr,
+                 lower_hours=[6.0, 14.0, 4.0, 25.0, 3.8][i-1],
+                 upper_hours=[11.0, 22.0, 8.0, 36.0, 5.2][i-1],
+                 interval_method='MOCK — Khoảng minh họa, chưa kiểm định')
             for i, (p, kind, region, ttr) in enumerate(specs, 1)]
 
 
