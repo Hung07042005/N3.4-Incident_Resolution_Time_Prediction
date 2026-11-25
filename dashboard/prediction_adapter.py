@@ -6,7 +6,7 @@ from time import perf_counter
 import numpy as np
 import pandas as pd
 from dashboard.incident_form import validate_features
-from src.prediction_service import FEATURE_COLUMNS, predict_incident_ttr
+from src.prediction_service import FEATURE_COLUMNS, predict_incident_ttr, _load_model_artifact
 
 VALIDATION_PATH = Path(__file__).resolve().parents[1] / 'data' / 'N34_Validation_Set.csv'
 INTERVAL_METHOD = 'Empirical absolute residual quantile (Validation, nominal 90%)'
@@ -35,18 +35,39 @@ def calibration_radius():
     return residual_radius(df['target_ttr_hours'], predictions)
 
 
+@lru_cache(maxsize=256)
+def dynamic_radius(priority, incident_type):
+    """Chọn radius kiểm định động, ưu tiên exact → priority → incident → global."""
+    artifact = _load_model_artifact()
+    calibration = artifact.get('interval_calibration')
+    if not isinstance(calibration, dict):
+        return calibration_radius()
+
+    exact = calibration.get('priority_incident_radius_hours', {})
+    exact_key = f'{priority}__{incident_type}'
+    if exact_key in exact:
+        radius = exact[exact_key]
+    else:
+        priority_map = calibration.get('priority_radius_hours', {})
+        incident_map = calibration.get('incident_type_radius_hours', {})
+        if priority in priority_map:
+            radius = priority_map[priority]
+        elif incident_type in incident_map:
+            radius = incident_map[incident_type]
+        else:
+            radius = calibration.get('global_radius_hours')
+    if not isinstance(radius, (int, float)) or not math.isfinite(float(radius)) or radius < 0:
+        return calibration_radius()
+    return float(radius)
+
+
 def prepare_prediction():
     """Gọi trước submit để làm nóng model và cache khoảng dự báo."""
     return calibration_radius()
 
 
-def interval_from_ttr(ttr_hours: float) -> dict:
-    """Build a prediction interval from an existing TTR.
-
-    Reuse the current calibrated residual radius.
-    Do not predict the incident again or write to SQLite.
-    """
-
+def interval_from_ttr(ttr_hours: float, priority: str | None = None, incident_type: str | None = None) -> dict:
+    """Build a prediction interval without predicting or writing another ticket."""
     if (
         isinstance(ttr_hours, bool)
         or not isinstance(ttr_hours, (int, float))
@@ -56,8 +77,17 @@ def interval_from_ttr(ttr_hours: float) -> dict:
         raise ValueError("TTR dự báo không hợp lệ.")
 
     ttr = float(ttr_hours)
+    artifact = _load_model_artifact()
+    calibration = artifact.get("interval_calibration")
 
-    radius = calibration_radius()
+    if priority is not None and incident_type is not None:
+        radius = dynamic_radius(str(priority), str(incident_type))
+        method = str(calibration.get("method", INTERVAL_METHOD)) if isinstance(calibration, dict) else INTERVAL_METHOD
+        coverage = float(calibration["coverage"]) if isinstance(calibration, dict) and "coverage" in calibration else None
+    else:
+        radius = calibration_radius()
+        method = INTERVAL_METHOD
+        coverage = None
 
     if (
         isinstance(radius, bool)
@@ -69,23 +99,26 @@ def interval_from_ttr(ttr_hours: float) -> dict:
 
     lower = max(0.0, ttr - radius)
     upper = ttr + radius
-
     if not math.isfinite(upper):
         raise ValueError("Cận trên khoảng dự báo không hợp lệ.")
 
-    return {
+    result = {
         "ttr_hours": ttr,
         "lower_hours": lower,
         "upper_hours": upper,
-        "interval_method": INTERVAL_METHOD,
+        "interval_method": method,
     }
+    if coverage is not None:
+        result["coverage"] = coverage
+    return result
 
 
 def predict_incident(features: dict) -> dict:
     clean = validate_features(features)
     ttr = predict_incident_ttr(clean)
-
-    return interval_from_ttr(ttr)
+    if not math.isfinite(ttr) or ttr < 0:
+        raise ValueError("TTR dự báo không hợp lệ.")
+    return interval_from_ttr(ttr, str(clean.get("priority", "")), str(clean.get("incident_type", "")))
 
 
 def predict_incident_with_explanation(features: dict) -> dict:
