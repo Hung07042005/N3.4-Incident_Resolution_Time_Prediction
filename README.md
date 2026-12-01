@@ -260,3 +260,75 @@ Các điểm nối nằm ở `dashboard/backend_contract.py`, đã tích hợp A
 ```
 
 Kiểm tra bằng model thật, DB tạm: khởi tạo 30 ticket → tự dự báo 30/30 → có 30 khoảng TTR → xếp TTR giảm dần → tìm ID giữ rank → đổi một ticket sang Resolved → Active Backlog còn 29, SQLite vẫn có 30 bản ghi. Rerun không dự báo đè hoặc thêm ticket. Model, CSV và DB chính không bị thay đổi bởi các kiểm thử.
+
+---
+
+##  REST API (FastAPI) & Đóng gói Docker 
+
+### 1. Chạy REST API trực tiếp (Local)
+
+Đảm bảo đã cài đặt môi trường Python 3.10 và khởi tạo database (`python src/db_setup.py`), sau đó chạy:
+
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn src.api:app --host 0.0.0.0 --port 8000 --reload
+```
+
+- **Swagger UI:** `http://localhost:8000/docs`
+- **ReDoc:** `http://localhost:8000/redoc`
+
+### 2. Danh sách Endpoints chính
+
+| Method | Endpoint | Mô tả |
+| :--- | :--- | :--- |
+| `GET` | `/health` | Kiểm tra trạng thái API, model đã load và kết nối SQLite (`200` / `503`). |
+| `GET` | `/api/v1/schema` | Trả về schema đặc trưng và danh mục hợp lệ trích xuất từ model artifact đang chạy. |
+| `POST` | `/api/v1/predict` | Nhận đủ 15 đặc trưng → trả về `ttr_hours`, `category`, `lower_hours`, `upper_hours` và `explanation` (TreeSHAP). |
+| `POST` | `/api/v1/incidents` | Dự báo TTR, lưu sự cố mới vào SQLite (`itsm_backlog.db`) và trả về vị trí `rank` trong backlog (`201`). |
+| `GET` | `/api/v1/backlog` | Danh sách sự cố đang hoạt động sắp xếp TTR giảm dần (hỗ trợ lọc `priority`, `region`, `status`, giữ nguyên `rank` toàn cục). |
+| `PATCH` | `/api/v1/incidents/{ticket_id}/status` | Cập nhật trạng thái (`Open` / `In Progress` / `Resolved`), trả `404` nếu không tồn tại. |
+
+### 3. Ví dụ gọi nhanh với `curl`
+
+```bash
+# Kiểm tra health
+curl http://localhost:8000/health
+
+# Dự báo TTR + TreeSHAP (không ghi DB)
+curl -X POST http://localhost:8000/api/v1/predict \
+  -H "Content-Type: application/json" \
+  -d '{
+    "incident_type": "Mạng lõi",
+    "priority": "P2",
+    "region": "Bắc",
+    "network_layer": "Lõi",
+    "service_type": "MPLS/VPN",
+    "incident_source": "Giám sát NMS",
+    "impact_scope": "Cục bộ",
+    "affected_customers_est_at_open": 120,
+    "complexity_est_at_open": 3,
+    "weather_at_open": "Bình thường",
+    "site_access_at_open": "Dễ",
+    "distance_to_site_km_est_at_open": 12.5,
+    "team_backlog_at_open": 4,
+    "vendor_support_expected_at_open": 0,
+    "is_off_hours_at_open": 0
+  }'
+```
+
+### 4. Chạy đồng thời API & Streamlit Web bằng Docker Compose
+
+Yêu cầu máy đã cài Docker Desktop / Docker Engine hỗ trợ `docker compose`:
+
+```powershell
+docker compose up --build
+```
+
+- **FastAPI REST API & Swagger UI:** `http://localhost:8000/docs`
+- **Streamlit Dashboard:** `http://localhost:8501`
+- Thư mục `./data` trên máy host được mount chung vào `/app/data` cho cả hai container (`api` và `web`) để đồng bộ dữ liệu trên `data/itsm_backlog.db` (tự động bật SQLite WAL mode khi API khởi động).
+
+### 5. Kiểm thử tự động REST API
+
+```powershell
+.\.venv\Scripts\python.exe -m unittest discover -s tests -p test_api.py -v
+```
