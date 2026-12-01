@@ -1,0 +1,55 @@
+{
+  "source": "N34_Time_Feature_Dataset.csv",
+  "total_rows": 981,
+  "selected_features": [
+    "incident_type",
+    "priority",
+    "region",
+    "network_layer",
+    "service_type",
+    "incident_source",
+    "impact_scope",
+    "affected_customers_est_at_open",
+    "complexity_est_at_open",
+    "weather_at_open",
+    "site_access_at_open",
+    "distance_to_site_km_est_at_open",
+    "team_backlog_at_open",
+    "vendor_support_expected_at_open",
+    "is_off_hours_at_open"
+  ],
+  "target": "target_ttr_hours",
+  "split_strategy": "chronological by open_time, ticket_id tie breaker",
+  "counts": {
+    "Train": 687,
+    "Validation": 147,
+    "Test": 147
+  },
+  "ranges": {
+    "Train": {
+      "first_open_time": "2026-09-20 16:33:56",
+      "last_open_time": "2026-10-16 03:08:14"
+    },
+    "Validation": {
+      "first_open_time": "2026-10-16 03:17:02",
+      "last_open_time": "2026-10-20 18:32:56"
+    },
+    "Test": {
+      "first_open_time": "2026-10-20 19:25:06",
+      "last_open_time": "2026-10-26 09:09:21"
+    }
+  },
+  "validation_start": "2026-10-16 03:17:02",
+  "test_start": "2026-10-20 19:25:06",
+  "train_labels_unavailable_at_validation_start": 34,
+  "validation_labels_unavailable_at_test_start": 31,
+  "train_labels_unavailable_at_test_start": 0,
+  "notes": [
+    "All records retained; rows with unavailable labels at cutoffs are flagged, not removed.",
+    "For a fixed-time model trained at Validation start, exclude Train tickets unresolved at that time or use a censoring-aware method.",
+    "For a fixed-time model evaluated at Test start, exclude Validation tickets unresolved at that time from any fitting/tuning that requires their target.",
+    "Feature selection metadata includes 15 columns; hour and weekday are not included.",
+    "These files contain raw categorical features, not fully numeric encoded matrices; fit encoding on Train only and transform Validation/Test.",
+    "The old data_split 80/20 was ignored; this is a new 70/15/15 chronological split."
+  ]
+}

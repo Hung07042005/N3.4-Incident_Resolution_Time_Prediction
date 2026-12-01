@@ -1,0 +1,148 @@
+﻿ticket_id,open_time,resolved_at,incident_type,priority,region,network_layer,service_type,incident_source,impact_scope,affected_customers_est_at_open,complexity_est_at_open,weather_at_open,site_access_at_open,distance_to_site_km_est_at_open,team_backlog_at_open,vendor_support_expected_at_open,is_off_hours_at_open,target_ttr_hours
+INC000235,2026-10-16 03:17:02,2026-10-17 18:58:31,Mạng lõi,P3,Nam,Lõi,Metro Ethernet,Nhân viên kỹ thuật,Cục bộ,1,4,Bình thường,Trung bình,25.8,6,1,1,39.69
+INC003001,2026-10-16 03:23:56,2026-10-17 04:12:28,Phần mềm,P3,Bắc,Ứng dụng,Ứng dụng nội bộ,Nhân viên kỹ thuật,Cục bộ,3,4,Bình thường,Dễ,8.5,9,0,1,24.81
+INC003685,2026-10-16 03:29:20,2026-10-17 04:00:36,Thiết bị đầu cuối,P4,Trung,Truy nhập,FTTH,Giám sát NMS,Cục bộ,4,3,Bình thường,Trung bình,34.9,0,0,1,24.52
+INC003024,2026-10-16 05:15:31,2026-10-17 18:56:01,Mạng lõi,P4,Trung,Lõi,Internet backbone,Giám sát NMS,Cục bộ,19,4,Bình thường,Dễ,10.6,7,0,1,37.67
+INC004110,2026-10-16 05:46:27,2026-10-17 03:39:14,Đường truyền,P3,Bắc,Truyền dẫn,Metro Ethernet,Nhân viên kỹ thuật,Cụm thuê bao,175,2,Bình thường,Trung bình,4.8,7,1,1,21.88
+INC004204,2026-10-16 06:15:38,2026-10-17 05:57:46,Đường truyền,P1,Nam,Truyền dẫn,Metro Ethernet,Cảnh báo tự động,Liên khu vực,2527,3,Bình thường,Khó,32.4,10,0,1,23.7
+INC003044,2026-10-16 06:45:46,2026-10-17 09:21:10,Mạng lõi,P3,Trung,Lõi,Metro Ethernet,Giám sát NMS,Cụm thuê bao,38,3,Bình thường,Khó,25.6,3,0,1,26.59
+INC001638,2026-10-16 07:01:30,2026-10-18 00:15:17,Mạng lõi,P4,Trung,Lõi,MPLS/VPN,Giám sát NMS,Cục bộ,27,3,Bình thường,Dễ,4.8,6,0,1,41.23
+INC002948,2026-10-16 07:14:21,2026-10-17 13:39:54,Phần mềm,P4,Nam,Ứng dụng,Ứng dụng nội bộ,Giám sát NMS,Cục bộ,10,3,Mưa,Trung bình,11.9,7,0,1,30.43
+INC000892,2026-10-16 07:53:55,2026-10-17 05:15:37,Mạng lõi,P3,Trung,Lõi,MPLS/VPN,Giám sát NMS,Cụm thuê bao,355,3,Bình thường,Dễ,5.7,7,0,1,21.36
+INC004943,2026-10-16 08:30:41,2026-10-17 13:17:33,Đường truyền,P3,Bắc,Truyền dẫn,Metro Ethernet,Giám sát NMS,Cục bộ,5,4,Bình thường,Dễ,3.2,2,1,0,28.78
+INC002557,2026-10-16 09:33:26,2026-10-17 20:43:54,Mạng lõi,P2,Nam,Lõi,MPLS/VPN,Giám sát NMS,Cụm thuê bao,553,4,Bình thường,Dễ,3.6,5,1,0,35.17
+INC002750,2026-10-16 11:21:05,2026-10-17 21:17:48,Mạng lõi,P3,Bắc,Lõi,Internet backbone,Giám sát NMS,Cụm thuê bao,550,4,Bình thường,Trung bình,36.7,2,0,0,33.95
+INC002728,2026-10-16 12:09:00,2026-10-16 19:23:44,Thiết bị đầu cuối,P3,Bắc,Truy nhập,FTTH,Giám sát NMS,Cục bộ,11,1,Bình thường,Khó,14.2,3,0,0,7.25
+INC002693,2026-10-16 12:37:55,2026-10-18 09:14:35,Mạng lõi,P4,Bắc,Lõi,MPLS/VPN,Giám sát NMS,Cục bộ,3,4,Mưa lớn,Khó,7.7,2,0,0,44.61
+INC002278,2026-10-16 12:48:29,2026-10-17 19:21:39,Mạng lõi,P3,Trung,Lõi,MPLS/VPN,Giám sát NMS,Cụm thuê bao,118,3,Bình thường,Trung bình,27.1,6,1,0,30.55
+INC000564,2026-10-16 12:55:17,2026-10-18 02:14:48,Đường truyền,P4,Bắc,Truyền dẫn,Metro Ethernet,Phản ánh khách hàng,Cục bộ,22,2,Bình thường,Dễ,4.1,5,0,0,37.33
+INC003035,2026-10-16 13:05:29,2026-10-16 23:16:49,Đường truyền,P2,Nam,Truyền dẫn,Metro Ethernet,Phản ánh khách hàng,Cụm thuê bao,313,2,Mưa,Trung bình,16.8,8,0,0,10.19
+INC000377,2026-10-16 13:32:52,2026-10-17 16:21:53,Đường truyền,P3,Bắc,Truyền dẫn,Metro Ethernet,Nhân viên kỹ thuật,Cụm thuê bao,114,3,Bình thường,Trung bình,2.9,8,1,0,26.82
+INC001817,2026-10-16 15:15:54,2026-10-16 23:51:23,Mạng lõi,P2,Bắc,Lõi,MPLS/VPN,Giám sát NMS,Cụm thuê bao,47,3,Mưa,Trung bình,5.6,6,0,0,8.59
+INC004458,2026-10-16 15:47:01,2026-10-17 15:20:20,Thiết bị đầu cuối,P3,Bắc,Truy nhập,Truy nhập doanh nghiệp,Phản ánh khách hàng,Cụm thuê bao,151,4,Bình thường,Trung bình,9.0,3,0,0,23.56
+INC000938,2026-10-16 16:18:31,2026-10-18 09:41:13,Đường truyền,P4,Nam,Truyền dẫn,Metro Ethernet,Giám sát NMS,Cục bộ,1,3,Bình thường,Khó,80.1,7,0,0,41.38
+INC003062,2026-10-16 17:18:08,2026-10-17 18:35:10,Đường truyền,P1,Nam,Truyền dẫn,Metro Ethernet,Nhân viên kỹ thuật,Liên khu vực,4543,3,Mưa lớn,Dễ,5.2,9,0,0,25.28
+INC004382,2026-10-16 18:06:37,2026-10-18 04:45:53,Mạng lõi,P3,Nam,Lõi,Metro Ethernet,Giám sát NMS,Cục bộ,6,4,Mưa lớn,Khó,24.6,10,0,1,34.65
+INC003085,2026-10-16 18:23:40,2026-10-18 14:37:37,Mạng lõi,P4,Bắc,Lõi,MPLS/VPN,Nhân viên kỹ thuật,Cục bộ,7,4,Bình thường,Khó,8.3,6,0,1,44.23
+INC003299,2026-10-16 19:20:57,2026-10-17 13:44:54,Phần mềm,P3,Bắc,Ứng dụng,Cloud,Phản ánh khách hàng,Cụm thuê bao,39,2,Bình thường,Trung bình,8.0,4,0,1,18.4
+INC001850,2026-10-16 20:33:25,2026-10-19 04:55:03,Mạng lõi,P4,Bắc,Lõi,Metro Ethernet,Nhân viên kỹ thuật,Cụm thuê bao,86,4,Bình thường,Khó,8.2,3,0,1,56.36
+INC000038,2026-10-16 21:04:58,2026-10-18 18:24:02,Mạng lõi,P3,Trung,Lõi,MPLS/VPN,Giám sát NMS,Cục bộ,4,5,Mưa,Trung bình,11.1,13,0,1,45.32
+INC004291,2026-10-16 21:53:02,2026-10-18 05:46:43,Đường truyền,P4,Bắc,Truyền dẫn,FTTH,Phản ánh khách hàng,Cục bộ,8,3,Bình thường,Dễ,4.4,5,0,1,31.89
+INC003970,2026-10-16 22:07:49,2026-10-18 10:47:34,Phần mềm,P4,Nam,Ứng dụng,Ứng dụng nội bộ,Phản ánh khách hàng,Cụm thuê bao,48,3,Bình thường,Khó,18.7,7,0,1,36.66
+INC004381,2026-10-16 22:56:18,2026-10-18 17:30:33,Đường truyền,P4,Nam,Truyền dẫn,MPLS/VPN,Cảnh báo tự động,Cục bộ,2,3,Mưa,Trung bình,17.9,9,0,1,42.57
+INC001345,2026-10-17 00:11:40,2026-10-19 00:52:02,Mạng lõi,P4,Bắc,Lõi,Metro Ethernet,Giám sát NMS,Cục bộ,19,4,Bình thường,Trung bình,9.1,6,0,1,48.67
+INC003495,2026-10-17 00:12:43,2026-10-17 13:43:23,Thiết bị đầu cuối,P3,Nam,Truy nhập,IPTV,Phản ánh khách hàng,Cụm thuê bao,142,2,Bình thường,Khó,14.5,7,0,1,13.51
+INC004664,2026-10-17 01:44:12,2026-10-18 22:14:37,Mạng lõi,P4,Bắc,Lõi,Internet backbone,Cảnh báo tự động,Cục bộ,27,2,Bình thường,Dễ,5.1,5,1,1,44.51
+INC000075,2026-10-17 02:57:28,2026-10-17 14:30:27,Thiết bị đầu cuối,P4,Nam,Truy nhập,FTTH,Cảnh báo tự động,Cục bộ,1,1,Bình thường,Trung bình,13.4,9,1,1,11.55
+INC001804,2026-10-17 03:43:08,2026-10-18 20:29:16,Đường truyền,P3,Nam,Truyền dẫn,FTTH,Phản ánh khách hàng,Cụm thuê bao,94,4,Bình thường,Khó,5.7,6,1,1,40.77
+INC000977,2026-10-17 06:07:37,2026-10-19 05:06:11,Đường truyền,P3,Trung,Truyền dẫn,Metro Ethernet,Phản ánh khách hàng,Cục bộ,2,3,Mưa,Trung bình,47.9,14,1,1,46.98
+INC003614,2026-10-17 06:14:26,2026-10-18 15:02:14,Phần mềm,P4,Nam,Ứng dụng,OSS/BSS,Phản ánh khách hàng,Cụm thuê bao,490,1,Mưa,Dễ,4.9,5,0,1,32.8
+INC001357,2026-10-17 06:58:24,2026-10-17 13:57:55,Phần mềm,P2,Nam,Ứng dụng,Cloud,Phản ánh khách hàng,Cụm thuê bao,38,2,Mưa lớn,Dễ,3.4,10,0,1,6.99
+INC000879,2026-10-17 06:59:30,2026-10-18 10:26:31,Phần mềm,P4,Trung,Ứng dụng,Ứng dụng nội bộ,Giám sát NMS,Cục bộ,25,3,Bình thường,Dễ,10.5,5,0,1,27.45
+INC003201,2026-10-17 07:09:14,2026-10-18 05:14:14,Thiết bị đầu cuối,P4,Nam,Truy nhập,IPTV,Giám sát NMS,Cục bộ,14,2,Bình thường,Trung bình,6.9,4,0,1,22.08
+INC003003,2026-10-17 07:24:46,2026-10-17 18:23:11,Thiết bị đầu cuối,P3,Bắc,Truy nhập,FTTH,Nhân viên kỹ thuật,Cụm thuê bao,115,2,Bình thường,Trung bình,11.5,1,0,1,10.97
+INC003376,2026-10-17 07:24:58,2026-10-18 11:50:39,Thiết bị đầu cuối,P1,Nam,Truy nhập,FTTH,Phản ánh khách hàng,Liên khu vực,3443,4,Bình thường,Trung bình,10.8,10,0,1,28.43
+INC004569,2026-10-17 07:55:00,2026-10-17 11:02:48,Thiết bị đầu cuối,P4,Bắc,Truy nhập,Truy nhập doanh nghiệp,Giám sát NMS,Cụm thuê bao,52,1,Bình thường,Trung bình,1.7,5,0,1,3.13
+INC000512,2026-10-17 09:22:34,2026-10-18 14:24:38,Phần mềm,P3,Bắc,Ứng dụng,Cloud,Phản ánh khách hàng,Cụm thuê bao,286,3,Mưa,Trung bình,13.6,11,0,1,29.03
+INC002794,2026-10-17 09:52:45,2026-10-18 18:22:34,Phần mềm,P4,Nam,Ứng dụng,OSS/BSS,Nhân viên kỹ thuật,Cục bộ,22,2,Mưa,Trung bình,22.9,7,0,1,32.5
+INC001959,2026-10-17 10:54:04,2026-10-19 08:05:25,Mạng lõi,P4,Nam,Lõi,MPLS/VPN,Giám sát NMS,Cụm thuê bao,92,4,Bình thường,Dễ,6.5,8,1,1,45.19
+INC001179,2026-10-17 10:57:35,2026-10-17 21:00:32,Thiết bị đầu cuối,P1,Bắc,Truy nhập,FTTH,Cảnh báo tự động,Liên khu vực,4706,2,Bình thường,Dễ,4.7,6,0,1,10.05
+INC002159,2026-10-17 10:59:29,2026-10-18 11:16:18,Thiết bị đầu cuối,P2,Nam,Truy nhập,Truy nhập doanh nghiệp,Phản ánh khách hàng,Cục bộ,27,3,Mưa lớn,Khó,16.1,14,0,1,24.28
+INC002714,2026-10-17 12:13:09,2026-10-19 09:05:15,Mạng lõi,P4,Nam,Lõi,Internet backbone,Giám sát NMS,Cục bộ,17,4,Bình thường,Dễ,4.0,6,0,1,44.87
+INC004622,2026-10-17 12:40:11,2026-10-18 08:09:15,Phần mềm,P4,Bắc,Ứng dụng,Cloud,Giám sát NMS,Cục bộ,7,1,Bình thường,Trung bình,6.8,5,0,1,19.48
+INC004413,2026-10-17 13:37:22,2026-10-19 17:42:21,Mạng lõi,P4,Nam,Lõi,MPLS/VPN,Giám sát NMS,Cụm thuê bao,125,4,Mưa,Trung bình,4.5,5,0,1,52.08
+INC004765,2026-10-17 14:02:31,2026-10-17 18:55:57,Thiết bị đầu cuối,P3,Bắc,Truy nhập,IPTV,Nhân viên kỹ thuật,Cục bộ,29,1,Bình thường,Trung bình,4.0,6,0,1,4.89
+INC000473,2026-10-17 17:15:41,2026-10-18 11:40:06,Phần mềm,P3,Trung,Ứng dụng,Ứng dụng nội bộ,Giám sát NMS,Cụm thuê bao,49,2,Bình thường,Khó,14.2,6,0,1,18.41
+INC001457,2026-10-17 17:33:42,2026-10-18 19:50:51,Phần mềm,P4,Bắc,Ứng dụng,Ứng dụng nội bộ,Giám sát NMS,Cục bộ,9,3,Bình thường,Dễ,5.2,9,1,1,26.29
+INC000807,2026-10-17 19:18:28,2026-10-19 16:04:44,Mạng lõi,P3,Bắc,Lõi,MPLS/VPN,Phản ánh khách hàng,Cụm thuê bao,66,4,Mưa lớn,Dễ,3.8,9,1,1,44.77
+INC001270,2026-10-17 20:01:29,2026-10-18 19:18:04,Thiết bị đầu cuối,P4,Bắc,Truy nhập,IPTV,Phản ánh khách hàng,Cục bộ,2,2,Bình thường,Trung bình,3.8,6,1,1,23.28
+INC000669,2026-10-17 20:47:37,2026-10-18 19:59:33,Phần mềm,P4,Bắc,Ứng dụng,OSS/BSS,Nhân viên kỹ thuật,Cục bộ,31,4,Bình thường,Dễ,5.4,6,0,1,23.2
+INC002052,2026-10-17 20:48:53,2026-10-19 07:29:38,Phần mềm,P4,Nam,Ứng dụng,OSS/BSS,Phản ánh khách hàng,Cục bộ,1,3,Mưa lớn,Trung bình,15.7,5,0,1,34.68
+INC003029,2026-10-17 21:40:15,2026-10-18 12:15:32,Đường truyền,P3,Trung,Truyền dẫn,Metro Ethernet,Cảnh báo tự động,Cụm thuê bao,499,3,Bình thường,Dễ,23.8,9,0,1,14.59
+INC004543,2026-10-17 22:23:48,2026-10-19 02:57:44,Đường truyền,P4,Bắc,Truyền dẫn,Metro Ethernet,Giám sát NMS,Cục bộ,1,2,Bình thường,Trung bình,10.4,5,0,1,28.57
+INC004876,2026-10-17 22:29:07,2026-10-18 23:59:35,Mạng lõi,P3,Trung,Lõi,MPLS/VPN,Giám sát NMS,Cục bộ,27,3,Bình thường,Trung bình,7.7,5,0,1,25.51
+INC001635,2026-10-18 00:54:08,2026-10-20 06:30:09,Mạng lõi,P4,Bắc,Lõi,MPLS/VPN,Phản ánh khách hàng,Cục bộ,5,5,Bình thường,Dễ,6.3,5,1,1,53.6
+INC003960,2026-10-18 02:01:17,2026-10-19 10:53:26,Phần mềm,P4,Trung,Ứng dụng,OSS/BSS,Phản ánh khách hàng,Cục bộ,19,2,Mưa,Khó,15.5,6,0,1,32.87
+INC003688,2026-10-18 02:46:23,2026-10-19 02:45:47,Đường truyền,P3,Nam,Truyền dẫn,Metro Ethernet,Giám sát NMS,Cụm thuê bao,79,3,Mưa,Trung bình,15.2,3,0,1,23.99
+INC004884,2026-10-18 04:43:10,2026-10-19 22:49:56,Phần mềm,P4,Nam,Ứng dụng,OSS/BSS,Phản ánh khách hàng,Cục bộ,1,3,Mưa lớn,Dễ,11.8,7,0,1,42.11
+INC001556,2026-10-18 06:39:31,2026-10-19 05:51:42,Đường truyền,P3,Nam,Truyền dẫn,FTTH,Giám sát NMS,Cụm thuê bao,47,4,Mưa,Trung bình,36.7,6,1,1,23.2
+INC002080,2026-10-18 06:41:41,2026-10-19 08:56:30,Đường truyền,P3,Bắc,Truyền dẫn,Metro Ethernet,Phản ánh khách hàng,Cụm thuê bao,67,3,Mưa lớn,Khó,18.4,5,0,1,26.25
+INC000840,2026-10-18 07:09:11,2026-10-18 19:23:53,Thiết bị đầu cuối,P2,Bắc,Truy nhập,FTTH,Giám sát NMS,Cụm thuê bao,82,3,Mưa,Dễ,5.3,7,0,1,12.24
+INC002097,2026-10-18 07:26:30,2026-10-19 20:43:50,Đường truyền,P4,Trung,Truyền dẫn,FTTH,Phản ánh khách hàng,Cục bộ,29,4,Bình thường,Dễ,5.4,8,0,1,37.29
+INC004739,2026-10-18 07:53:31,2026-10-19 12:41:31,Mạng lõi,P3,Bắc,Lõi,MPLS/VPN,Giám sát NMS,Cục bộ,2,5,Bình thường,Trung bình,11.5,11,0,1,28.8
+INC004397,2026-10-18 07:54:27,2026-10-19 09:34:47,Đường truyền,P4,Nam,Truyền dẫn,FTTH,Nhân viên kỹ thuật,Cụm thuê bao,50,3,Bình thường,Trung bình,20.0,7,0,1,25.67
+INC003354,2026-10-18 08:34:11,2026-10-19 04:38:28,Đường truyền,P2,Trung,Truyền dẫn,Metro Ethernet,Giám sát NMS,Cụm thuê bao,42,3,Mưa,Trung bình,3.8,9,0,1,20.07
+INC001954,2026-10-18 09:18:32,2026-10-19 08:40:51,Thiết bị đầu cuối,P3,Nam,Truy nhập,Truy nhập doanh nghiệp,Cảnh báo tự động,Cục bộ,2,3,Mưa,Dễ,19.4,7,0,1,23.37
+INC004136,2026-10-18 09:21:18,2026-10-19 15:31:34,Thiết bị đầu cuối,P4,Bắc,Truy nhập,FTTH,Nhân viên kỹ thuật,Cục bộ,15,2,Mưa lớn,Trung bình,10.5,8,0,1,30.17
+INC000119,2026-10-18 10:57:32,2026-10-20 11:12:20,Đường truyền,P3,Bắc,Truyền dẫn,Metro Ethernet,Nhân viên kỹ thuật,Cục bộ,35,3,Bình thường,Trung bình,23.7,3,1,1,48.25
+INC001088,2026-10-18 11:53:09,2026-10-19 12:27:24,Mạng lõi,P3,Trung,Lõi,Metro Ethernet,Giám sát NMS,Cụm thuê bao,99,4,Bình thường,Trung bình,13.9,6,0,1,24.57
+INC002481,2026-10-18 12:27:00,2026-10-19 20:05:24,Đường truyền,P3,Trung,Truyền dẫn,MPLS/VPN,Cảnh báo tự động,Cục bộ,11,4,Mưa lớn,Trung bình,6.6,3,1,1,31.64
+INC003565,2026-10-18 12:36:28,2026-10-19 14:48:22,Đường truyền,P4,Bắc,Truyền dẫn,MPLS/VPN,Cảnh báo tự động,Cụm thuê bao,111,4,Bình thường,Dễ,9.2,5,0,1,26.2
+INC000923,2026-10-18 14:15:07,2026-10-19 05:36:38,Thiết bị đầu cuối,P4,Bắc,Truy nhập,IPTV,Nhân viên kỹ thuật,Cụm thuê bao,222,3,Bình thường,Trung bình,18.6,7,0,1,15.36
+INC004229,2026-10-18 16:33:30,2026-10-20 09:24:23,Đường truyền,P4,Nam,Truyền dẫn,Metro Ethernet,Giám sát NMS,Cụm thuê bao,293,2,Mưa,Dễ,2.7,7,0,1,40.85
+INC003701,2026-10-18 16:40:05,2026-10-19 16:24:41,Đường truyền,P1,Nam,Truyền dẫn,FTTH,Giám sát NMS,Liên khu vực,1981,3,Bình thường,Dễ,4.4,10,0,1,23.74
+INC001958,2026-10-18 18:07:35,2026-10-19 19:31:05,Phần mềm,P3,Bắc,Ứng dụng,Ứng dụng nội bộ,Phản ánh khách hàng,Cục bộ,9,4,Bình thường,Dễ,11.1,5,0,1,25.39
+INC001672,2026-10-18 18:43:56,2026-10-19 19:49:54,Phần mềm,P4,Trung,Ứng dụng,Ứng dụng nội bộ,Phản ánh khách hàng,Cụm thuê bao,38,2,Mưa,Dễ,7.4,11,0,1,25.1
+INC001424,2026-10-18 19:46:44,2026-10-19 11:36:49,Mạng lõi,P3,Nam,Lõi,MPLS/VPN,Cảnh báo tự động,Cục bộ,1,3,Bình thường,Dễ,5.5,6,0,1,15.83
+INC000307,2026-10-18 20:03:56,2026-10-20 03:00:30,Thiết bị đầu cuối,P4,Trung,Truy nhập,FTTH,Phản ánh khách hàng,Cụm thuê bao,303,1,Bình thường,Trung bình,23.4,4,0,1,30.94
+INC004984,2026-10-18 21:38:07,2026-10-19 18:57:20,Thiết bị đầu cuối,P3,Nam,Truy nhập,FTTH,Phản ánh khách hàng,Cụm thuê bao,39,2,Mưa,Khó,10.9,8,0,1,21.32
+INC003424,2026-10-18 22:27:25,2026-10-19 12:17:53,Phần mềm,P1,Trung,Ứng dụng,Cloud,Nhân viên kỹ thuật,Liên khu vực,3777,5,Mưa,Dễ,3.7,10,0,1,13.84
+INC001439,2026-10-19 01:10:05,2026-10-19 16:28:32,Thiết bị đầu cuối,P4,Bắc,Truy nhập,FTTH,Phản ánh khách hàng,Cục bộ,32,2,Bình thường,Dễ,2.6,9,0,1,15.31
+INC002649,2026-10-19 02:23:51,2026-10-20 11:03:53,Thiết bị đầu cuối,P4,Trung,Truy nhập,IPTV,Giám sát NMS,Cụm thuê bao,99,2,Bình thường,Trung bình,47.2,6,0,1,32.67
+INC000882,2026-10-19 02:58:40,2026-10-20 04:03:51,Đường truyền,P3,Nam,Truyền dẫn,MPLS/VPN,Phản ánh khách hàng,Cụm thuê bao,39,3,Mưa,Dễ,5.2,10,0,1,25.09
+INC003966,2026-10-19 03:02:04,2026-10-20 15:23:57,Đường truyền,P3,Trung,Truyền dẫn,MPLS/VPN,Nhân viên kỹ thuật,Cụm thuê bao,74,5,Mưa,Trung bình,11.4,5,1,1,36.36
+INC001303,2026-10-19 03:12:58,2026-10-19 23:41:14,Đường truyền,P3,Bắc,Truyền dẫn,FTTH,Giám sát NMS,Cục bộ,3,3,Bình thường,Trung bình,4.2,3,0,1,20.47
+INC001995,2026-10-19 05:09:48,2026-10-20 01:57:33,Thiết bị đầu cuối,P4,Trung,Truy nhập,FTTH,Phản ánh khách hàng,Cụm thuê bao,109,2,Bình thường,Khó,13.0,6,0,1,20.8
+INC002265,2026-10-19 05:40:17,2026-10-20 00:15:28,Thiết bị đầu cuối,P4,Bắc,Truy nhập,IPTV,Nhân viên kỹ thuật,Cục bộ,1,1,Bình thường,Trung bình,4.5,8,0,1,18.59
+INC004369,2026-10-19 05:49:32,2026-10-20 00:38:15,Thiết bị đầu cuối,P4,Bắc,Truy nhập,Truy nhập doanh nghiệp,Phản ánh khách hàng,Cục bộ,35,1,Mưa,Khó,26.3,7,0,1,18.81
+INC000068,2026-10-19 06:18:04,2026-10-20 20:21:06,Mạng lõi,P3,Bắc,Lõi,Internet backbone,Giám sát NMS,Cục bộ,1,4,Bình thường,Khó,2.9,11,1,1,38.05
+INC001963,2026-10-19 06:27:01,2026-10-19 19:59:51,Thiết bị đầu cuối,P3,Bắc,Truy nhập,Truy nhập doanh nghiệp,Nhân viên kỹ thuật,Cụm thuê bao,90,2,Bình thường,Trung bình,15.2,4,0,1,13.55
+INC001299,2026-10-19 06:28:29,2026-10-19 16:42:40,Thiết bị đầu cuối,P4,Bắc,Truy nhập,Truy nhập doanh nghiệp,Phản ánh khách hàng,Cục bộ,31,1,Bình thường,Trung bình,28.9,4,0,1,10.24
+INC004230,2026-10-19 07:28:38,2026-10-21 00:21:47,Đường truyền,P4,Nam,Truyền dẫn,Metro Ethernet,Giám sát NMS,Cục bộ,2,1,Mưa,Dễ,1.7,4,1,1,40.89
+INC003806,2026-10-19 07:31:38,2026-10-19 16:58:04,Thiết bị đầu cuối,P3,Nam,Truy nhập,FTTH,Nhân viên kỹ thuật,Cục bộ,12,3,Bình thường,Dễ,4.0,7,0,1,9.44
+INC004794,2026-10-19 07:44:36,2026-10-20 19:28:06,Mạng lõi,P3,Trung,Lõi,Internet backbone,Giám sát NMS,Cụm thuê bao,41,4,Mưa,Trung bình,24.9,5,0,1,35.73
+INC003640,2026-10-19 09:12:21,2026-10-20 04:26:57,Thiết bị đầu cuối,P2,Nam,Truy nhập,FTTH,Phản ánh khách hàng,Liên khu vực,3313,1,Bình thường,Dễ,3.0,11,0,0,19.24
+INC003823,2026-10-19 11:04:28,2026-10-20 01:57:32,Mạng lõi,P3,Trung,Lõi,Metro Ethernet,Giám sát NMS,Cục bộ,6,3,Bình thường,Trung bình,2.7,4,0,0,14.88
+INC000550,2026-10-19 11:10:38,2026-10-20 13:41:24,Phần mềm,P4,Nam,Ứng dụng,Cloud,Phản ánh khách hàng,Cục bộ,3,4,Mưa,Dễ,10.5,5,0,0,26.51
+INC002722,2026-10-19 11:21:29,2026-10-19 21:38:16,Phần mềm,P3,Trung,Ứng dụng,OSS/BSS,Phản ánh khách hàng,Cụm thuê bao,147,3,Bình thường,Trung bình,5.4,3,0,0,10.28
+INC000125,2026-10-19 11:36:27,2026-10-20 19:09:50,Phần mềm,P4,Bắc,Ứng dụng,OSS/BSS,Phản ánh khách hàng,Cục bộ,3,3,Bình thường,Trung bình,9.2,5,1,0,31.56
+INC003461,2026-10-19 11:39:29,2026-10-20 22:46:57,Đường truyền,P4,Bắc,Truyền dẫn,Metro Ethernet,Giám sát NMS,Cục bộ,8,2,Bình thường,Dễ,3.6,8,0,0,35.12
+INC004702,2026-10-19 13:23:36,2026-10-20 08:18:37,Đường truyền,P1,Bắc,Truyền dẫn,Metro Ethernet,Phản ánh khách hàng,Liên khu vực,3869,4,Bình thường,Dễ,3.4,3,0,0,18.92
+INC004826,2026-10-19 15:54:00,2026-10-20 16:35:02,Mạng lõi,P4,Bắc,Lõi,Metro Ethernet,Cảnh báo tự động,Cục bộ,7,3,Bình thường,Khó,7.8,3,0,0,24.68
+INC002477,2026-10-19 16:06:06,2026-10-20 12:30:17,Đường truyền,P4,Bắc,Truyền dẫn,FTTH,Phản ánh khách hàng,Cục bộ,7,1,Bình thường,Dễ,2.5,7,0,0,20.4
+INC001732,2026-10-19 16:16:33,2026-10-20 05:29:00,Mạng lõi,P2,Trung,Lõi,MPLS/VPN,Giám sát NMS,Liên khu vực,2899,3,Bình thường,Trung bình,21.7,5,0,0,13.21
+INC004612,2026-10-19 16:26:36,2026-10-21 07:38:29,Phần mềm,P4,Bắc,Ứng dụng,Cloud,Giám sát NMS,Cục bộ,1,5,Mưa,Trung bình,4.2,1,0,0,39.2
+INC002391,2026-10-19 16:35:05,2026-10-19 22:17:13,Phần mềm,P3,Bắc,Ứng dụng,OSS/BSS,Giám sát NMS,Cụm thuê bao,77,1,Bình thường,Trung bình,2.7,3,0,0,5.7
+INC003346,2026-10-19 16:44:17,2026-10-20 12:35:00,Thiết bị đầu cuối,P4,Bắc,Truy nhập,FTTH,Phản ánh khách hàng,Cục bộ,6,3,Bình thường,Trung bình,12.6,7,0,0,19.85
+INC002037,2026-10-19 16:56:58,2026-10-20 00:09:08,Phần mềm,P3,Bắc,Ứng dụng,Cloud,Giám sát NMS,Cục bộ,35,2,Bình thường,Dễ,6.8,4,0,0,7.2
+INC004484,2026-10-19 19:08:29,2026-10-21 01:23:14,Mạng lõi,P3,Nam,Lõi,Metro Ethernet,Giám sát NMS,Cục bộ,4,4,Bình thường,Dễ,1.6,12,1,1,30.25
+INC003734,2026-10-19 19:47:55,2026-10-20 23:09:26,Mạng lõi,P3,Nam,Lõi,Internet backbone,Giám sát NMS,Cụm thuê bao,108,4,Bình thường,Dễ,7.8,4,0,1,27.36
+INC001195,2026-10-19 20:12:12,2026-10-20 00:55:40,Thiết bị đầu cuối,P3,Nam,Truy nhập,FTTH,Giám sát NMS,Cụm thuê bao,60,1,Mưa,Dễ,4.7,5,0,1,4.72
+INC001488,2026-10-19 21:39:28,2026-10-20 22:34:51,Phần mềm,P3,Trung,Ứng dụng,Ứng dụng nội bộ,Phản ánh khách hàng,Cục bộ,28,2,Bình thường,Trung bình,14.6,6,0,1,24.92
+INC004657,2026-10-19 22:38:40,2026-10-21 13:31:06,Đường truyền,P4,Nam,Truyền dẫn,FTTH,Phản ánh khách hàng,Cục bộ,3,3,Mưa,Trung bình,2.6,7,0,1,38.87
+INC001019,2026-10-19 22:58:44,2026-10-20 09:53:04,Thiết bị đầu cuối,P3,Trung,Truy nhập,IPTV,Phản ánh khách hàng,Cụm thuê bao,185,2,Mưa,Trung bình,8.1,7,0,1,10.91
+INC004353,2026-10-19 22:59:03,2026-10-21 18:43:01,Mạng lõi,P3,Bắc,Lõi,MPLS/VPN,Giám sát NMS,Cụm thuê bao,84,2,Bình thường,Khó,9.0,5,0,1,43.73
+INC002694,2026-10-20 00:03:38,2026-10-21 08:51:00,Thiết bị đầu cuối,P4,Nam,Truy nhập,FTTH,Phản ánh khách hàng,Cụm thuê bao,385,1,Mưa lớn,Trung bình,63.0,7,1,1,32.79
+INC000715,2026-10-20 00:19:27,2026-10-21 13:48:36,Mạng lõi,P3,Trung,Lõi,MPLS/VPN,Cảnh báo tự động,Cụm thuê bao,209,3,Bình thường,Trung bình,2.9,7,1,1,37.49
+INC001986,2026-10-20 00:46:56,2026-10-20 13:35:29,Thiết bị đầu cuối,P4,Nam,Truy nhập,FTTH,Cảnh báo tự động,Cục bộ,11,2,Mưa,Dễ,3.4,2,0,1,12.81
+INC004126,2026-10-20 00:58:30,2026-10-20 16:09:41,Thiết bị đầu cuối,P3,Bắc,Truy nhập,FTTH,Cảnh báo tự động,Cụm thuê bao,159,2,Bình thường,Dễ,2.7,4,0,1,15.19
+INC002627,2026-10-20 02:25:19,2026-10-21 02:21:30,Mạng lõi,P4,Nam,Lõi,Metro Ethernet,Giám sát NMS,Cục bộ,1,4,Bình thường,Trung bình,8.5,4,0,1,23.94
+INC002115,2026-10-20 03:43:34,2026-10-22 05:13:20,Đường truyền,P4,Nam,Truyền dẫn,MPLS/VPN,Giám sát NMS,Cục bộ,13,2,Mưa lớn,Trung bình,6.6,9,1,1,49.5
+INC002763,2026-10-20 04:30:28,2026-10-21 23:34:57,Đường truyền,P3,Trung,Truyền dẫn,FTTH,Cảnh báo tự động,Cục bộ,2,4,Mưa,Khó,24.4,5,1,1,43.07
+INC004265,2026-10-20 07:36:44,2026-10-22 06:40:37,Phần mềm,P4,Nam,Ứng dụng,OSS/BSS,Giám sát NMS,Cục bộ,6,4,Bình thường,Dễ,5.2,6,0,1,47.06
+INC004080,2026-10-20 08:34:34,2026-10-21 11:30:48,Phần mềm,P4,Trung,Ứng dụng,OSS/BSS,Phản ánh khách hàng,Cụm thuê bao,172,4,Bình thường,Trung bình,21.9,4,0,0,26.94
+INC002581,2026-10-20 11:15:34,2026-10-21 09:12:05,Đường truyền,P4,Bắc,Truyền dẫn,Metro Ethernet,Giám sát NMS,Cụm thuê bao,141,4,Bình thường,Khó,15.3,2,0,0,21.94
+INC001381,2026-10-20 11:48:07,2026-10-21 11:18:36,Đường truyền,P3,Nam,Truyền dẫn,FTTH,Nhân viên kỹ thuật,Cụm thuê bao,526,2,Mưa,Dễ,2.0,6,0,0,23.51
+INC002951,2026-10-20 12:44:17,2026-10-20 13:14:17,Thiết bị đầu cuối,P3,Trung,Truy nhập,FTTH,Giám sát NMS,Cục bộ,16,2,Bình thường,Trung bình,2.3,3,0,0,0.5
+INC004699,2026-10-20 13:03:25,2026-10-21 11:55:37,Phần mềm,P3,Nam,Ứng dụng,Ứng dụng nội bộ,Phản ánh khách hàng,Cụm thuê bao,218,4,Mưa lớn,Khó,6.8,4,0,0,22.87
+INC003937,2026-10-20 13:50:46,2026-10-21 12:43:02,Phần mềm,P4,Nam,Ứng dụng,OSS/BSS,Phản ánh khách hàng,Cục bộ,10,2,Mưa,Trung bình,3.8,4,0,0,22.87
+INC004986,2026-10-20 13:59:55,2026-10-21 08:30:51,Phần mềm,P3,Trung,Ứng dụng,Cloud,Phản ánh khách hàng,Cụm thuê bao,88,3,Bình thường,Dễ,3.4,4,0,0,18.52
+INC004241,2026-10-20 14:45:12,2026-10-21 16:22:11,Phần mềm,P4,Nam,Ứng dụng,Cloud,Giám sát NMS,Cục bộ,12,3,Mưa,Khó,12.8,5,1,0,25.62
+INC004929,2026-10-20 14:47:57,2026-10-21 19:33:27,Phần mềm,P4,Bắc,Ứng dụng,OSS/BSS,Giám sát NMS,Cục bộ,1,3,Bình thường,Trung bình,11.8,4,0,0,28.76
+INC004719,2026-10-20 15:05:12,2026-10-21 06:54:01,Đường truyền,P3,Bắc,Truyền dẫn,MPLS/VPN,Phản ánh khách hàng,Cụm thuê bao,206,3,Bình thường,Trung bình,5.7,3,0,0,15.81
+INC003313,2026-10-20 15:07:41,2026-10-21 21:36:17,Đường truyền,P4,Trung,Truyền dẫn,FTTH,Phản ánh khách hàng,Cục bộ,2,3,Bình thường,Khó,10.0,5,0,0,30.48
+INC002881,2026-10-20 15:24:45,2026-10-21 13:53:54,Phần mềm,P3,Nam,Ứng dụng,Ứng dụng nội bộ,Phản ánh khách hàng,Cụm thuê bao,470,4,Bình thường,Khó,8.8,5,0,0,22.49
+INC004538,2026-10-20 15:40:01,2026-10-22 18:38:08,Phần mềm,P4,Trung,Ứng dụng,Ứng dụng nội bộ,Phản ánh khách hàng,Cục bộ,10,3,Bình thường,Dễ,10.3,1,0,0,50.97
+INC002285,2026-10-20 15:57:55,2026-10-21 11:07:26,Đường truyền,P3,Bắc,Truyền dẫn,Metro Ethernet,Nhân viên kỹ thuật,Cụm thuê bao,36,2,Bình thường,Trung bình,1.7,6,1,0,19.16
+INC003682,2026-10-20 17:54:36,2026-10-22 22:24:14,Mạng lõi,P4,Nam,Lõi,MPLS/VPN,Nhân viên kỹ thuật,Cục bộ,2,3,Mưa,Trung bình,9.8,7,1,0,52.49
+INC001948,2026-10-20 18:32:56,2026-10-21 18:01:07,Thiết bị đầu cuối,P4,Nam,Truy nhập,FTTH,Phản ánh khách hàng,Cục bộ,4,1,Mưa lớn,Khó,3.1,3,0,1,23.47

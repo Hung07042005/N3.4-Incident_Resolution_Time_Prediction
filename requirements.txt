@@ -12,6 +12,11 @@ joblib==1.6.0
 streamlit==1.65.0
 tzdata>=2025.2
 
+# SCRUM-51 REST API
+fastapi>=0.115.0
+uvicorn[standard]>=0.32.0
+httpx>=0.27.0
+
 # Testing & UI automation
 pytest>=8.0.0
 openpyxl>=3.1.0

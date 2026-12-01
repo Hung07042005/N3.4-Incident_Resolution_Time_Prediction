@@ -1,0 +1,277 @@
+"""Integration tests for SCRUM-51 REST API (isolated temporary SQLite DB)."""
+from __future__ import annotations
+
+import hashlib
+import sqlite3
+import tempfile
+import unittest
+from contextlib import closing
+from pathlib import Path
+
+from fastapi.testclient import TestClient
+
+from src import db_manager, db_setup
+from src.api import create_app
+from src.api_core.config import ApiSettings
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def sample_features(**overrides):
+    payload = {
+        "incident_type": "Mạng lõi",
+        "priority": "P2",
+        "region": "Bắc",
+        "network_layer": "Lõi",
+        "service_type": "MPLS/VPN",
+        "incident_source": "Giám sát NMS",
+        "impact_scope": "Cục bộ",
+        "affected_customers_est_at_open": 120,
+        "complexity_est_at_open": 3,
+        "weather_at_open": "Bình thường",
+        "site_access_at_open": "Dễ",
+        "distance_to_site_km_est_at_open": 12.5,
+        "team_backlog_at_open": 4,
+        "vendor_support_expected_at_open": 0,
+        "is_off_hours_at_open": 0,
+    }
+    payload.update(overrides)
+    return payload
+
+
+class FastApiEndpointTests(unittest.TestCase):
+    def setUp(self):
+        self.protected_files = [
+            ROOT / "data" / "itsm_backlog.db",
+            ROOT / "models" / "best_ttr_model.joblib",
+        ]
+        self.before_hashes = {
+            p: hashlib.sha256(p.read_bytes()).hexdigest()
+            for p in self.protected_files
+            if p.exists()
+        }
+        self.tempdir = tempfile.TemporaryDirectory()
+        self.db_path = Path(self.tempdir.name) / "test_itsm.db"
+        db_setup.init_db(self.db_path)
+
+    def tearDown(self):
+        self.tempdir.cleanup()
+        for path, before in self.before_hashes.items():
+            self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), before)
+
+    def _client(self, *, strict_categories: bool = True, auto_init_db: bool = True, db_path: Path | None = None):
+        app = create_app(
+            ApiSettings(
+                db_path=db_path or self.db_path,
+                strict_categories=strict_categories,
+                auto_init_db=auto_init_db,
+            )
+        )
+        return TestClient(app)
+
+    def test_health_and_swagger_docs(self):
+        with self._client() as client:
+            health = client.get("/health")
+            self.assertEqual(health.status_code, 200)
+            body = health.json()
+            self.assertEqual(body["status"], "ok")
+            self.assertTrue(body["model_loaded"])
+            self.assertTrue(body["database_connected"])
+            self.assertEqual(body["feature_count"], 15)
+            self.assertEqual(body["active_incidents_count"], 0)
+
+            docs = client.get("/docs")
+            self.assertEqual(docs.status_code, 200)
+            openapi = client.get("/openapi.json").json()
+            self.assertIn("/health", openapi["paths"])
+            self.assertIn("/api/v1/predict", openapi["paths"])
+            self.assertIn("/api/v1/incidents", openapi["paths"])
+            self.assertIn("/api/v1/backlog", openapi["paths"])
+            self.assertIn("/api/v1/incidents/{ticket_id}/status", openapi["paths"])
+
+            schema = client.get("/api/v1/schema")
+            self.assertEqual(schema.status_code, 200)
+            self.assertEqual(len(schema.json()["features"]), 15)
+
+    def test_health_returns_503_when_db_missing_and_auto_init_disabled(self):
+        missing_db = Path(self.tempdir.name) / "missing.db"
+        with self._client(auto_init_db=False, db_path=missing_db) as client:
+            res = client.get("/health")
+            self.assertEqual(res.status_code, 503)
+            self.assertEqual(res.json()["status"], "degraded")
+            self.assertFalse(res.json()["database_connected"])
+
+    def test_predict_valid_and_validation_errors(self):
+        with self._client() as client:
+            res = client.post("/api/v1/predict", json=sample_features())
+            self.assertEqual(res.status_code, 200)
+            data = res.json()
+            self.assertGreaterEqual(data["ttr_hours"], 0.0)
+            self.assertIn(data["category"], {"Nhanh", "Trung bình", "Phức tạp"})
+            self.assertLessEqual(data["lower_hours"], data["ttr_hours"])
+            self.assertGreaterEqual(data["upper_hours"], data["ttr_hours"])
+            self.assertIsNotNone(data["explanation"])
+            self.assertEqual(len(data["explanation"]["contributions"]), 15)
+            self.assertLessEqual(data["explanation"]["additivity_error_hours"], 0.001)
+            self.assertEqual(db_manager.get_active_incidents(self.db_path), [])
+
+            # Missing required feature -> 422
+            missing = sample_features()
+            del missing["weather_at_open"]
+            self.assertEqual(client.post("/api/v1/predict", json=missing).status_code, 422)
+
+            # Extra unknown field -> 422
+            self.assertEqual(
+                client.post("/api/v1/predict", json=sample_features(unknown_col=1)).status_code,
+                422,
+            )
+
+            # Invalid bounds / booleans / categories -> 422
+            self.assertEqual(
+                client.post("/api/v1/predict", json=sample_features(complexity_est_at_open=6)).status_code,
+                422,
+            )
+            self.assertEqual(
+                client.post("/api/v1/predict", json=sample_features(affected_customers_est_at_open=-1)).status_code,
+                422,
+            )
+            self.assertEqual(
+                client.post("/api/v1/predict", json=sample_features(vendor_support_expected_at_open=True)).status_code,
+                422,
+            )
+            self.assertEqual(
+                client.post("/api/v1/predict", json=sample_features(priority="P9")).status_code,
+                422,
+            )
+            self.assertEqual(
+                client.post("/api/v1/predict", json=sample_features(region="Tây Nguyên")).status_code,
+                422,
+            )
+
+    def test_predict_relaxed_categories_allows_unseen_dataset_values(self):
+        with self._client(strict_categories=False) as client:
+            res = client.post(
+                "/api/v1/predict",
+                json=sample_features(region="Tây Nguyên"),
+            )
+            self.assertEqual(res.status_code, 200)
+            self.assertGreaterEqual(res.json()["ttr_hours"], 0.0)
+
+    def test_incidents_backlog_filters_and_status_lifecycle(self):
+        with self._client() as client:
+            # Create first ticket (lower TTR)
+            r1 = client.post(
+                "/api/v1/incidents",
+                json={
+                    **sample_features(
+                        priority="P4",
+                        region="Bắc",
+                        complexity_est_at_open=1,
+                        affected_customers_est_at_open=5,
+                        distance_to_site_km_est_at_open=1.0,
+                    ),
+                    "ticket_id": "INC-TEST-001",
+                    "open_time": "2026-12-01 09:00:00",
+                    "status": "Open",
+                },
+            )
+            self.assertEqual(r1.status_code, 201)
+            d1 = r1.json()
+            self.assertEqual(d1["ticket_id"], "INC-TEST-001")
+            self.assertEqual(d1["rank"], 1)
+            self.assertEqual(d1["total_active_incidents"], 1)
+
+            # Create second ticket (higher TTR)
+            r2 = client.post(
+                "/api/v1/incidents",
+                json={
+                    **sample_features(
+                        priority="P1",
+                        region="Nam",
+                        impact_scope="Liên khu vực",
+                        complexity_est_at_open=5,
+                        affected_customers_est_at_open=2500,
+                        distance_to_site_km_est_at_open=45.0,
+                        vendor_support_expected_at_open=1,
+                        is_off_hours_at_open=1,
+                    ),
+                    "ticket_id": "INC-TEST-002",
+                    "open_time": "2026-12-01 09:05:00",
+                    "status": "In Progress",
+                },
+            )
+            self.assertEqual(r2.status_code, 201)
+            d2 = r2.json()
+            self.assertEqual(d2["total_active_incidents"], 2)
+
+            # Duplicate ticket_id -> 409
+            dup = client.post(
+                "/api/v1/incidents",
+                json={**sample_features(), "ticket_id": "INC-TEST-001"},
+            )
+            self.assertEqual(dup.status_code, 409)
+
+            # Invalid status on create -> 422
+            bad_create = client.post(
+                "/api/v1/incidents",
+                json={**sample_features(), "status": "Resolved"},
+            )
+            self.assertEqual(bad_create.status_code, 422)
+
+            # Full backlog sorted by TTR descending
+            backlog = client.get("/api/v1/backlog")
+            self.assertEqual(backlog.status_code, 200)
+            bdata = backlog.json()
+            self.assertEqual(bdata["total_active"], 2)
+            self.assertEqual(bdata["filtered_count"], 2)
+            ttrs = [item["predicted_ttr_hours"] for item in bdata["items"]]
+            self.assertEqual(ttrs, sorted(ttrs, reverse=True))
+            self.assertEqual([item["rank"] for item in bdata["items"]], [1, 2])
+
+            # Filter by priority/region/status preserves global rank
+            second_item = bdata["items"][1]
+            filtered = client.get(
+                "/api/v1/backlog",
+                params={"priority": second_item["priority"], "region": second_item["region"]},
+            )
+            self.assertEqual(filtered.status_code, 200)
+            fdata = filtered.json()
+            self.assertEqual(fdata["total_active"], 2)
+            self.assertEqual(fdata["filtered_count"], 1)
+            self.assertEqual(fdata["items"][0]["ticket_id"], second_item["ticket_id"])
+            self.assertEqual(fdata["items"][0]["rank"], 2)
+
+            # Invalid query filter -> 422
+            self.assertEqual(client.get("/api/v1/backlog", params={"status": "Resolved"}).status_code, 422)
+            self.assertEqual(client.get("/api/v1/backlog", params={"priority": "P9"}).status_code, 422)
+
+            # Update status to Resolved removes from active backlog, preserves DB row
+            patch_res = client.patch(
+                "/api/v1/incidents/INC-TEST-001/status",
+                json={"status": "Resolved"},
+            )
+            self.assertEqual(patch_res.status_code, 200)
+            self.assertTrue(patch_res.json()["updated"])
+            self.assertEqual(patch_res.json()["status"], "Resolved")
+
+            after_resolve = client.get("/api/v1/backlog").json()
+            self.assertEqual(after_resolve["total_active"], 1)
+            self.assertEqual(after_resolve["items"][0]["ticket_id"], "INC-TEST-002")
+
+            with closing(sqlite3.connect(self.db_path)) as conn:
+                total_rows = conn.execute("SELECT COUNT(*) FROM incidents").fetchone()[0]
+            self.assertEqual(total_rows, 2)
+
+            # Non-existent ticket_id -> 404; invalid status -> 422
+            self.assertEqual(
+                client.patch("/api/v1/incidents/INC-DOES-NOT-EXIST/status", json={"status": "Open"}).status_code,
+                404,
+            )
+            self.assertEqual(
+                client.patch("/api/v1/incidents/INC-TEST-002/status", json={"status": "Closed"}).status_code,
+                422,
+            )
+
+
+if __name__ == "__main__":
+    unittest.main()
