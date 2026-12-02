@@ -83,6 +83,11 @@ class Task1AcceptanceTests(unittest.TestCase):
             with closing(sqlite3.connect(self.db)) as c:
                 self.assertEqual(c.execute('SELECT status FROM incidents WHERE ticket_id=?',(ticket,)).fetchone()[0],'Resolved')
                 self.assertEqual(c.execute('SELECT count(*) FROM incidents').fetchone()[0],30)
-            app.run();self.assertFalse(app.exception);self.assertEqual(len(load_backlog(self.db)),29)
+            self.assertNotEqual(app.selectbox(key='edit_task4_live_ticket').value, ticket)
+            self.assertIsNone(app.selectbox(key='edit_task4_live_target').value)
+            self.assertFalse(app.checkbox(key='edit_task4_live_confirm').value)
+            app.button(key='edit_task4_live_submit').click().run()
+            self.assertFalse(app.exception)
+            self.assertEqual(len(load_backlog(self.db)), 29)
 
 if __name__=='__main__':unittest.main()

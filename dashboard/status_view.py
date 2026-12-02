@@ -68,10 +68,15 @@ def render_status_editor(
         return False
 
     options = {row["ticket_id"]: row for row in rows}
+    ticket_key = key_prefix + "_ticket"
 
     def clear_confirmation():
         st.session_state[key_prefix + "_target"] = None
         st.session_state[key_prefix + "_confirm"] = False
+
+    # Streamlit replaces missing options without calling the widget's on_change.
+    if ticket_key in st.session_state and st.session_state[ticket_key] not in options:
+        clear_confirmation()
 
     with st.container(key=f"status_editor_{key_prefix}", border=True):
         ticket_column, target_column, confirm_column, action_column = st.columns(
@@ -84,7 +89,7 @@ def render_status_editor(
             ticket = st.selectbox(
                 "Mã sự cố cần cập nhật",
                 list(options),
-                key=key_prefix + "_ticket",
+                key=ticket_key,
                 on_change=clear_confirmation,
             )
 
