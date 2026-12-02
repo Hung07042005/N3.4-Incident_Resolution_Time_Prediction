@@ -1,0 +1,277 @@
+.form-group-label {
+    margin: 1.15rem 0 0.35rem;
+    padding: 0.65rem 0.85rem;
+    border-left: 4px solid #2563eb;
+    border-radius: 0.4rem;
+    background: #eff6ff;
+    color: #172554;
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.35;
+}
+
+.form-section-divider {
+    height: 1px;
+    margin: 1.25rem 0 0.35rem;
+    background: #dbe3ee;
+}
+
+.status-panel-heading {
+    margin: 1rem 0 0.45rem;
+    padding: 0.75rem 0.9rem;
+    border: 1px solid #bfdbfe;
+    border-left: 4px solid #2563eb;
+    border-radius: 0.55rem;
+    background: #eff6ff;
+    color: #172554;
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.35;
+}
+
+/* Giúp nhãn widget dễ đọc hơn. */
+div[data-testid="stForm"] label,
+div[data-testid="stSelectbox"] label,
+div[data-testid="stNumberInput"] label,
+div[data-testid="stCheckbox"] label {
+    color: #172033;
+    font-weight: 650;
+}
+
+/* Selectbox: nền, viền và trạng thái focus rõ ràng. */
+div[data-testid="stSelectbox"] div[data-baseweb="select"] > div {
+    min-height: 2.65rem;
+    border: 1.5px solid #94a3b8;
+    border-radius: 0.5rem;
+    background: #f8fafc;
+    transition:
+        border-color 120ms ease,
+        box-shadow 120ms ease,
+        background-color 120ms ease;
+}
+
+div[data-testid="stSelectbox"] div[data-baseweb="select"] > div:hover {
+    border-color: #64748b;
+    background: #ffffff;
+}
+
+div[data-testid="stSelectbox"] div[data-baseweb="select"] > div:focus-within {
+    border-color: #2563eb;
+    background: #ffffff;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
+}
+
+/* Number input: đồng bộ với selectbox. */
+div[data-testid="stNumberInput"] div[data-baseweb="input"] {
+    border: 1.5px solid #94a3b8;
+    border-radius: 0.5rem;
+    background: #f8fafc;
+    transition:
+        border-color 120ms ease,
+        box-shadow 120ms ease,
+        background-color 120ms ease;
+}
+
+div[data-testid="stNumberInput"] div[data-baseweb="input"]:hover {
+    border-color: #64748b;
+    background: #ffffff;
+}
+
+div[data-testid="stNumberInput"] div[data-baseweb="input"]:focus-within {
+    border-color: #2563eb;
+    background: #ffffff;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
+}
+
+div[data-testid="stNumberInput"] input {
+    background: transparent;
+}
+
+/* Checkbox: tăng độ nhận biết khi chưa chọn, focus hoặc đã chọn. */
+div[data-testid="stCheckbox"] {
+    padding: 0.55rem 0.7rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 0.5rem;
+    background: #f8fafc;
+}
+
+div[data-testid="stCheckbox"]:focus-within {
+    border-color: #2563eb;
+    background: #ffffff;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
+}
+
+div[data-testid="stCheckbox"] div[role="checkbox"] {
+    border-color: #64748b;
+}
+
+/* Nút chính cần nổi bật nhưng vẫn dùng màu chủ đạo của ứng dụng. */
+div[data-testid="stFormSubmitButton"] button[kind="primary"],
+div[data-testid="stButton"] button[kind="primary"] {
+    min-height: 2.65rem;
+    border-radius: 0.5rem;
+    font-weight: 700;
+}
+
+/* Bảo đảm hai cột vẫn dễ dùng trên màn hình hẹp. */
+@media (max-width: 700px) {
+    .form-group-label,
+    .status-panel-heading {
+        padding: 0.6rem 0.7rem;
+    }
+
+    div[data-testid="column"] {
+        min-width: 100%;
+        flex: 1 1 100%;
+    }
+}
+
+/* Hỗ trợ giao diện tối nếu hệ điều hành hoặc trình duyệt dùng dark mode. */
+@media (prefers-color-scheme: dark) {
+    .form-group-label,
+    .status-panel-heading {
+        border-color: #60a5fa;
+        background: #172554;
+        color: #eff6ff;
+    }
+
+    .form-section-divider {
+        background: #475569;
+    }
+
+    div[data-testid="stForm"] label,
+    div[data-testid="stSelectbox"] label,
+    div[data-testid="stNumberInput"] label,
+    div[data-testid="stCheckbox"] label {
+        color: #e2e8f0;
+    }
+
+    div[data-testid="stSelectbox"] div[data-baseweb="select"] > div,
+    div[data-testid="stNumberInput"] div[data-baseweb="input"],
+    div[data-testid="stCheckbox"] {
+        border-color: #64748b;
+        background: #1e293b;
+    }
+
+    div[data-testid="stSelectbox"] div[data-baseweb="select"] > div:hover,
+    div[data-testid="stSelectbox"] div[data-baseweb="select"] > div:focus-within,
+    div[data-testid="stNumberInput"] div[data-baseweb="input"]:hover,
+    div[data-testid="stNumberInput"] div[data-baseweb="input"]:focus-within,
+    div[data-testid="stCheckbox"]:focus-within {
+        background: #0f172a;
+    }
+}
+/* SCRUM-50: Streamlit 1.65 compatibility overrides.
+   Scoped to the incident form where possible to avoid changing other panels. */
+
+/* Giữ tiêu đề nhóm nổi bật trước rule có specificity cao trong styles.css. */
+.st-key-input_panel .form-group-label {
+    margin: 1.15rem 0 0.35rem;
+    padding: 0.6rem 0.8rem;
+    border: 1px solid #d5e5f7;
+    border-left: 4px solid #2563eb;
+    border-radius: 0.45rem;
+    background: #eff6ff;
+    color: #17375c;
+    font-size: 0.78rem;
+    font-weight: 750;
+    line-height: 1.35;
+    letter-spacing: 0.055em;
+    text-transform: uppercase;
+}
+
+/* Selectbox trong Form và Status: tạo bề mặt ô nhập rõ ràng. */
+.st-key-input_panel [data-testid="stSelectbox"] [data-baseweb="select"] > div,
+[data-testid="stSelectbox"] [data-baseweb="select"] > div {
+    min-height: 2.65rem;
+    border: 1.5px solid #9aacc1 !important;
+    border-radius: 0.5rem !important;
+    background-color: #f7faff !important;
+    box-shadow: inset 0 0 0 1px rgba(148, 163, 184, 0.08);
+}
+
+.st-key-input_panel [data-testid="stSelectbox"] [data-baseweb="select"] > div:hover,
+[data-testid="stSelectbox"] [data-baseweb="select"] > div:hover {
+    border-color: #647f9b !important;
+    background-color: #ffffff !important;
+}
+
+.st-key-input_panel [data-testid="stSelectbox"] [data-baseweb="select"] > div:focus-within,
+[data-testid="stSelectbox"] [data-baseweb="select"] > div:focus-within {
+    border-color: #0872ce !important;
+    background-color: #ffffff !important;
+    box-shadow: 0 0 0 3px rgba(8, 114, 206, 0.2) !important;
+}
+
+/* Number input: bao cả ô số và hai nút tăng/giảm trong một khung. */
+.st-key-input_panel [data-testid="stNumberInput"] > div {
+    border: 1.5px solid #9aacc1 !important;
+    border-radius: 0.5rem !important;
+    background-color: #f7faff !important;
+    overflow: hidden;
+}
+
+.st-key-input_panel [data-testid="stNumberInput"] > div:hover {
+    border-color: #647f9b !important;
+    background-color: #ffffff !important;
+}
+
+.st-key-input_panel [data-testid="stNumberInput"] > div:focus-within {
+    border-color: #0872ce !important;
+    background-color: #ffffff !important;
+    box-shadow: 0 0 0 3px rgba(8, 114, 206, 0.2) !important;
+}
+
+.st-key-input_panel [data-testid="stNumberInput"] input {
+    min-height: 2.65rem;
+    background-color: transparent !important;
+}
+
+/* Tránh viền con bên trong tạo hiệu ứng hai lớp. */
+.st-key-input_panel [data-testid="stNumberInput"] [data-baseweb="input"] {
+    border: 0 !important;
+    background-color: transparent !important;
+    box-shadow: none !important;
+}
+
+/* Checkbox: cho phép nhãn dài xuống dòng thay vì hiện dấu ba chấm. */
+.st-key-input_panel [data-testid="stCheckbox"] {
+    min-height: 4.65rem;
+    display: flex;
+    align-items: center;
+    padding: 0.65rem 0.75rem;
+    border: 1.5px solid #b9c8d8;
+    border-radius: 0.55rem;
+    background: #f7faff;
+}
+
+.st-key-input_panel [data-testid="stCheckbox"]:hover {
+    border-color: #8095aa;
+    background: #ffffff;
+}
+
+.st-key-input_panel [data-testid="stCheckbox"]:focus-within {
+    border-color: #0872ce;
+    background: #ffffff;
+    box-shadow: 0 0 0 3px rgba(8, 114, 206, 0.2);
+}
+
+.st-key-input_panel [data-testid="stCheckbox"] label {
+    width: 100%;
+    align-items: flex-start;
+}
+
+.st-key-input_panel [data-testid="stCheckbox"] label p {
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    overflow-wrap: anywhere;
+    line-height: 1.35;
+}
+
+/* Mobile: giảm chiều cao nhưng vẫn giữ nhãn đầy đủ. */
+@media (max-width: 700px) {
+    .st-key-input_panel [data-testid="stCheckbox"] {
+        min-height: 3.75rem;
+    }
+}
