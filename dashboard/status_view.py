@@ -73,10 +73,11 @@ def render_status_editor(
         st.session_state[key_prefix + "_target"] = None
         st.session_state[key_prefix + "_confirm"] = False
 
-    with st.container(border=True):
-        ticket_column, current_column = st.columns(
-            (2, 1),
-            gap="medium",
+    with st.container(key=f"status_editor_{key_prefix}", border=True):
+        ticket_column, target_column, confirm_column, action_column = st.columns(
+            (1.4, 1.45, 1.05, 1.05),
+            gap="small",
+            vertical_alignment="bottom",
         )
 
         with ticket_column:
@@ -87,49 +88,34 @@ def render_status_editor(
                 on_change=clear_confirmation,
             )
 
-        row = options[ticket]
-
-        with current_column:
-            st.markdown("**Trạng thái hiện tại**")
-            st.caption(
-                STATUSES.get(
-                    row.get("status"),
-                    "Chưa xác định",
-                )
+        with target_column:
+            target = st.selectbox(
+                "Trạng thái mới",
+                list(STATUSES),
+                index=None,
+                placeholder="Chọn trạng thái",
+                format_func=STATUSES.__getitem__,
+                key=key_prefix + "_target",
             )
 
-        with st.form(key_prefix + "_form"):
-            target_column, confirm_column, action_column = st.columns(
-                (2, 2, 1.25),
-                gap="medium",
-                vertical_alignment="bottom",
+        with confirm_column:
+            confirmed = st.checkbox(
+                "Xác nhận thay đổi trạng thái",
+                key=key_prefix + "_confirm",
             )
 
-            with target_column:
-                target = st.selectbox(
-                    "Trạng thái mới",
-                    list(STATUSES),
-                    index=None,
-                    placeholder="Chọn trạng thái",
-                    format_func=lambda value: (
-                        value + " — " + STATUSES[value]
-                    ),
-                    key=key_prefix + "_target",
-                )
+        with action_column:
+            submit = st.button(
+                "Cập nhật trạng thái",
+                key=key_prefix + "_submit",
+                type="primary",
+                disabled=not available,
+                width="stretch",
+                wrap=True,
+            )
 
-            with confirm_column:
-                confirmed = st.checkbox(
-                    "Xác nhận thay đổi trạng thái",
-                    key=key_prefix + "_confirm",
-                )
-
-            with action_column:
-                submit = st.form_submit_button(
-                    "Cập nhật trạng thái",
-                    type="primary",
-                    use_container_width=True,
-                    disabled=not available,
-                )
+        current_status = options[ticket].get("status")
+        st.caption(f"Trạng thái hiện tại · {STATUSES.get(current_status, 'Chưa xác định')}")
 
     if not submit:
         return False
@@ -140,7 +126,7 @@ def render_status_editor(
         )
         return False
 
-    if target == row.get("status"):
+    if target == current_status:
         st.info("Trạng thái đã là giá trị này; không gửi cập nhật lại.")
         return False
 

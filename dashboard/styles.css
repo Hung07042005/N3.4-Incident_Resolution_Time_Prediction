@@ -70,6 +70,13 @@ header[data-testid="stHeader"] { height: 0; background: transparent; }
 .mock-label { display: inline-block; background: #eef7fb; color: #426d88; border: 1px solid #e1eef5; padding: 4px 9px; border-radius: 6px; font-size: 12px; margin-bottom: 8px; }
 
 /* Queue: narrow rows, muted zebra bands, no heavy cell grid. */
+.backlog-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 0; }
+.backlog-kpi { min-width: 0; padding: 16px; background: #fff; border: 1px solid var(--noc-line); border-radius: var(--noc-radius); box-shadow: var(--noc-shadow); }
+.backlog-kpi dt { color: #45617d; font-size: 14px; font-weight: 650; }
+.backlog-kpi dd { margin: 6px 0 0; color: #125c9e; font-size: 24px; font-weight: 750; line-height: 1.2; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.backlog-kpi .backlog-kpi-detail { color: #45617d; font-size: 14px; font-weight: 600; }
+@media (max-width: 900px) { .backlog-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 430px) { .backlog-kpi { padding: 12px; } .backlog-kpi dd { font-size: 18px; } }
 .queue-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
 .queue-top .panel-heading { margin: 0; }
 .priority-counts { display: flex; gap: 5px; white-space: nowrap; }
@@ -83,6 +90,10 @@ header[data-testid="stHeader"] { height: 0; background: transparent; }
 .queue-table td:nth-child(2) { color: #2167a8; font-weight: 650; }
 .queue-table tr.new td { background: #fff7dc; }
 .queue-table tr.new td:first-child { box-shadow: inset 3px 0 #e6b452; }
+.queue-table .status-open { background: #fff1d3; color: #754b02; }
+.queue-table .status-in-progress { background: #deefff; color: #075caf; }
+.queue-table .status-resolved { background: #dff4e8; color: #15714d; }
+.queue-table .status-unknown { background: #edf2f7; color: #405975; }
 .new-tag { background: #e2f3f6; color: #26818c; border-radius: 12px; padding: 3px 6px; font-size: 12px; margin-left: 5px; }
 .queue-foot { font-size: 12px; color: #566d85; line-height: 1.5; padding-top: 10px; }
 

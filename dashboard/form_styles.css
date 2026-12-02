@@ -38,29 +38,6 @@ div[data-testid="stCheckbox"] label {
     font-weight: 650;
 }
 
-/* Selectbox: nền, viền và trạng thái focus rõ ràng. */
-div[data-testid="stSelectbox"] div[data-baseweb="select"] > div {
-    min-height: 2.65rem;
-    border: 1.5px solid #94a3b8;
-    border-radius: 0.5rem;
-    background: #f8fafc;
-    transition:
-        border-color 120ms ease,
-        box-shadow 120ms ease,
-        background-color 120ms ease;
-}
-
-div[data-testid="stSelectbox"] div[data-baseweb="select"] > div:hover {
-    border-color: #64748b;
-    background: #ffffff;
-}
-
-div[data-testid="stSelectbox"] div[data-baseweb="select"] > div:focus-within {
-    border-color: #2563eb;
-    background: #ffffff;
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
-}
-
 /* Number input: đồng bộ với selectbox. */
 div[data-testid="stNumberInput"] div[data-baseweb="input"] {
     border: 1.5px solid #94a3b8;
@@ -146,15 +123,12 @@ div[data-testid="stButton"] button[kind="primary"] {
         color: #e2e8f0;
     }
 
-    div[data-testid="stSelectbox"] div[data-baseweb="select"] > div,
     div[data-testid="stNumberInput"] div[data-baseweb="input"],
     div[data-testid="stCheckbox"] {
         border-color: #64748b;
         background: #1e293b;
     }
 
-    div[data-testid="stSelectbox"] div[data-baseweb="select"] > div:hover,
-    div[data-testid="stSelectbox"] div[data-baseweb="select"] > div:focus-within,
     div[data-testid="stNumberInput"] div[data-baseweb="input"]:hover,
     div[data-testid="stNumberInput"] div[data-baseweb="input"]:focus-within,
     div[data-testid="stCheckbox"]:focus-within {
@@ -180,27 +154,59 @@ div[data-testid="stButton"] button[kind="primary"] {
     text-transform: uppercase;
 }
 
-/* Selectbox trong Form và Status: tạo bề mặt ô nhập rõ ràng. */
-.st-key-input_panel [data-testid="stSelectbox"] [data-baseweb="select"] > div,
-[data-testid="stSelectbox"] [data-baseweb="select"] > div {
+/* Streamlit 1.65 đặt combobox trực tiếp trong phần tử vẽ viền. */
+:is(.st-key-input_panel, [class*="st-key-status_editor_"])
+[data-testid="stSelectbox"] div:has(> input[role="combobox"]) {
     min-height: 2.65rem;
-    border: 1.5px solid #9aacc1 !important;
-    border-radius: 0.5rem !important;
-    background-color: #f7faff !important;
-    box-shadow: inset 0 0 0 1px rgba(148, 163, 184, 0.08);
+    border: 1.5px solid #9aacc1;
+    border-radius: 0.5rem;
+    background-color: #f7faff;
+    transition: border-color 120ms ease, background-color 120ms ease, box-shadow 120ms ease;
 }
 
-.st-key-input_panel [data-testid="stSelectbox"] [data-baseweb="select"] > div:hover,
-[data-testid="stSelectbox"] [data-baseweb="select"] > div:hover {
-    border-color: #647f9b !important;
-    background-color: #ffffff !important;
+:is(.st-key-input_panel, [class*="st-key-status_editor_"])
+[data-testid="stSelectbox"] div:has(> input[role="combobox"]):hover {
+    border-color: #647f9b;
+    background-color: #ffffff;
 }
 
-.st-key-input_panel [data-testid="stSelectbox"] [data-baseweb="select"] > div:focus-within,
-[data-testid="stSelectbox"] [data-baseweb="select"] > div:focus-within {
-    border-color: #0872ce !important;
-    background-color: #ffffff !important;
-    box-shadow: 0 0 0 3px rgba(8, 114, 206, 0.2) !important;
+:is(.st-key-input_panel, [class*="st-key-status_editor_"])
+[data-testid="stSelectbox"] div:has(> input[role="combobox"]):focus-within {
+    border-color: #0872ce;
+    background-color: #ffffff;
+    box-shadow: 0 0 0 3px rgba(8, 114, 206, 0.2);
+}
+
+[class*="st-key-status_editor_"] :is([data-testid="stCheckbox"], [data-testid="stBaseButton-primary"]) {
+    min-height: 2.65rem;
+}
+
+[class*="st-key-status_editor_"] [data-testid="stCheckbox"] {
+    /* Streamlit offsets bottom-aligned checkboxes for the default label height. */
+    margin-bottom: 0 !important;
+    display: flex;
+    align-items: center;
+    padding: 0.4rem 0.5rem;
+    border: 1px solid #b9c8d8;
+    border-radius: 0.5rem;
+    background: #f7faff;
+}
+
+[class*="st-key-status_editor_"] [data-testid="stCheckbox"]:focus-within {
+    border-color: #0872ce;
+    background: #ffffff;
+    box-shadow: 0 0 0 3px rgba(8, 114, 206, 0.2);
+}
+
+[class*="st-key-status_editor_"] [data-testid="stCheckbox"] [data-testid="stWidgetLabel"] {
+    min-width: 0;
+    white-space: normal;
+}
+
+[class*="st-key-status_editor_"] [data-testid="stCheckbox"] [data-testid="stWidgetLabel"] span {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
 }
 
 /* Number input: bao cả ô số và hai nút tăng/giảm trong một khung. */
