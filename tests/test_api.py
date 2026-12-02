@@ -2,14 +2,18 @@
 from __future__ import annotations
 
 import hashlib
+import math
 import sqlite3
+import statistics
 import tempfile
 import unittest
 from contextlib import closing
 from pathlib import Path
+from time import perf_counter
 
 from fastapi.testclient import TestClient
 
+from dashboard import prediction_adapter
 from src import db_manager, db_setup
 from src.api import create_app
 from src.api_core.config import ApiSettings
@@ -270,6 +274,95 @@ class FastApiEndpointTests(unittest.TestCase):
             self.assertEqual(
                 client.patch("/api/v1/incidents/INC-TEST-002/status", json={"status": "Closed"}).status_code,
                 422,
+            )
+
+    def test_api_matches_streamlit_prediction_interval_and_treeshap(self):
+        cases = [
+            sample_features(),
+            sample_features(
+                priority="P1",
+                incident_type="Mạng lõi",
+                complexity_est_at_open=5,
+                affected_customers_est_at_open=2500,
+                vendor_support_expected_at_open=1,
+                is_off_hours_at_open=1,
+            ),
+            sample_features(
+                priority="P4",
+                incident_type="Thiết bị đầu cuối",
+                network_layer="Truy nhập",
+                complexity_est_at_open=1,
+                affected_customers_est_at_open=5,
+                distance_to_site_km_est_at_open=1.0,
+            ),
+        ]
+
+        with self._client() as client:
+            for idx, payload in enumerate(cases, start=1):
+                with self.subTest(case=idx, priority=payload["priority"]):
+                    api_res = client.post("/api/v1/predict", json=payload)
+                    self.assertEqual(api_res.status_code, 200)
+                    api_body = api_res.json()
+
+                    ui_body = prediction_adapter.predict_incident_with_explanation(payload)
+                    self.assertIsNone(ui_body.get("explanation_error"))
+
+                    self.assertAlmostEqual(api_body["ttr_hours"], ui_body["ttr_hours"], places=4)
+                    self.assertAlmostEqual(api_body["lower_hours"], ui_body["lower_hours"], places=4)
+                    self.assertAlmostEqual(api_body["upper_hours"], ui_body["upper_hours"], places=4)
+
+                    api_exp = api_body["explanation"]
+                    ui_exp = ui_body["explanation"]
+                    self.assertAlmostEqual(
+                        api_exp["base_value_hours"], ui_exp["base_value_hours"], places=4
+                    )
+                    self.assertAlmostEqual(
+                        api_exp["reconstructed_ttr_hours"], ui_exp["reconstructed_ttr_hours"], places=4
+                    )
+
+                    api_shap = {c["feature"]: c["contribution_hours"] for c in api_exp["contributions"]}
+                    ui_shap = {c["feature"]: c["contribution_hours"] for c in ui_exp["contributions"]}
+                    self.assertEqual(api_shap.keys(), ui_shap.keys())
+                    for feat, val in api_shap.items():
+                        self.assertAlmostEqual(val, ui_shap[feat], places=4)
+
+    def test_predict_and_backlog_latency_benchmark(self):
+        def _p95(values: list[float]) -> float:
+            ordered = sorted(values)
+            idx = min(len(ordered) - 1, max(0, math.ceil(0.95 * len(ordered)) - 1))
+            return ordered[idx]
+
+        with self._client() as client:
+            payload = sample_features()
+            self.assertEqual(client.post("/api/v1/incidents", json=payload).status_code, 201)
+
+            # Warm-up
+            self.assertEqual(client.post("/api/v1/predict", json=payload).status_code, 200)
+            self.assertEqual(client.get("/api/v1/backlog").status_code, 200)
+
+            predict_ms: list[float] = []
+            backlog_ms: list[float] = []
+            for _ in range(15):
+                t0 = perf_counter()
+                r_pred = client.post("/api/v1/predict", json=payload)
+                predict_ms.append((perf_counter() - t0) * 1000.0)
+                self.assertEqual(r_pred.status_code, 200)
+
+                t1 = perf_counter()
+                r_back = client.get("/api/v1/backlog")
+                backlog_ms.append((perf_counter() - t1) * 1000.0)
+                self.assertEqual(r_back.status_code, 200)
+
+            print("\n=== API LATENCY BENCHMARK (15 runs) ===")
+            print(
+                f"/api/v1/predict -> min={min(predict_ms):.2f}ms | "
+                f"avg={statistics.mean(predict_ms):.2f}ms | "
+                f"p95={_p95(predict_ms):.2f}ms | max={max(predict_ms):.2f}ms"
+            )
+            print(
+                f"/api/v1/backlog -> min={min(backlog_ms):.2f}ms | "
+                f"avg={statistics.mean(backlog_ms):.2f}ms | "
+                f"p95={_p95(backlog_ms):.2f}ms | max={max(backlog_ms):.2f}ms"
             )
 
 
