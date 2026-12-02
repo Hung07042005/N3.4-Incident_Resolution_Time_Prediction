@@ -119,10 +119,14 @@ class FastApiEndpointTests(unittest.TestCase):
             self.assertLessEqual(data["explanation"]["additivity_error_hours"], 0.001)
             self.assertEqual(db_manager.get_active_incidents(self.db_path), [])
 
-            # Missing required feature -> 422
-            missing = sample_features()
-            del missing["weather_at_open"]
-            self.assertEqual(client.post("/api/v1/predict", json=missing).status_code, 422)
+            # Missing any 1 of the 15 required features -> 422 (never 500)
+            base_payload = sample_features()
+            for feature_name in base_payload:
+                with self.subTest(missing_feature=feature_name):
+                    missing = dict(base_payload)
+                    del missing[feature_name]
+                    res_missing = client.post("/api/v1/predict", json=missing)
+                    self.assertEqual(res_missing.status_code, 422)
 
             # Extra unknown field -> 422
             self.assertEqual(
@@ -131,12 +135,25 @@ class FastApiEndpointTests(unittest.TestCase):
             )
 
             # Invalid bounds / booleans / categories -> 422
+            for bad_complexity in (0, 6, -1):
+                with self.subTest(complexity=bad_complexity):
+                    self.assertEqual(
+                        client.post(
+                            "/api/v1/predict",
+                            json=sample_features(complexity_est_at_open=bad_complexity),
+                        ).status_code,
+                        422,
+                    )
             self.assertEqual(
-                client.post("/api/v1/predict", json=sample_features(complexity_est_at_open=6)).status_code,
+                client.post("/api/v1/predict", json=sample_features(affected_customers_est_at_open=-1)).status_code,
                 422,
             )
             self.assertEqual(
-                client.post("/api/v1/predict", json=sample_features(affected_customers_est_at_open=-1)).status_code,
+                client.post("/api/v1/predict", json=sample_features(team_backlog_at_open=-1)).status_code,
+                422,
+            )
+            self.assertEqual(
+                client.post("/api/v1/predict", json=sample_features(distance_to_site_km_est_at_open=-0.5)).status_code,
                 422,
             )
             self.assertEqual(
@@ -266,10 +283,14 @@ class FastApiEndpointTests(unittest.TestCase):
                 total_rows = conn.execute("SELECT COUNT(*) FROM incidents").fetchone()[0]
             self.assertEqual(total_rows, 2)
 
-            # Non-existent ticket_id -> 404; invalid status -> 422
+            # Non-existent ticket_id -> 404; blank ticket_id -> 400; invalid status -> 422
             self.assertEqual(
                 client.patch("/api/v1/incidents/INC-DOES-NOT-EXIST/status", json={"status": "Open"}).status_code,
                 404,
+            )
+            self.assertEqual(
+                client.patch("/api/v1/incidents/%20%20/status", json={"status": "Open"}).status_code,
+                400,
             )
             self.assertEqual(
                 client.patch("/api/v1/incidents/INC-TEST-002/status", json={"status": "Closed"}).status_code,
@@ -357,11 +378,13 @@ class FastApiEndpointTests(unittest.TestCase):
             print(
                 f"/api/v1/predict -> min={min(predict_ms):.2f}ms | "
                 f"avg={statistics.mean(predict_ms):.2f}ms | "
+                f"median={statistics.median(predict_ms):.2f}ms | "
                 f"p95={_p95(predict_ms):.2f}ms | max={max(predict_ms):.2f}ms"
             )
             print(
                 f"/api/v1/backlog -> min={min(backlog_ms):.2f}ms | "
                 f"avg={statistics.mean(backlog_ms):.2f}ms | "
+                f"median={statistics.median(backlog_ms):.2f}ms | "
                 f"p95={_p95(backlog_ms):.2f}ms | max={max(backlog_ms):.2f}ms"
             )
 
