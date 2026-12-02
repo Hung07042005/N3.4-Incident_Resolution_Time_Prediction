@@ -1,5 +1,6 @@
 """Frontend status workflow. Never writes SQL or invents a backend API."""
 from src import db_manager
+from dashboard.incident_form import inject_form_styles
 
 STATUSES = {'Open': 'Chờ xử lý', 'In Progress': 'Đang xử lý', 'Resolved': 'Đã giải quyết'}
 
@@ -31,42 +32,131 @@ def change_status(state, ticket_id, status, *, demo=False, db_path=None):
     return True
 
 
-def render_status_editor(state, rows, *, demo=False, db_path=None, key_prefix='status'):
+def render_status_editor(
+    state,
+    rows,
+    *,
+    demo=False,
+    db_path=None,
+    key_prefix="status",
+):
+    """Hiển thị luồng cập nhật trạng thái trực tiếp, không dùng expander."""
     import streamlit as st
-    with st.expander('Cập nhật trạng thái sự cố'):
-        available = demo or status_backend_available()
-        if not available:
-            st.info('Chưa có API cập nhật trạng thái SQLite. Có thể thử đầy đủ thao tác ở chế độ Demo.')
-        if not rows:
-            st.caption('Không có sự cố đang hoạt động để cập nhật.')
-            return False
-        options = {row['ticket_id']: row for row in rows}
-        def clear_confirmation():
-            st.session_state[key_prefix+'_target'] = None
-            st.session_state[key_prefix+'_confirm'] = False
-        ticket = st.selectbox('Mã sự cố cần cập nhật', list(options), key=key_prefix+'_ticket', on_change=clear_confirmation)
-        row = options[ticket]
-        st.caption('Trạng thái hiện tại: ' + STATUSES.get(row.get('status'), 'Chưa xác định'))
-        with st.form(key_prefix+'_form'):
-            target = st.selectbox('Trạng thái mới', list(STATUSES), index=None,
-                                  format_func=lambda value: value+' — '+STATUSES[value], key=key_prefix+'_target')
-            confirmed = st.checkbox('Xác nhận thay đổi trạng thái của mã sự cố đã chọn', key=key_prefix+'_confirm')
-            submit = st.form_submit_button('Cập nhật trạng thái', disabled=not available)
-        if not submit:
-            return False
-        if not target or not confirmed:
-            st.warning('Chọn trạng thái mới và đánh dấu xác nhận trước khi cập nhật.')
-            return False
-        if target == row.get('status'):
-            st.info('Trạng thái đã là giá trị này; không gửi cập nhật lại.')
-            return False
-        try:
-            changed = change_status(state, ticket, target, demo=demo, db_path=db_path)
-        except Exception:
-            st.error('Không thể cập nhật trạng thái. Dữ liệu hiển thị chưa được đánh dấu thành công; hãy tải lại hoặc liên hệ Backend.')
-            return False
-        if changed:
-            state['status_notice'] = f'Đã cập nhật {ticket} → {STATUSES[target]}.'
-        else:
-            state['status_notice'] = 'Trạng thái không thay đổi; không gửi ghi lại.'
-        return True
+
+    inject_form_styles()
+
+    st.markdown(
+        '<div class="status-panel-heading">'
+        "Cập nhật trạng thái sự cố"
+        "</div>",
+        unsafe_allow_html=True,
+    )
+    st.caption(
+        "Chọn một sự cố đang hoạt động, trạng thái mới và xác nhận trước "
+        "khi cập nhật."
+    )
+
+    available = demo or status_backend_available()
+    if not available:
+        st.info(
+            "Chưa có API cập nhật trạng thái SQLite. "
+            "Có thể thử đầy đủ thao tác ở chế độ Demo."
+        )
+
+    if not rows:
+        st.caption("Không có sự cố đang hoạt động để cập nhật.")
+        return False
+
+    options = {row["ticket_id"]: row for row in rows}
+    ticket_key = key_prefix + "_ticket"
+
+    def clear_confirmation():
+        st.session_state[key_prefix + "_target"] = None
+        st.session_state[key_prefix + "_confirm"] = False
+
+    # Streamlit replaces missing options without calling the widget's on_change.
+    if ticket_key in st.session_state and st.session_state[ticket_key] not in options:
+        clear_confirmation()
+
+    with st.container(key=f"status_editor_{key_prefix}", border=True):
+        ticket_column, target_column, confirm_column, action_column = st.columns(
+            (1.4, 1.45, 1.05, 1.05),
+            gap="small",
+            vertical_alignment="bottom",
+        )
+
+        with ticket_column:
+            ticket = st.selectbox(
+                "Mã sự cố cần cập nhật",
+                list(options),
+                key=ticket_key,
+                on_change=clear_confirmation,
+            )
+
+        with target_column:
+            target = st.selectbox(
+                "Trạng thái mới",
+                list(STATUSES),
+                index=None,
+                placeholder="Chọn trạng thái",
+                format_func=STATUSES.__getitem__,
+                key=key_prefix + "_target",
+            )
+
+        with confirm_column:
+            confirmed = st.checkbox(
+                "Xác nhận thay đổi trạng thái",
+                key=key_prefix + "_confirm",
+            )
+
+        with action_column:
+            submit = st.button(
+                "Cập nhật trạng thái",
+                key=key_prefix + "_submit",
+                type="primary",
+                disabled=not available,
+                width="stretch",
+                wrap=True,
+            )
+
+        current_status = options[ticket].get("status")
+        st.caption(f"Trạng thái hiện tại · {STATUSES.get(current_status, 'Chưa xác định')}")
+
+    if not submit:
+        return False
+
+    if not target or not confirmed:
+        st.warning(
+            "Chọn trạng thái mới và đánh dấu xác nhận trước khi cập nhật."
+        )
+        return False
+
+    if target == current_status:
+        st.info("Trạng thái đã là giá trị này; không gửi cập nhật lại.")
+        return False
+
+    try:
+        changed = change_status(
+            state,
+            ticket,
+            target,
+            demo=demo,
+            db_path=db_path,
+        )
+    except Exception:
+        st.error(
+            "Không thể cập nhật trạng thái. Dữ liệu hiển thị chưa được "
+            "đánh dấu thành công; hãy tải lại hoặc liên hệ Backend."
+        )
+        return False
+
+    if changed:
+        state["status_notice"] = (
+            f"Đã cập nhật {ticket} → {STATUSES[target]}."
+        )
+    else:
+        state["status_notice"] = (
+            "Trạng thái không thay đổi; không gửi ghi lại."
+        )
+
+    return True

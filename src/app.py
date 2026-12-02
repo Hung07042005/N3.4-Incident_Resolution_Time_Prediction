@@ -7,7 +7,10 @@ from zoneinfo import ZoneInfo
 from time import perf_counter
 
 import streamlit as st
-from dashboard.backlog import load_backlog, position_of, render_backlog, save_submission_once, sort_backlog, active_demo_rows, enrich_intervals
+from dashboard.backlog import (
+    active_demo_rows, enrich_intervals, load_backlog, position_of,
+    render_backlog, render_backlog_overview, save_submission_once,
+)
 from dashboard.demo import SCENARIOS, initial_queue, mock_predict
 from dashboard.design import header, load_custom_css, heading
 from dashboard.incident_form import render_incident_form
@@ -61,6 +64,7 @@ if not is_demo:
 else:
     st.caption("DEMO · TTR minh họa, hàng đợi chỉ nằm trong phiên; không ghi SQLite.")
 
+overview = st.empty()
 left, right = st.columns([1, 2], gap="medium")
 with left, st.container(key="input_panel"):
     if is_demo:
@@ -113,6 +117,9 @@ backlog_ms = (perf_counter() - backlog_started) * 1000
 highlight = current["submission"]["ticket_id"] if current and current["saved"] else None
 position = position_of(queue, highlight) if not queue_error and highlight else None
 render_started = perf_counter()
+if not queue_error:
+    with overview.container():
+        render_backlog_overview(queue)
 with right:
     with st.container(key="results_panel"):
         st.markdown(heading("Kết quả dự báo", "chart"), unsafe_allow_html=True)

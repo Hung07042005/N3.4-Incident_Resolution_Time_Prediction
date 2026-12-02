@@ -50,8 +50,28 @@ class FrontendUXTests(unittest.TestCase):
         self.assertFalse(app.exception)
         self.assertEqual(len(active_demo_rows(app.session_state['task4_demo'])),4)
         self.assertIn('Không tìm thấy', ' '.join(x.value for x in app.info))
-        app.run()
+        self.assertNotEqual(app.selectbox(key='edit_task4_demo_ticket').value, 'DEMO-001')
+        self.assertIsNone(app.selectbox(key='edit_task4_demo_target').value)
+        self.assertFalse(app.checkbox(key='edit_task4_demo_confirm').value)
+        app.button(key='edit_task4_demo_submit').click().run()
+        self.assertFalse(app.exception)
         self.assertEqual(len(active_demo_rows(app.session_state['task4_demo'])),4)
         self.assertEqual(hashlib.sha256(main.read_bytes()).hexdigest(),before)
+
+    def test_status_submit_rejects_confirmation_for_a_removed_ticket(self):
+        app = AppTest.from_file(str(Path(__file__).resolve().parents[1] / 'app.py')).run()
+        app.selectbox(key='edit_task4_demo_ticket').select('DEMO-001').run()
+        app.selectbox(key='edit_task4_demo_target').select('Resolved').run()
+        app.checkbox(key='edit_task4_demo_confirm').check().run()
+
+        state = app.session_state['task4_demo']
+        self.assertTrue(change_status(state, 'DEMO-001', 'Resolved', demo=True))
+        expected_rows = active_demo_rows(state)
+        app.button(key='edit_task4_demo_submit').click().run()
+
+        self.assertFalse(app.exception)
+        self.assertEqual(active_demo_rows(app.session_state['task4_demo']), expected_rows)
+        self.assertIsNone(app.selectbox(key='edit_task4_demo_target').value)
+        self.assertFalse(app.checkbox(key='edit_task4_demo_confirm').value)
 
 if __name__=='__main__':unittest.main()

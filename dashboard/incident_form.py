@@ -1,4 +1,6 @@
 """Form nhập sự cố TASK-4; không gọi model hoặc ghi SQLite."""
+from functools import lru_cache
+from pathlib import Path
 from datetime import datetime, timezone, timedelta
 from math import isfinite
 from numbers import Real
@@ -36,7 +38,23 @@ FIELD_HELP = {
     'vendor_support_expected_at_open': 'Đánh dấu nếu dự kiến cần nhà cung cấp hỗ trợ tại lúc mở. Có = 1, không = 0.',
     'is_off_hours_at_open': 'Đánh dấu nếu sự cố mở ngoài giờ làm việc theo lịch vận hành của đơn vị. Có = 1, không = 0.',
 }
+FORM_STYLES_PATH = Path(__file__).with_name("form_styles.css")
 
+
+@lru_cache(maxsize=1)
+def _load_form_styles() -> str:
+    """Đọc stylesheet của Form/Status một lần cho mỗi Python process."""
+    return FORM_STYLES_PATH.read_text(encoding="utf-8")
+
+
+def inject_form_styles() -> None:
+    """Nạp stylesheet dùng chung cho Form và khối cập nhật trạng thái."""
+    import streamlit as st
+
+    st.markdown(
+        f"<style>{_load_form_styles()}</style>",
+        unsafe_allow_html=True,
+    )
 
 def validate_features(features: dict) -> dict:
     """Trả về đúng 15 trường đã chuẩn hóa hoặc raise ValueError."""
@@ -85,27 +103,167 @@ def build_submission(features: dict) -> dict:
 def render_incident_form() -> dict | None:
     """Chỉ trả submission mới khi người dùng bấm Dự báo và dữ liệu hợp lệ."""
     import streamlit as st
+    inject_form_styles()
     values = {}
-    with st.form('incident_input_form'):
-        st.subheader('Thông tin sự cố mới')
-        st.caption('Mã sự cố và thời gian mở được tạo tự động khi gửi form (UTC+7).')
-        st.info('Điền đủ các trường trước khi dự báo. Chỉ nhập thông tin đã biết tại lúc mở sự cố.')
-        st.markdown('**Phân loại sự cố**')
-        for key in list(CATEGORIES)[:7]:
-            values[key] = st.selectbox(LABELS[key], CATEGORIES[key], index=None, placeholder='Chọn giá trị', key=f'input_{key}')
-        st.markdown('**Điều kiện xử lý và ảnh hưởng**')
-        for key in INTEGER_FIELDS:
-            complexity = key == 'complexity_est_at_open'
-            values[key] = st.number_input(LABELS[key], min_value=1 if complexity else 0,
-                max_value=5 if complexity else MAX_UI_INTEGER, value=None, step=1, help=FIELD_HELP[key], key=f'input_{key}')
-        for key in ('weather_at_open', 'site_access_at_open'):
-            values[key] = st.selectbox(LABELS[key], CATEGORIES[key], index=None, placeholder='Chọn giá trị', key=f'input_{key}')
-        values[DISTANCE] = st.number_input(LABELS[DISTANCE], min_value=0.0, value=None, step=0.1, help=FIELD_HELP[DISTANCE], key=f'input_{DISTANCE}')
-        for key in BINARY_FIELDS:
-            values[key] = int(st.checkbox(LABELS[key], help=FIELD_HELP[key], key=f'input_{key}'))
-        submitted = st.form_submit_button('Dự báo', type='primary', use_container_width=True)
+
+    def required_label(key: str) -> str:
+        return f"{LABELS[key]} *"
+
+    with st.form("incident_input_form"):
+        st.subheader("Thông tin sự cố mới")
+        st.caption(
+            "Mã sự cố và thời gian mở được tạo tự động khi gửi form (UTC+7)."
+        )
+        st.info(
+            "Điền đầy đủ các trường bắt buộc có dấu *. "
+            "Chỉ nhập thông tin đã biết tại thời điểm mở sự cố."
+        )
+
+        st.markdown(
+            '<div class="form-group-label">Phân loại sự cố</div>',
+            unsafe_allow_html=True,
+        )
+        st.caption(
+            "Xác định loại, mức ưu tiên, khu vực và phạm vi của sự cố."
+        )
+
+        classification_rows = (
+            ("incident_type", "priority"),
+            ("region", "network_layer"),
+            ("service_type", "incident_source"),
+        )
+
+        for left_key, right_key in classification_rows:
+            left, right = st.columns(2, gap="medium")
+            with left:
+                values[left_key] = st.selectbox(
+                    required_label(left_key),
+                    CATEGORIES[left_key],
+                    index=None,
+                    placeholder="Chọn giá trị",
+                    key=f"input_{left_key}",
+                )
+            with right:
+                values[right_key] = st.selectbox(
+                    required_label(right_key),
+                    CATEGORIES[right_key],
+                    index=None,
+                    placeholder="Chọn giá trị",
+                    key=f"input_{right_key}",
+                )
+
+        values["impact_scope"] = st.selectbox(
+            required_label("impact_scope"),
+            CATEGORIES["impact_scope"],
+            index=None,
+            placeholder="Chọn giá trị",
+            key="input_impact_scope",
+        )
+
+        st.markdown(
+            '<div class="form-section-divider"></div>',
+            unsafe_allow_html=True,
+        )
+        st.markdown(
+            '<div class="form-group-label">'
+            "Điều kiện xử lý &amp; ảnh hưởng"
+            "</div>",
+            unsafe_allow_html=True,
+        )
+        st.caption(
+            "Nhập các ước tính tại thời điểm mở sự cố, không dùng dữ liệu "
+            "phát sinh sau xử lý."
+        )
+
+        left, right = st.columns(2, gap="medium")
+        with left:
+            values["affected_customers_est_at_open"] = st.number_input(
+                required_label("affected_customers_est_at_open"),
+                min_value=0,
+                max_value=MAX_UI_INTEGER,
+                value=None,
+                step=1,
+                help=FIELD_HELP["affected_customers_est_at_open"],
+                key="input_affected_customers_est_at_open",
+            )
+        with right:
+            values["complexity_est_at_open"] = st.number_input(
+                required_label("complexity_est_at_open"),
+                min_value=1,
+                max_value=5,
+                value=None,
+                step=1,
+                help=FIELD_HELP["complexity_est_at_open"],
+                key="input_complexity_est_at_open",
+            )
+
+        left, right = st.columns(2, gap="medium")
+        with left:
+            values["weather_at_open"] = st.selectbox(
+                required_label("weather_at_open"),
+                CATEGORIES["weather_at_open"],
+                index=None,
+                placeholder="Chọn giá trị",
+                key="input_weather_at_open",
+            )
+        with right:
+            values["site_access_at_open"] = st.selectbox(
+                required_label("site_access_at_open"),
+                CATEGORIES["site_access_at_open"],
+                index=None,
+                placeholder="Chọn giá trị",
+                key="input_site_access_at_open",
+            )
+
+        left, right = st.columns(2, gap="medium")
+        with left:
+            values[DISTANCE] = st.number_input(
+                required_label(DISTANCE),
+                min_value=0.0,
+                value=None,
+                step=0.1,
+                help=FIELD_HELP[DISTANCE],
+                key=f"input_{DISTANCE}",
+            )
+        with right:
+            values["team_backlog_at_open"] = st.number_input(
+                required_label("team_backlog_at_open"),
+                min_value=0,
+                max_value=MAX_UI_INTEGER,
+                value=None,
+                step=1,
+                help=FIELD_HELP["team_backlog_at_open"],
+                key="input_team_backlog_at_open",
+            )
+
+        checkbox_left, checkbox_right = st.columns(2, gap="medium")
+        with checkbox_left:
+            values["vendor_support_expected_at_open"] = int(
+                st.checkbox(
+                    required_label("vendor_support_expected_at_open"),
+                    help=FIELD_HELP["vendor_support_expected_at_open"],
+                    key="input_vendor_support_expected_at_open",
+                )
+            )
+        with checkbox_right:
+            values["is_off_hours_at_open"] = int(
+                st.checkbox(
+                    required_label("is_off_hours_at_open"),
+                    help=FIELD_HELP["is_off_hours_at_open"],
+                    key="input_is_off_hours_at_open",
+                )
+            )
+
+        st.caption("* Trường bắt buộc")
+        submitted = st.form_submit_button(
+            "Dự báo",
+            type="primary",
+            use_container_width=True,
+        )
+
     if not submitted:
         return None
+
     try:
         return build_submission(values)
     except ValueError as exc:

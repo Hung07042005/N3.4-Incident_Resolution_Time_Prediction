@@ -6,13 +6,19 @@ from __future__ import annotations
 
 from collections import Counter
 from copy import deepcopy
+import csv
 from datetime import datetime, timedelta, timezone
 from html import escape
+from io import BytesIO, StringIO
 import math
 from pathlib import Path
+import re
 import sqlite3
+from statistics import mean
 from time import perf_counter
 
+from openpyxl import Workbook
+from openpyxl.cell import WriteOnlyCell
 import streamlit as st
 
 from dashboard.design import heading
@@ -20,11 +26,23 @@ from dashboard.results import hours, validate_prediction
 from src import db_manager, prediction_service
 
 PRIORITIES = {"P1": 1, "P2": 2, "P3": 3, "P4": 4}
+ACTIVE_STATUSES = ('Open', 'In Progress')
+STATUS_BADGES = {
+    'Open': ('Chờ xử lý', 'status-open'),
+    'In Progress': ('Đang xử lý', 'status-in-progress'),
+    'Resolved': ('Đã giải quyết', 'status-resolved'),
+}
+UNKNOWN_STATUS = ('Chưa xác định', 'status-unknown')
+EXPORT_HEADERS = (
+    'Vị trí', 'Mã sự cố', 'Ưu tiên', 'Khu vực', 'Trạng thái', 'TTR dự báo (giờ)',
+    'Cận dưới (giờ)', 'Cận trên (giờ)', 'Thời điểm mở (UTC+7)',
+)
 DB_FEATURES = (
     "priority", "incident_type", "region", "network_layer",
     "affected_customers_est_at_open", "team_backlog_at_open",
 )
 LOCAL_TIMEZONE = timezone(timedelta(hours=7))
+INVALID_XLSX_TEXT = re.compile(r'[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]')
 
 
 def _opened(value):
@@ -33,6 +51,15 @@ def _opened(value):
     except (TypeError, ValueError) as exc:
         raise ValueError("Thời điểm mở sự cố không hợp lệ.") from exc
     return parsed.replace(tzinfo=LOCAL_TIMEZONE) if parsed.tzinfo is None else parsed
+
+
+def _valid_hours(value):
+    return (
+        isinstance(value, (int, float))
+        and not isinstance(value, bool)
+        and math.isfinite(value)
+        and value >= 0
+    )
 
 
 def sort_backlog(rows):
@@ -45,7 +72,7 @@ def sort_backlog(rows):
         # Temporary read-only stub for parallel development; no Priority-first fallback.
         def key(row):
             ttr = row.get('predicted_ttr_hours')
-            valid = not isinstance(ttr, bool) and isinstance(ttr, (int, float)) and math.isfinite(ttr) and ttr >= 0
+            valid = _valid_hours(ttr)
             return (not valid, -ttr if valid else 0, PRIORITIES.get(row.get('priority'),99),
                     _opened(row.get('open_time')).astimezone(timezone.utc), str(row.get('ticket_id','')))
         ordered = sorted(copies, key=key)
@@ -144,7 +171,7 @@ def save_submission_once(state, submission, prediction, *, demo=False, db_path=N
 
 
 def active_demo_rows(state):
-    return sort_backlog(row for row in state.get('demo_tickets', []) if row.get('status') in ('Open', 'In Progress'))
+    return sort_backlog(row for row in state.get('demo_tickets', []) if row.get('status') in ACTIVE_STATUSES)
 
 
 def enrich_intervals(rows, state):
@@ -162,21 +189,109 @@ def enrich_intervals(rows, state):
     return output
 
 
-def interval_text(row):
+def _interval_bounds(row):
     lower, upper = row.get('lower_hours'), row.get('upper_hours')
-    valid = lambda value: not isinstance(value, bool) and isinstance(value, (int, float)) and math.isfinite(value) and value >= 0
-    if not valid(lower) or not valid(upper) or lower > upper:
+    if _valid_hours(lower) and _valid_hours(upper) and lower <= upper:
+        return lower, upper
+    return None, None
+
+
+def interval_text(row):
+    lower, upper = _interval_bounds(row)
+    if lower is None:
         return 'Chưa có khoảng dự báo'
     return f'{hours(lower)} – {hours(upper)} giờ'
 
 
-def search_backlog(rows, query):
+def _region(row):
+    return str(row.get('region') or '').strip()
+
+
+def search_backlog(rows, query, *, priorities=(), regions=(), statuses=()):
     needle = query.strip().casefold() if isinstance(query, str) else ''
-    # Filter AFTER ranking: retain global positions, do not number matches again.
+    # Filter the ranked queue so visible rows keep their global positions.
     items = list(rows)
     if not all('position' in row for row in items):
         items = sort_backlog(items)
-    return [row for row in items if needle in str(row['ticket_id']).casefold()]
+    priorities, regions, statuses = set(priorities), set(regions), set(statuses)
+    return [
+        row for row in items
+        if needle in str(row['ticket_id']).casefold()
+        and (not priorities or row.get('priority') in priorities)
+        and (not regions or _region(row) in regions)
+        and (not statuses or row.get('status') in statuses)
+    ]
+
+
+def render_backlog_overview(rows):
+    predictions = [row for row in rows if _valid_hours(row.get('predicted_ttr_hours'))]
+    highest = max(predictions, key=lambda row: row['predicted_ttr_hours'], default=None)
+    average = mean(row['predicted_ttr_hours'] for row in predictions) if predictions else None
+    unavailable = 'Chưa có dự báo'
+    cards = (
+        ('Sự cố đang hoạt động', str(len(rows)), ''),
+        ('Sự cố khẩn cấp P1', str(sum(row.get('priority') == 'P1' for row in rows)), ''),
+        ('TTR dự kiến trung bình', f'{hours(average)} giờ' if average is not None else unavailable, ''),
+        (
+            'Sự cố có TTR dự báo cao nhất',
+            str(highest['ticket_id']) if highest else unavailable,
+            f"{hours(highest['predicted_ttr_hours'])} giờ" if highest else '',
+        ),
+    )
+    markup = []
+    for label, value, detail in cards:
+        detail_html = f'<dd class="backlog-kpi-detail">{escape(detail)}</dd>' if detail else ''
+        markup.append(f'<div class="backlog-kpi"><dt>{label}</dt><dd>{escape(value)}</dd>{detail_html}</div>')
+    st.markdown(
+        f'<dl class="backlog-kpis" aria-label="Tổng quan hàng đợi sự cố">{"".join(markup)}</dl>',
+        unsafe_allow_html=True,
+    )
+
+
+def _export_rows(rows):
+    yield EXPORT_HEADERS
+    for row in rows:
+        ttr = row.get('predicted_ttr_hours')
+        lower, upper = _interval_bounds(row)
+        yield (
+            row['position'], str(row['ticket_id']), row.get('priority'), _region(row) or 'Chưa có',
+            STATUS_BADGES.get(row.get('status'), UNKNOWN_STATUS)[0], ttr if _valid_hours(ttr) else None,
+            lower, upper, _opened(row['open_time']).astimezone(LOCAL_TIMEZONE).strftime('%d/%m/%Y %H:%M:%S'),
+        )
+
+
+def _csv_cell(value):
+    if isinstance(value, str) and (
+        value.startswith(('\t', '\r', '\n'))
+        or value.lstrip().startswith(('=', '+', '-', '@', '＝', '＋', '－', '＠'))
+    ):
+        return "'" + value
+    return value
+
+
+def backlog_csv(rows):
+    output = StringIO(newline='')
+    csv.writer(output).writerows(tuple(_csv_cell(value) for value in row) for row in _export_rows(rows))
+    return output.getvalue().encode('utf-8-sig')
+
+
+def backlog_excel(rows):
+    workbook = Workbook(write_only=True)
+    sheet = workbook.create_sheet('Hàng đợi sự cố')
+    for row in _export_rows(rows):
+        cells = []
+        for value in row:
+            if isinstance(value, str):
+                cell = WriteOnlyCell(sheet, value=INVALID_XLSX_TEXT.sub('', value))
+                # Ticket IDs and region names must remain literal spreadsheet text.
+                cell.data_type = 's'
+                cells.append(cell)
+            else:
+                cells.append(value)
+        sheet.append(cells)
+    with BytesIO() as output:
+        workbook.save(output)
+        return output.getvalue()
 
 
 def _table_rows(rows, highlight_id):
@@ -184,15 +299,15 @@ def _table_rows(rows, highlight_id):
     for row in rows:
         is_new = row['ticket_id'] == highlight_id
         priority = str(row.get('priority') or 'Chưa có')
-        status = 'Đang xử lý' if row.get('status') == 'In Progress' else 'Chờ xử lý'
+        status, badge = STATUS_BADGES.get(row.get('status'), UNKNOWN_STATUS)
         marker = '<span class="new-tag">Mới</span>' if is_new else ''
         opened = _opened(row['open_time']).astimezone(LOCAL_TIMEZONE).strftime('%d/%m/%Y %H:%M')
         rendered.append(
             f'<tr class="{"new" if is_new else ""}"><td>{"★ " if is_new else ""}{row["position"]}</td>'
             f'<td class="ticket-cell">{escape(str(row["ticket_id"]))} {marker}</td>'
             f'<td><span class="pill priority-{escape(priority)}">{escape(priority)}</span></td>'
-            f'<td>{escape(str(row.get("region") or "Chưa có"))}</td>'
-            f'<td><span class="pill">{status}</span></td>'
+            f'<td>{escape(_region(row) or "Chưa có")}</td>'
+            f'<td><span class="pill {badge}">{status}</span></td>'
             f'<td><b>{interval_text(row)}</b></td><td>{opened}</td></tr>'
         )
     return rendered
@@ -206,17 +321,38 @@ def render_backlog(rows, highlight_id=None, *, demo=False):
     chips = ''.join(f'<span>{p}: <b>{counts[p]}</b></span>' for p in PRIORITIES)
     title = 'Hàng đợi sự cố — Minh họa' if demo else 'Hàng đợi sự cố — SQLite'
     st.markdown(f'<div class="queue-top">{heading(title, "list")}<div class="priority-counts">{chips}</div></div>', unsafe_allow_html=True)
-    query = st.text_input('Tìm theo mã sự cố', placeholder='Nhập toàn bộ hoặc một phần mã sự cố…', key='backlog_search_demo' if demo else 'backlog_search_live')
-    visible = search_backlog(rows, query)
-    st.caption(f'{len(visible)} kết quả / {len(rows)} sự cố đang hoạt động · Vị trí giữ nguyên trong toàn hàng đợi.')
+    mode = 'demo' if demo else 'live'
+    query = st.text_input(
+        'Tìm theo mã sự cố', placeholder='Nhập toàn bộ hoặc một phần mã sự cố…',
+        key=f'backlog_search_{mode}', disabled=not rows,
+    )
+    filters = st.columns(3)
+    priorities = filters[0].multiselect(
+        'Ưu tiên', list(PRIORITIES), placeholder='Tất cả', key=f'backlog_priority_{mode}', disabled=not rows,
+    )
+    region_key = f'backlog_region_{mode}'
+    region_options = {_region(row) for row in rows}
+    # Keep a selected region available when its last active ticket leaves the queue.
+    region_options.update(st.session_state.get(region_key, []))
+    regions = filters[1].multiselect(
+        'Khu vực', sorted(region_options, key=lambda value: (value.casefold(), value)),
+        format_func=lambda value: value or 'Chưa có', placeholder='Tất cả', key=region_key, disabled=not rows,
+    )
+    statuses = filters[2].multiselect(
+        'Trạng thái', ACTIVE_STATUSES, format_func=lambda value: STATUS_BADGES[value][0],
+        placeholder='Tất cả', key=f'backlog_status_{mode}', disabled=not rows,
+    )
     if not rows:
         st.info('Chưa có sự cố đang hoạt động trong hàng đợi.')
         return
+    visible = search_backlog(rows, query, priorities=priorities, regions=regions, statuses=statuses)
+    st.caption(f'{len(visible)} kết quả / {len(rows)} sự cố đang hoạt động · Vị trí giữ nguyên trong toàn hàng đợi.')
+    if (highlight_id and any(row['ticket_id'] == highlight_id for row in rows)
+            and not any(row['ticket_id'] == highlight_id for row in visible)):
+        st.caption('Sự cố vừa tạo đang bị ẩn theo bộ lọc hiện tại.')
     if not visible:
-        st.info('Không tìm thấy mã sự cố phù hợp. Xóa nội dung tìm kiếm để xem toàn bộ.')
+        st.info('Không tìm thấy sự cố phù hợp. Thử đổi từ khóa hoặc bỏ bớt bộ lọc.')
         return
-    if highlight_id and any(row['ticket_id'] == highlight_id for row in rows) and not any(row['ticket_id'] == highlight_id for row in visible):
-        st.caption('Ticket vừa tạo đang bị bộ lọc tìm kiếm ẩn; xóa từ khóa để xem highlight.')
     rendered = _table_rows(visible, highlight_id)
     index = next((i for i, row in enumerate(visible) if row['ticket_id'] == highlight_id), 0)
     start = max(0, min(index - 2, len(visible) - 6))
@@ -229,6 +365,16 @@ def render_backlog(rows, highlight_id=None, *, demo=False):
     if len(visible) > 6:
         with st.expander(f'Xem toàn bộ {len(visible)} sự cố'):
             st.markdown(table(rendered, 'queue-scroll'), unsafe_allow_html=True)
+    download_columns = st.columns(2)
+    download_columns[0].download_button(
+        'Tải CSV', lambda: backlog_csv(visible), file_name=f'hang-doi-{mode}.csv',
+        mime='text/csv', key=f'backlog_csv_{mode}', on_click='ignore', width='stretch',
+    )
+    download_columns[1].download_button(
+        'Tải Excel', lambda: backlog_excel(visible), file_name=f'hang-doi-{mode}.xlsx',
+        mime='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        key=f'backlog_excel_{mode}', on_click='ignore', width='stretch',
+    )
     st.caption('TTR giảm dần → Priority → thời điểm mở → mã sự cố; thiếu TTR đứng cuối. Khoảng còn thiếu cần Backend cung cấp; không tự tạo từ một giá trị TTR.')
     if demo:
         st.caption('Dữ liệu minh họa chỉ lưu trong phiên; không ghi SQLite.')
