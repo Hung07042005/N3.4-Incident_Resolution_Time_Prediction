@@ -100,6 +100,9 @@ header[data-testid="stHeader"] { height: 0; background: transparent; }
 /* Explanation: separate illustrative feature contributions and interpretation. */
 /* Container queries respond to the panel width, not the whole browser. */
 .st-key-xai_panel { container-type: inline-size; }
+.xai-callout { padding: 12px 14px; border: 1px solid #d5e5f5; border-radius: 10px; background: #f4f8fd; color: #25486a; overflow-wrap: anywhere; }
+.xai-callout p { margin: 4px 0 0; }
+.xai-uncertainty { border-color: #e9c879; border-left: 4px solid #b66b14; background: #fff8e5; color: #704309; }
 .xai-layout { display: grid; grid-template-columns: minmax(0,1.15fr) minmax(0,1fr); gap: 24px; align-items: start; padding-top: 4px; }
 .xai-layout > * { min-width: 0; margin: 0; }
 .xai-chart-title { color: #244766; font-size: 13px; font-weight: 650; margin: 0 0 18px; line-height: 1.5; }

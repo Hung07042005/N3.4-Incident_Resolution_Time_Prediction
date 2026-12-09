@@ -15,6 +15,8 @@ import streamlit as st
 
 from dashboard.design import heading
 from dashboard.incident_form import LABELS
+from dashboard.xai_summary import build_xai_summary
+from dashboard.xai_uncertainty import HIGH_UNCERTAINTY_WIDTH_HOURS, high_uncertainty_width
 from src.prediction_service import FEATURE_COLUMNS
 
 METHOD = 'XGBoost TreeSHAP (grouped by original feature)'
@@ -132,6 +134,18 @@ def render_explanation(prediction=None, *, demo=False, submission=None, top_n=5)
     if prediction is None:
         st.info('Chưa có dự báo để giải thích.')
         return False
+
+    width = high_uncertainty_width(prediction)
+    if width is not None:
+        st.markdown(
+            '<div class="xai-callout xai-uncertainty" role="status">'
+            '<strong>Độ bất định dự báo cao</strong>'
+            f'<p>Khoảng dự báo rộng {_hours(width)} giờ. Mốc cảnh báo là '
+            f'{_hours(HIGH_UNCERTAINTY_WIDTH_HOURS)} giờ, theo phân vị 75 trên tập Validation. '
+            'Khi lập kế hoạch xử lý, hãy kết hợp kinh nghiệm vận hành và nguồn lực hiện trường.</p></div>',
+            unsafe_allow_html=True,
+        )
+
     try:
         view = prepare_explanation(prediction, submission, top_n)
     except (ValueError, TypeError, KeyError, OverflowError):
@@ -139,6 +153,11 @@ def render_explanation(prediction=None, *, demo=False, submission=None, top_n=5)
         return False
     ticket_label = f" · Sự cố {view['ticket_id']}" if view['ticket_id'] else ''
     st.caption('TreeSHAP theo sự cố' + ticket_label + ' · Đơn vị: giờ · Đóng góp so với mức nền, không phải quan hệ nhân quả.')
+    st.markdown(
+        '<div class="xai-callout xai-summary"><strong>Tóm tắt TreeSHAP</strong>'
+        f'<p>{escape(build_xai_summary(view))}</p></div>',
+        unsafe_allow_html=True,
+    )
     components = list(view['shown'])
     if view['remaining_count']:
         components.append({'label': f"{view['remaining_count']} yếu tố còn lại", 'value': 'Tổng đóng góp các yếu tố không hiển thị riêng', 'contribution_hours': view['remainder_hours']})
