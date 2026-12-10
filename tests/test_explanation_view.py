@@ -8,6 +8,7 @@ from unittest.mock import patch
 
 from dashboard.incident_form import CATEGORIES
 from dashboard.explanation_view import METHOD, prepare_explanation, render_explanation, render_global_importance
+from dashboard.xai_uncertainty import HIGH_UNCERTAINTY_WIDTH_HOURS, high_uncertainty_width
 from src.prediction_service import FEATURE_COLUMNS
 
 
@@ -22,6 +23,32 @@ def sample():
                {'feature': feature, 'value': features[feature], 'contribution_hours': value}
                for feature, value in zip(FEATURE_COLUMNS, contributions)]}
     return {'ttr_hours': 4.5, 'explanation': exp}, {'ticket_id': 'INC-TEST-XAI', 'features': features}
+
+
+class UncertaintyTests(unittest.TestCase):
+    def test_interval_width_and_threshold_at_display_precision(self):
+        threshold = HIGH_UNCERTAINTY_WIDTH_HOURS
+        for width, expected_high in ((threshold - .01, False), (threshold - .001, True),
+                                     (threshold, True), (threshold + .01, True)):
+            with self.subTest(width=width):
+                prediction = {'ttr_hours': 14.0, 'lower_hours': 4.0, 'upper_hours': 4.0 + width}
+                actual = high_uncertainty_width(prediction)
+                if expected_high:
+                    self.assertAlmostEqual(actual, width)
+                else:
+                    self.assertIsNone(actual)
+
+    def test_missing_invalid_and_mock_intervals_are_not_flagged(self):
+        valid = {'ttr_hours': 14, 'lower_hours': 0, 'upper_hours': 40}
+        for changes in (
+            {'lower_hours': None}, {'upper_hours': None}, {'lower_hours': None, 'upper_hours': None},
+            {'lower_hours': -1}, {'lower_hours': 20, 'upper_hours': 10}, {'lower_hours': 15},
+            {'upper_hours': float('inf')}, {'upper_hours': float('nan')}, {'upper_hours': '40'},
+            {'lower_hours': False}, {'coverage': 2}, {'is_demo': True}, {'is_mock': True},
+            {'interval_method': 'MOCK – Minh họa'},
+        ):
+            with self.subTest(changes=changes):
+                self.assertIsNone(high_uncertainty_width({**valid, **changes}))
 
 
 class ExplanationViewTests(unittest.TestCase):
@@ -105,6 +132,43 @@ class ExplanationViewTests(unittest.TestCase):
             self.assertIn('10 yếu tố còn lại', html)
             self.assertIn('INC-TEST-XAI', ui.caption.call_args.args[0])
             self.assertIn('giờ', html)
+
+    def test_render_summary_and_warn_only_for_wide_intervals(self):
+        for upper, warns in ((22.42, False), (40.0, True)):
+            with self.subTest(upper=upper):
+                p, s = sample()
+                s['features'].update(priority='P1', incident_type='Phần mềm')
+                for row in p['explanation']['contributions']:
+                    row['value'] = s['features'][row['feature']]
+                p.update(lower_hours=0.0, upper_hours=upper)
+                original = deepcopy((p, s))
+                with patch('dashboard.explanation_view.st') as ui:
+                    self.assertTrue(render_explanation(p, submission=s, top_n=1))
+                    html = ''.join(call.args[0] for call in ui.markdown.call_args_list)
+                self.assertIn('Tóm tắt TreeSHAP', html)
+                self.assertIn('TTR dự báo 4,50 giờ', html)
+                self.assertIn('+2,00 giờ', html)
+                self.assertIn('−1,00 giờ', html)
+                self.assertEqual('Độ bất định dự báo cao' in html, warns)
+                self.assertEqual((p, s), original)
+
+    def test_wide_interval_can_warn_without_valid_shap_but_never_in_demo(self):
+        p, s = sample()
+        p.update(lower_hours=0.0, upper_hours=40.0, explanation=None)
+        with patch('dashboard.explanation_view.st') as ui:
+            self.assertFalse(render_explanation(p, submission=s))
+            html = ''.join(call.args[0] for call in ui.markdown.call_args_list)
+            self.assertIn('Độ bất định dự báo cao', html)
+            self.assertNotIn('Tóm tắt TreeSHAP', html)
+            ui.info.assert_called_once()
+
+        p, s = sample()
+        p.update(lower_hours=0.0, upper_hours=40.0)
+        with patch('dashboard.explanation_view.st') as ui:
+            self.assertFalse(render_explanation(p, submission=s, demo=True))
+            html = ''.join(call.args[0] for call in ui.markdown.call_args_list)
+            self.assertNotIn('Độ bất định dự báo cao', html)
+            self.assertNotIn('Tóm tắt TreeSHAP', html)
 
     def test_unavailable_demo_and_malformed_explanation_do_not_raise(self):
         for prediction in (None, {}, [], {'ttr_hours': 4.5, 'explanation': []}, {'ttr_hours': 4.5, 'explanation': {'method': METHOD}}):
