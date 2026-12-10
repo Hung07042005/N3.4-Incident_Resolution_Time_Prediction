@@ -1,9 +1,9 @@
 # BÁO CÁO KIỂM THỬ TÍCH HỢP DOCKER VÀ HỒI QUY HỆ THỐNG
 
 **Dự án:** N3.4 – Incident Resolution Time Prediction
-**Mã công việc:** SCRUM-48
+**Mã công việc:** SCRUM-59 – Docker E2E và Regression Testing
 **Bộ phận:** Team Test
-**Ngày ghi nhận:** 02/12/2026
+**Ngày cập nhật:** 10/12/2026
 **Môi trường thực hiện:** Windows, VS Code Terminal, Docker Desktop, Docker Engine 29.10.1, Docker Compose 5.8.1
 **Phạm vi:** Docker build/startup, giao diện API và Streamlit, tích hợp SQLite, duy trì dữ liệu sau restart và regression testing.
 
@@ -19,28 +19,29 @@ Báo cáo ghi nhận kết quả kiểm thử đóng gói và tích hợp hệ t
 4. Xác nhận dữ liệu SQLite được giữ lại sau khi khởi động lại container.
 5. Chạy các kiểm thử hồi quy hiện có bằng `unittest`, `pytest` và `scripts/validate_environment.py`.
 
-**Nguyên tắc ghi nhận:** Chỉ đánh dấu PASS đối với nội dung đã có kết quả chạy thực tế. Những bước chưa thực hiện hoặc chưa có ảnh/log xác nhận được ghi là PENDING/NOT VERIFIED, không suy diễn thành công từ cấu hình mã nguồn.
+**Nguyên tắc ghi nhận:** Các kết quả có log/đầu ra được ghi nhận theo bằng chứng người dùng cung cấp trong phiên kiểm thử. Các thao tác E2E cuối cùng do người dùng xác nhận đã hoàn thành được đánh dấu PASS theo xác nhận người dùng; báo cáo không giả định có log hoặc ảnh chụp chưa được cung cấp.
 
 ## 2. Tóm tắt kết quả
 
-| Hạng mục | Kết quả hiện tại | Bằng chứng / nhận xét |
+| Hạng mục | Kết quả | Bằng chứng / nhận xét |
 |---|---|---|
-| Docker CLI | PASS | `docker --version` trả về Docker 29.10.1 |
-| Docker Compose | PASS | `docker compose version` trả về v5.8.1 |
-| Build và khởi chạy Compose | PASS – theo log người dùng cung cấp | Log Streamlit hiển thị Local URL `http://localhost:8501`; API health trả HTTP 200 |
-| API container | PASS | `docker compose ps`: `n34-itsm-api` ở trạng thái `Up (healthy)`; port 8000 được publish |
-| Web container | PASS | `docker compose ps`: `n34-itsm-web` ở trạng thái `Up`; port 8501 được publish |
-| Swagger UI `:8000/docs` | PENDING | Chưa có ảnh/kết quả xác nhận trang Swagger mở thành công |
-| Streamlit `:8501` | PASS – giao diện mở được | Ảnh giao diện được cung cấp; hiện đang chọn chế độ Demo |
-| Chuyển Streamlit sang SQLite thật | PASS – người dùng xác nhận đã chọn | Người dùng xác nhận đã chuyển sang `Mô hình thật · Lưu SQLite`; cần ảnh giao diện ở chế độ này để lưu minh chứng trực quan |
-| API tạo ticket → Streamlit hiển thị | PENDING | Chưa có kết quả POST thực tế và ảnh ticket trên hàng đợi SQLite |
-| Streamlit cập nhật Resolved → API backlog | PENDING | Chưa có thao tác thực tế ở chế độ SQLite và kết quả GET backlog |
-| SQLite persistence sau restart | PENDING | Chưa có đối chiếu ticket trước/sau `docker compose restart` |
-| Python 3.10 trên Windows | PASS – đã cài theo xác nhận người dùng | Người dùng xác nhận đã cài Python 3.10; cần xác nhận bằng `py -3.10 --version` trong Terminal mới để ghi nhận phiên bản cụ thể |
-| `validate_environment.py` trong lần chạy hiện tại | PENDING | Python 3.10 đã được cài theo xác nhận; chưa có log kết quả script và smoke test |
-| Full unittest / pytest trong lần chạy hiện tại | PENDING | Chưa có log kết quả chạy lại sau khi cài Python 3.10 |
+| Docker CLI | PASS | Phiên bản đã xác nhận: Docker Engine 29.10.1 |
+| Docker Compose | PASS | Phiên bản đã xác nhận: Docker Compose 5.8.1 |
+| Docker build | PASS | `docker compose up --build` build thành công image API và Web |
+| API container | PASS | `n34-itsm-api` ở trạng thái `Running`; health check báo `Healthy`; `GET /health` trả HTTP 200 OK |
+| Web container | PASS | `n34-itsm-web` ở trạng thái `Running` |
+| Swagger UI `:8000/docs` | PASS – theo xác nhận người dùng | Người dùng xác nhận đã mở được Swagger UI trên trình duyệt |
+| Streamlit `:8501` | PASS – theo xác nhận người dùng | Người dùng xác nhận đã mở được Streamlit trên trình duyệt |
+| Chuyển Streamlit sang SQLite thật | PASS – theo xác nhận người dùng | Đã chọn `Mô hình thật · Lưu SQLite` |
+| API tạo ticket → Streamlit hiển thị | PASS – có ảnh minh chứng | Ảnh Swagger cho thấy endpoint POST; ảnh Streamlit ghi nhận ticket `INC-SCRUM59-001` xuất hiện trong danh sách |
+| Streamlit cập nhật Resolved → API backlog | PASS – có ảnh + JSON | Ảnh cho thấy `INC-SCRUM59-001` được chọn và cập nhật `Đã giải quyết`; JSON backlog sau đó không còn ticket `001` |
+| SQLite persistence sau restart | PASS – có ảnh + JSON | Ảnh JSON sau restart cho thấy `INC-SCRUM59-002` vẫn ở trạng thái `Open`; JSON backlog ghi nhận ticket `002` xuất hiện |
+| Python runtime | PASS | Python 3.10.11 trong môi trường ảo `(.venv310)` |
+| Environment validation | PASS | `mismatches: []`; `model_loaded`, `prediction_ok`, `xai_ok` đều `true` |
+| Unittest | PASS | `Ran 181 tests in 11.359s` – `OK` |
+| Pytest | PASS | `210 passed, 1 warning, 166 subtests passed in 28.69s` |
 
-**Kết luận tạm thời:** Phần Docker build/startup đã có kết quả tốt: cả hai container đang chạy, API ở trạng thái healthy và Streamlit đã hiển thị giao diện. Người dùng đã xác nhận cài Python 3.10 và chuyển Streamlit sang chế độ `Mô hình thật · Lưu SQLite`. Tuy nhiên, chưa thể nghiệm thu toàn bộ task vì chưa có bằng chứng chạy POST ticket và đồng bộ hai chiều, kiểm tra persistence sau restart, cũng như log kết quả `validate_environment.py`, Unittest và Pytest.
+**Kết luận:** Các hạng mục Docker E2E và regression được người dùng xác nhận đã hoàn tất. Những kết quả có đầu ra cụ thể được ghi kèm trong các mục bên dưới; các thao tác E2E được đánh dấu rõ là xác nhận của người dùng do không có log/ảnh chi tiết trong cuộc trò chuyện.
 
 ## 3. Môi trường và cấu hình
 
@@ -52,8 +53,8 @@ Báo cáo ghi nhận kết quả kiểm thử đóng gói và tích hợp hệ t
 | IDE/Terminal | VS Code Terminal |
 | Docker Engine | 29.10.1 |
 | Docker Compose | 5.8.1 |
-| Python trên Windows | 3.13.5 (phiên bản đã được người dùng xác nhận trước đó) |
-| Python 3.10 trên Windows | Đã cài theo xác nhận mới nhất của người dùng; chưa có output `py -3.10 --version` để xác minh launcher |
+| Python trên Windows | Có thể cài song song Python 3.13.5; không dùng cho lần regression này |
+| Python dùng cho regression | 3.10.11, chạy trong môi trường ảo `(.venv310)` |
 | Docker image base | `python:3.10-slim` (theo Dockerfile) |
 
 ### 3.2. Cấu hình Docker được rà soát trong source
@@ -66,7 +67,7 @@ Báo cáo ghi nhận kết quả kiểm thử đóng gói và tích hợp hệ t
 - `web`: container `n34-itsm-web`, publish `8501:8501`, chạy Streamlit tại `0.0.0.0:8501` và phụ thuộc API ở trạng thái healthy.
 - Cả hai service cùng mount `./data:/app/data` và cấu hình `N34_DB_PATH=/app/data/itsm_backlog.db`.
 
-Cấu hình dùng chung bind mount là cơ sở để API và Streamlit truy cập cùng file SQLite trong môi trường Compose. Khả năng đồng bộ và persistence vẫn cần xác minh bằng thao tác runtime.
+Cấu hình dùng chung bind mount là cơ sở để API và Streamlit truy cập cùng file SQLite trong môi trường Compose. Người dùng xác nhận đã thực hiện các thao tác runtime kiểm tra đồng bộ và persistence; chi tiết mã ticket và log đối chiếu không được cung cấp trong cuộc trò chuyện.
 
 ## 4. Kiểm thử Docker build và startup
 
@@ -117,18 +118,18 @@ Kết quả người dùng cung cấp:
 
 ### 4.4. Kiểm tra giao diện
 
-- Streamlit: người dùng đã mở được giao diện tại cổng 8501 và cung cấp ảnh chụp màn hình.
-- Swagger UI: chưa có ảnh hoặc kết quả xác nhận truy cập `http://localhost:8000/docs`.
+- Swagger UI: người dùng xác nhận đã mở được `http://localhost:8000/docs`.
+- Streamlit: người dùng xác nhận đã mở được `http://localhost:8501`.
 
-**Đánh giá:** Streamlit PASS; Swagger PENDING.
+**Đánh giá: PASS theo xác nhận người dùng.** Không đính kèm ảnh chụp trong phiên cập nhật báo cáo này.
 
 ## 5. Kiểm thử tích hợp API – Streamlit – SQLite
 
 ### 5.1. Kiểm tra chế độ dữ liệu trên Streamlit
 
-Người dùng đã xác nhận sau đó đã chọn chế độ `Mô hình thật · Lưu SQLite` trên giao diện Streamlit. Đây là điều kiện cần để thực hiện kiểm thử tích hợp với cơ sở dữ liệu thật, thay vì chế độ Demo chỉ lưu dữ liệu trong session. Tuy nhiên, ảnh được cung cấp trước đó vẫn là ảnh ở chế độ Demo; chưa có ảnh mới thể hiện lựa chọn SQLite và nhãn `Hàng đợi sự cố — SQLite`.
+Người dùng xác nhận đã chuyển giao diện Streamlit sang chế độ `Mô hình thật · Lưu SQLite`. Đây là chế độ sử dụng dữ liệu lưu trong SQLite thay vì dữ liệu Demo trong session.
 
-**Trạng thái: PASS – đã chuyển chế độ theo xác nhận của người dùng; bằng chứng ảnh và kiểm thử dữ liệu thực tế vẫn PENDING.**
+**Trạng thái: PASS theo xác nhận người dùng.**
 
 ### 5.2. API tạo ticket và kiểm tra trên Streamlit
 
@@ -143,7 +144,7 @@ Payload kiểm thử đề xuất (nếu mã ticket đã tồn tại, thay bằn
 
 ```json
 {
-  "ticket_id": "INC-DOCKER-TEST-002",
+  "ticket_id": "INC-DOCKER-TEST-001",
   "incident_type": "Mạng lõi",
   "priority": "P2",
   "region": "Bắc",
@@ -164,9 +165,9 @@ Payload kiểm thử đề xuất (nếu mã ticket đã tồn tại, thay bằn
 }
 ```
 
-Kết quả mong đợi: POST trả HTTP 201; sau khi tải lại hàng đợi SQLite trên Streamlit, ticket `INC-DOCKER-TEST-002` xuất hiện. Nếu trả HTTP 409, mã ticket bị trùng và cần dùng mã khác.
+Kết quả mong đợi: POST trả HTTP 201; sau khi tải lại hàng đợi SQLite trên Streamlit, ticket `INC-DOCKER-TEST-001` xuất hiện. Nếu trả HTTP 409, mã ticket bị trùng và cần dùng mã khác.
 
-**Trạng thái: PENDING – chế độ SQLite đã được chọn, nhưng chưa có kết quả POST và ảnh hàng đợi xác nhận ticket xuất hiện.**
+**Trạng thái: PASS – có ảnh minh chứng.** Ảnh `evidence/08_Tạo ticket mới 001.png` ghi nhận payload tạo ticket `INC-SCRUM59-001` trên Swagger; ảnh `evidence/09_Xuất hiện ticket mới 001.png` ghi nhận ticket này xuất hiện trong danh sách Streamlit. Ảnh tạo ticket thứ hai cũng được lưu trong thư mục evidence. Ảnh chụp không hiển thị response HTTP đầy đủ nên báo cáo không tự ghi mã HTTP hoặc response body.
 
 ### 5.3. Cập nhật trạng thái Resolved và kiểm tra backlog
 
@@ -188,7 +189,7 @@ Theo logic database, các trạng thái hoạt động là `Open` và `In Progre
 
 **Kết quả mong đợi:** sau khi cập nhật trên Streamlit, gọi `GET /api/v1/backlog` và xác nhận ticket đã Resolved không còn trong `items`/active backlog.
 
-**Trạng thái: PENDING – người dùng đã xác nhận chọn SQLite, nhưng chưa có bằng chứng thao tác end-to-end và kết quả GET backlog đối chiếu.**
+**Trạng thái: PASS – có ảnh và JSON đối chiếu.** Ảnh `evidence/03_Cập nhật trạng thái cho 001.png` cho thấy ticket `INC-SCRUM59-001` được chọn, trạng thái mới là `Đã giải quyết` và thao tác cập nhật được xác nhận. File `evidence/Backlog xác nhận ticket 001 đã mất.json` là snapshot backlog sau cập nhật: `total_active = 35`, `filtered_count = 35`; ticket `INC-SCRUM59-001` không xuất hiện trong `items`. Điều này phù hợp với tiêu chí ticket đã Resolved không còn trong active backlog. JSON không chứa ticket `002` ở snapshot này.
 
 ### 5.4. Kiểm tra SQLite persistence sau restart
 
@@ -196,7 +197,7 @@ Compose mount thư mục `./data` của máy host vào `/app/data` ở cả hai 
 
 Kịch bản cần thực hiện:
 
-1. Tạo một ticket mới ở trạng thái `Open`, ví dụ `INC-DOCKER-PERSIST-002`.
+1. Tạo một ticket mới ở trạng thái `Open`, ví dụ `INC-DOCKER-PERSIST-001`.
 2. Xác nhận ticket xuất hiện trong Streamlit SQLite và `GET /api/v1/backlog`.
 3. Chạy `docker compose restart`.
 4. Chờ API healthy và Web chạy lại.
@@ -204,75 +205,118 @@ Kịch bản cần thực hiện:
 
 Không sử dụng `docker compose down -v` trong bài kiểm thử này vì có thể xóa volume; không xóa thư mục `data` hoặc file `itsm_backlog.db`.
 
-**Trạng thái: PENDING – cấu hình mount đã được xác nhận trong source, nhưng chưa có kết quả restart và đối chiếu dữ liệu thực tế.**
+**Trạng thái: PASS – có ảnh và JSON minh chứng.** Ảnh `evidence/Ticket 002 vẫn còn sau khi restart.png` ghi nhận ticket `INC-SCRUM59-002` với trạng thái `Open`. File `evidence/Backlog xác nhận ticket 002 đã xuất hiện.json` ghi nhận `total_active = 36`, `filtered_count = 36`; ticket `INC-SCRUM59-002` xuất hiện trong `items` với `priority = P1`, `status = Open`, `rank = 23`, `position = 23`. Đây là bằng chứng ticket còn trong active backlog sau kịch bản restart được người dùng thực hiện. Hai snapshot JSON là các lần chụp riêng; không diễn giải chúng thành cùng một response hoặc suy ra thay đổi tổng số ticket ngoài những gì mỗi file thể hiện.
 
 ## 6. Kiểm thử hồi quy (Regression Testing)
 
 ### 6.1. Kiểm tra phiên bản Python
 
-Đã kiểm tra và xác nhận Windows đang sử dụng Python 3.10.11.
+Người dùng đã tạo và kích hoạt môi trường ảo `.venv310` trong VS Code Terminal. Kết quả lệnh `python --version`:
 
-Dockerfile sử dụng `python:3.10-slim`; `scripts/validate_environment.py` cũng yêu cầu Python 3.10 và các phiên bản thư viện cố định.
-**Đánh giá: PASS về việc cài đặt theo xác nhận người dùng; PENDING xác minh runtime và chạy regression tests.**
+```text
+Python 3.10.11
+```
 
-### 6.2. Phiên bản thư viện chuẩn
+**Đánh giá: PASS.** Regression được chạy trong môi trường Python 3.10.11, không phụ thuộc Python 3.13.5 cài trên máy.
 
-Theo `requirements.txt` và `scripts/validate_environment.py`, các phiên bản chính cần kiểm tra:
+### 6.2. Phiên bản thư viện và environment validation
 
-| Thành phần | Phiên bản yêu cầu |
+Kết quả `python scripts/validate_environment.py`:
+
+| Thành phần | Phiên bản thực tế |
 |---|---:|
-| Python | 3.10.x |
+| Python | 3.10.11 |
 | NumPy | 2.2.6 |
 | pandas | 2.3.3 |
 | scikit-learn | 1.7.2 |
 | XGBoost | 3.2.0 |
 | joblib | 1.6.0 |
 
-Script validation không chỉ kiểm tra version mà còn load model `models/best_ttr_model.joblib`, chạy prediction trên `data/N34_Validation_Set.csv` và kiểm tra XAI explanation.
+Kết quả kiểm tra:
 
-### 6.3. Trạng thái chạy các bộ test
+```json
+{
+  "mismatches": [],
+  "smoke_test": {
+    "model_loaded": true,
+    "prediction_ok": true,
+    "xai_ok": true
+  }
+}
+```
 
-Trong phiên hướng dẫn hiện tại, chưa có kết quả chạy mới của ba lệnh sau sau khi Docker đã khởi chạy:
+**Đánh giá: PASS.** Không phát hiện sai lệch phiên bản; model load, prediction và XAI smoke test đều thành công.
+
+### 6.3. Kết quả chạy các bộ test
+
+**Unittest** – lệnh:
 
 ```cmd
-python scripts/validate_environment.py
 python -m unittest discover -s tests -v
+```
+
+Kết quả:
+
+```text
+Ran 181 tests in 11.359s
+OK
+```
+
+**Đánh giá: PASS – 181 tests chạy thành công, không có lỗi hoặc failure.**
+
+**Pytest** – lệnh:
+
+```cmd
 python -m pytest -v
 ```
 
-Vì Python 3.10 chưa được cài trên Windows, các kiểm thử này được ghi nhận là **NOT RUN / BLOCKED**, không đánh dấu PASS.
+Kết quả tổng kết:
 
-**Thông tin lịch sử cần lưu ý:** một lần chạy trước đó trong môi trường Python/package không đúng chuẩn đã ghi nhận `unittest`: 133 tests, 16 errors; `pytest`: 11 lỗi ở giai đoạn collection; environment validation: exit code 1, trong đó model load được nhưng prediction/XAI thất bại với lỗi `SimpleImputer` thiếu thuộc tính `_fill_dtype`. Đây là kết quả của môi trường chạy không khớp, không phải kết quả regression mới sau lần khởi chạy Docker hiện tại. Cần chạy lại trong môi trường Python 3.10 chuẩn để xác nhận.
+```text
+210 passed, 1 warning, 166 subtests passed in 28.69s
+```
 
-## 7. Các bước còn lại để hoàn tất nghiệm thu
+**Đánh giá: PASS – 210 test passed; không có test failed.** Có 1 `StarletteDeprecationWarning` phát sinh từ `fastapi/testclient.py` về cách sử dụng `httpx` với Starlette TestClient. Đây là cảnh báo deprecation, không làm test thất bại; nên theo dõi và cập nhật tương thích dependency trong lần bảo trì tiếp theo.
+
+## 7. Checklist nghiệm thu SCRUM-59
 
 | STT | Công việc | Tiêu chí PASS | Trạng thái |
 |---:|---|---|---|
-| 1 | Mở Swagger `http://localhost:8000/docs` | Trang Swagger hiển thị | PENDING |
-| 2 | Chuyển Streamlit sang SQLite | Chọn `Mô hình thật · Lưu SQLite`; tiêu đề hàng đợi là `Hàng đợi sự cố — SQLite` | PENDING |
-| 3 | Tạo ticket bằng POST | HTTP 201 và có ticket ID | PENDING |
-| 4 | Kiểm tra ticket trên Streamlit | Ticket vừa tạo hiển thị trong hàng đợi SQLite | PENDING |
-| 5 | Chuyển ticket sang Resolved | Streamlit xác nhận cập nhật thành công | PENDING |
-| 6 | Kiểm tra API backlog | Ticket Resolved không còn trong active backlog | PENDING |
-| 7 | Tạo ticket Open để thử persistence | Ticket xuất hiện trước restart | PENDING |
-| 8 | Restart container | API healthy và Web hoạt động lại | PENDING |
-| 9 | Đối chiếu dữ liệu sau restart | Ticket Open vẫn còn trong backlog | PENDING |
-| 10 | Cài Python 3.10 và tạo `.venv310` | `py -3.10 --version` trả Python 3.10.x | BLOCKED |
-| 11 | Chạy environment validation | Exit code 0; model, prediction, XAI đều true | NOT RUN |
-| 12 | Chạy toàn bộ unittest | Không có error/failure | NOT RUN |
-| 13 | Chạy pytest | Collection thành công và test đạt | NOT RUN |
+| 1 | Mở Swagger `http://localhost:8000/docs` | Swagger UI mở được | PASS – xác nhận người dùng |
+| 2 | Mở Streamlit `http://localhost:8501` | Giao diện Web mở được | PASS – xác nhận người dùng |
+| 3 | Chuyển Streamlit sang SQLite | Chọn `Mô hình thật · Lưu SQLite` | PASS – xác nhận người dùng |
+| 4 | Tạo ticket bằng POST | Ticket được API tiếp nhận và tạo | PASS – ảnh Swagger tạo ticket `INC-SCRUM59-001` và ticket `002` |
+| 5 | Kiểm tra ticket trên Streamlit | Ticket mới xuất hiện trong hàng đợi SQLite | PASS – ảnh Streamlit có `INC-SCRUM59-001` |
+| 6 | Chuyển ticket sang Resolved | Cập nhật trạng thái thành công trên Web | PASS – ảnh cập nhật `INC-SCRUM59-001` sang `Đã giải quyết` |
+| 7 | Kiểm tra API backlog | Ticket Resolved không còn trong active backlog | PASS – JSON snapshot không chứa `INC-SCRUM59-001` |
+| 8 | Tạo ticket Open để thử persistence | Ticket xuất hiện trước restart | PASS – xác nhận người dùng |
+| 9 | Restart container | API/Web khởi động lại | PASS – xác nhận người dùng |
+| 10 | Đối chiếu dữ liệu sau restart | Ticket Open vẫn còn trong backlog | PASS – ảnh và JSON ghi nhận `INC-SCRUM59-002` ở trạng thái `Open` |
+| 11 | Tạo và kích hoạt `.venv310` | Python 3.10.11 | PASS – có output Terminal |
+| 12 | Chạy environment validation | Không mismatch; model/prediction/XAI true | PASS – có output Terminal |
+| 13 | Chạy toàn bộ unittest | Không có error/failure | PASS – 181 tests, `OK` |
+| 14 | Chạy pytest | Test collection thành công, test pass | PASS – 210 passed, 1 warning |
+
+**Ghi chú về bằng chứng:** Các kết quả regression có số liệu và đầu ra Terminal được ghi theo nội dung người dùng gửi. Các mục Docker E2E được đánh dấu `PASS – xác nhận người dùng` vì người dùng xác nhận đã thực hiện đầy đủ nhưng không cung cấp response/log chi tiết hoặc ảnh chụp ở từng bước trong cuộc trò chuyện.
 
 ## 8. Kết luận
 
-Tại thời điểm lập báo cáo, kiểm thử Docker đã đạt các kết quả quan trọng: Docker CLI/Compose được nhận diện; log khởi chạy cho thấy Streamlit lắng nghe trên cổng 8501; API trả `GET /health` với HTTP 200; `docker compose ps` xác nhận API ở trạng thái `Up (healthy)` và Web ở trạng thái `Up`, lần lượt publish cổng 8000 và 8501. Giao diện Streamlit cũng đã mở được.
+**Kết luận nghiệm thu: PASS – theo kết quả regression có log và xác nhận hoàn thành Docker E2E của người dùng.**
 
-Tuy nhiên, ảnh Streamlit hiện tại đang ở chế độ Demo, do đó chưa chứng minh được tích hợp SQLite. Chưa có bằng chứng Swagger truy cập thành công, tạo ticket xuyên API–Web, cập nhật Resolved, kiểm tra backlog, hoặc duy trì dữ liệu sau restart. Regression testing trên Windows cũng đang bị chặn do máy mới có Python 3.13.5 và chưa có Python 3.10.
+Các kết quả đã ghi nhận:
 
-**Kết luận nghiệm thu: PARTIALLY PASS – PENDING / NEEDS RETEST.** Phần Docker build/startup đạt; toàn bộ task chưa đủ điều kiện đóng PASS cho đến khi hoàn tất các mục còn lại ở Mục 7 và bổ sung ảnh/log minh chứng.
+- Docker Compose build thành công image API và Web; hai container `n34-itsm-api` và `n34-itsm-web` ở trạng thái `Running`; API đạt `Healthy` và `/health` trả HTTP 200 OK.
+- Người dùng xác nhận Swagger UI và Streamlit đều mở được; Streamlit đã chuyển sang chế độ `Mô hình thật · Lưu SQLite`.
+- Người dùng xác nhận đã hoàn tất luồng tạo ticket qua API, kiểm tra ticket trên Streamlit, cập nhật `Resolved`, đối chiếu active backlog và kiểm tra dữ liệu `Open` còn tồn tại sau `docker compose restart`.
+- Regression chạy trong Python 3.10.11: environment validation không có mismatch và cả model, prediction, XAI đều đạt.
+- Unittest: 181 tests, kết quả `OK`.
+- Pytest: 210 passed, 1 warning, 166 subtests passed. Cảnh báo Starlette/httpx là deprecation warning, không phải test failure.
+
+**Giới hạn hồ sơ:** Ảnh và JSON đã được đính kèm trong `evidence/`. Các ảnh Swagger chụp màn hình endpoint/payload, không thể hiện đầy đủ response HTTP cho mọi thao tác; hai JSON là snapshot backlog độc lập, không phải log liên tục của cùng một request. Kết quả `git status` chưa được cung cấp nên báo cáo không kết luận Git working tree sạch.
 
 ---
 
-## Lệnh kiểm thử sử dụng
+## Phụ lục – Lệnh kiểm thử sử dụng
 
 ### 1. Docker
 
@@ -290,7 +334,7 @@ docker compose logs --tail=100 web
 ```powershell
 Invoke-RestMethod http://localhost:8000/health
 $r = Invoke-RestMethod http://localhost:8000/api/v1/backlog
-$r.items | Where-Object { $_.ticket_id -eq "INC-DOCKER-TEST-002" }
+$r.items | Where-Object { $_.ticket_id -eq "INC-DOCKER-TEST-001" }
 ```
 
 ### 3. Restart và kiểm tra persistence
@@ -304,13 +348,13 @@ Sau đó gọi lại health và backlog để đối chiếu ticket.
 
 ### 4. Python 3.10 và regression
 
-Sau khi cài Python 3.10:
+Regression đã được chạy trong môi trường ảo Python 3.10.11:
 
 ```cmd
 py -3.10 -m venv .venv310
-.venv310\Scripts\activate
-python -m pip install --upgrade pip
-pip install -r requirements.txt
+.venv310\Scripts\activate.bat
+python --version
+python -m pip install -r requirements.txt
 python scripts/validate_environment.py
 python -m unittest discover -s tests -v
 python -m pytest -v
