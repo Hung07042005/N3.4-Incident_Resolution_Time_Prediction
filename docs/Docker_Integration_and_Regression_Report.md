@@ -32,7 +32,7 @@ Báo cáo ghi nhận kết quả kiểm thử đóng gói và tích hợp hệ t
 | Web container | PASS | `n34-itsm-web` ở trạng thái `Running` |
 | Swagger UI `:8000/docs` | PASS | Người dùng xác nhận đã mở được Swagger UI trên trình duyệt |
 | Streamlit `:8501` | PASS | Người dùng xác nhận đã mở được Streamlit trên trình duyệt |
-| Chuyển Streamlit sang SQLite thật | PASS – theo xác nhận người dùng | Đã chọn `Mô hình thật · Lưu SQLite` |
+| Chuyển Streamlit sang SQLite thật | PASS | Đã chọn `Mô hình thật · Lưu SQLite` |
 | API tạo ticket → Streamlit hiển thị | PASS | Ảnh Swagger cho thấy endpoint POST; ảnh Streamlit ghi nhận ticket `INC-SCRUM59-001` xuất hiện trong danh sách |
 | Streamlit cập nhật Resolved → API backlog | PASS | Ảnh cho thấy `INC-SCRUM59-001` được chọn và cập nhật `Đã giải quyết`; JSON backlog sau đó không còn ticket `001` |
 | SQLite persistence sau restart | PASS | Ảnh JSON sau restart cho thấy `INC-SCRUM59-002` vẫn ở trạng thái `Open`; JSON backlog ghi nhận ticket `002` xuất hiện |
