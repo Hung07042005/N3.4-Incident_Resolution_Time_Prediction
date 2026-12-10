@@ -1,0 +1,4 @@
+﻿split,n,P1_n,Software_n,P1_Software_n,duplicate_ticket_id_n,missing_selected_feature_cells
+Train,687,28,166,4,0,0
+Validation,147,7,35,1,0,0
+Test,147,15,38,2,0,0
