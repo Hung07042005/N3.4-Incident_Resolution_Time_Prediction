@@ -1,10 +1,15 @@
 # BÁO CÁO KIỂM THỬ TÍCH HỢP DOCKER VÀ HỒI QUY HỆ THỐNG
 
 **Dự án:** N3.4 – Incident Resolution Time Prediction
+
 **Mã công việc:** SCRUM-59 – Docker E2E và Regression Testing
+
 **Bộ phận:** Team Test
+
 **Ngày cập nhật:** 10/12/2026
+
 **Môi trường thực hiện:** Windows, VS Code Terminal, Docker Desktop, Docker Engine 29.10.1, Docker Compose 5.8.1
+
 **Phạm vi:** Docker build/startup, giao diện API và Streamlit, tích hợp SQLite, duy trì dữ liệu sau restart và regression testing.
 
 ---
