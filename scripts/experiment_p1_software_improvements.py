@@ -1,11 +1,13 @@
-"""Thử các cách cải thiện P1 bằng Train/Validation; không đọc Test hay lưu model."""
+"""Thử cải thiện P1 bằng Train/Validation; không chấm candidate trên Test."""
 from __future__ import annotations
 
 import json
+import subprocess
 import sys
 from pathlib import Path
 from typing import Any
 
+import joblib
 import numpy as np
 import pandas as pd
 from sklearn.compose import ColumnTransformer
@@ -23,9 +25,10 @@ if str(ROOT) not in sys.path:
 
 DATA_DIR = ROOT / "data"
 REPORT_DIR = ROOT / "reports" / "evaluation"
-# Cố ý không khai báo đường dẫn Test để tránh dùng nhầm Test khi chọn mô hình.
 TRAIN_FILE = DATA_DIR / "N34_Train_Set.csv"
 VALIDATION_FILE = DATA_DIR / "N34_Validation_Set.csv"
+TEST_FILE = DATA_DIR / "N34_Test_Set.csv"
+BASELINE_ARTIFACT = ROOT / "models" / "best_ttr_model.joblib"
 TARGET = "target_ttr_hours"
 FEATURES = [
     "incident_type",
@@ -44,6 +47,7 @@ FEATURES = [
     "vendor_support_expected_at_open",
     "is_off_hours_at_open",
 ]
+RANDOM_SEED = 42
 ACTIVE_PARAMS = {
     "n_estimators": 300,
     "max_depth": 4,
@@ -54,12 +58,14 @@ ACTIVE_PARAMS = {
     "gamma": 0.5,
     "subsample": 0.8,
     "colsample_bytree": 0.8,
-    "random_state": 42,
+    "random_state": RANDOM_SEED,
     "n_jobs": -1,
     "verbosity": 0,
 }
 # Số fold CV dùng để kiểm tra độ ổn định trên Train, không thay thế Validation theo thời gian.
 CV_SPLITS = 5
+MIN_P1_MAE_REDUCTION_HOURS = 1.0
+MAX_PROTECTED_METRIC_REGRESSION_HOURS = 0.25
 
 
 # Mỗi cấu hình chỉ thay một yếu tố hoặc một nhóm tương tác để dễ so sánh với baseline.
@@ -220,6 +226,19 @@ def _fit_predict(
     return np.maximum(np.expm1(log_prediction), 0.0)
 
 
+def _predict_baseline_artifact(frame: pd.DataFrame) -> np.ndarray:
+    """Score the frozen baseline artifact instead of silently refitting a proxy."""
+    artifact = joblib.load(BASELINE_ARTIFACT)
+    if not isinstance(artifact, dict) or "pipeline" not in artifact:
+        raise ValueError(f"Unexpected baseline artifact format: {BASELINE_ARTIFACT}")
+    if artifact.get("features") != FEATURES:
+        raise ValueError("Baseline artifact feature list does not match the experiment")
+    prediction = np.asarray(artifact["pipeline"].predict(frame.loc[:, FEATURES]), dtype=float)
+    if not np.isfinite(prediction).all() or (prediction < 0).any():
+        raise ValueError("Baseline artifact returned invalid predictions")
+    return prediction
+
+
 def _score(
     split: str,
     experiment_name: str,
@@ -231,7 +250,13 @@ def _score(
     residual = prediction - actual
     p1 = frame["priority"].eq("P1").to_numpy()
     software = frame["incident_type"].astype(str).str.strip().eq("Phần mềm").to_numpy()
-    return {
+    groups = {
+        "P2": frame["priority"].eq("P2").to_numpy(),
+        "P3": frame["priority"].eq("P3").to_numpy(),
+        "P4": frame["priority"].eq("P4").to_numpy(),
+        "P3_P4": frame["priority"].isin(["P3", "P4"]).to_numpy(),
+    }
+    result = {
         "split": split,
         "experiment": experiment_name,
         "n": len(frame),
@@ -245,6 +270,11 @@ def _score(
         "Software_MAE": mean_absolute_error(actual[software], prediction[software]),
         "Software_RMSE": mean_squared_error(actual[software], prediction[software]) ** 0.5,
     }
+    for group_name, mask in groups.items():
+        result[f"{group_name}_n"] = int(mask.sum())
+        result[f"{group_name}_MAE"] = mean_absolute_error(actual[mask], prediction[mask])
+        result[f"{group_name}_RMSE"] = mean_squared_error(actual[mask], prediction[mask]) ** 0.5
+    return result
 
 
 def _cross_validate(
@@ -255,7 +285,11 @@ def _cross_validate(
     target = train[TARGET].reset_index(drop=True)
     priority = train["priority"].reset_index(drop=True)
     frame = train.reset_index(drop=True)
-    splitter = StratifiedKFold(n_splits=CV_SPLITS, shuffle=True, random_state=42)
+    splitter = StratifiedKFold(
+        n_splits=CV_SPLITS,
+        shuffle=True,
+        random_state=RANDOM_SEED,
+    )
     predictions = np.full(len(frame), np.nan, dtype=float)
 
     for fit_indices, valid_indices in splitter.split(frame, priority):
@@ -283,7 +317,10 @@ def main() -> None:
 
     result_rows: list[dict[str, Any]] = []
     for experiment in EXPERIMENTS:
-        validation_prediction = _fit_predict(train, y_train, validation, experiment)
+        if experiment["name"] == "active_log1p_baseline":
+            validation_prediction = _predict_baseline_artifact(validation)
+        else:
+            validation_prediction = _fit_predict(train, y_train, validation, experiment)
         validation_row = _score(
             "Validation",
             experiment["name"],
@@ -296,10 +333,53 @@ def main() -> None:
     results = pd.DataFrame(result_rows)
     # Delta âm nghĩa là candidate có MAE thấp hơn baseline.
     baseline = results.loc[results["experiment"].eq("active_log1p_baseline")].iloc[0]
-    results["Validation_P1_MAE_delta_vs_baseline"] = results["P1_MAE"] - baseline["P1_MAE"]
-    results["Validation_MAE_delta_vs_baseline"] = results["MAE"] - baseline["MAE"]
-    results["CV_P1_MAE_delta_vs_baseline"] = results["CV_P1_MAE"] - baseline["CV_P1_MAE"]
-    results["CV_MAE_delta_vs_baseline"] = results["CV_MAE"] - baseline["CV_MAE"]
+    comparison_metrics = [
+        "MAE",
+        "RMSE",
+        "P1_MAE",
+        "P1_RMSE",
+        "Software_MAE",
+        "Software_RMSE",
+        "P2_MAE",
+        "P2_RMSE",
+        "P3_MAE",
+        "P3_RMSE",
+        "P4_MAE",
+        "P4_RMSE",
+        "P3_P4_MAE",
+        "P3_P4_RMSE",
+    ]
+    for metric in comparison_metrics:
+        results[f"Validation_{metric}_delta_vs_baseline"] = (
+            results[metric] - baseline[metric]
+        )
+        results[f"CV_{metric}_delta_vs_baseline"] = (
+            results[f"CV_{metric}"] - baseline[f"CV_{metric}"]
+        )
+    protected_metrics = [
+        "MAE",
+        "RMSE",
+        "Software_MAE",
+        "Software_RMSE",
+        "P2_MAE",
+        "P2_RMSE",
+        "P3_P4_MAE",
+        "P3_P4_RMSE",
+    ]
+
+    def failed_acceptance_criteria(row: pd.Series) -> str:
+        failures = []
+        if row["Validation_P1_MAE_delta_vs_baseline"] > -MIN_P1_MAE_REDUCTION_HOURS:
+            failures.append("Validation P1 MAE reduction < 1.0 hour")
+        for metric in protected_metrics:
+            if row[f"Validation_{metric}_delta_vs_baseline"] > MAX_PROTECTED_METRIC_REGRESSION_HOURS:
+                failures.append(f"Validation {metric} regression > 0.25 hour")
+        if row["CV_P1_MAE_delta_vs_baseline"] >= 0:
+            failures.append("Train OOF-CV P1 MAE did not improve")
+        return "; ".join(failures)
+
+    results["acceptance_failures"] = results.apply(failed_acceptance_criteria, axis=1)
+    results["meets_acceptance"] = results["acceptance_failures"].eq("")
     results.sort_values(
         ["P1_MAE", "MAE"],
         ascending=[True, True],
@@ -312,135 +392,102 @@ def main() -> None:
         index=False,
         encoding="utf-8-sig",
     )
-    # Báo cáo được ghi vào cùng file RCA; phần 1 được giữ lại, mục 2-3 được cập nhật.
+    # Regenerate the full report from the saved experiment and audit outputs.
     _write_report(results, baseline)
+    subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "generate_p1_software_error_report.py")],
+        cwd=ROOT,
+        check=True,
+    )
     print(results.round(3).to_string(index=False))
     print(f"\nReport: {REPORT_DIR / 'P1_Software_Error_Analysis.md'}")
 
 
 def _write_report(results: pd.DataFrame, baseline: pd.Series) -> None:
-    """Ghi kết luận theo ngưỡng sàng lọc, không tự động thay artifact."""
+    """Write the reproducible Validation decision without evaluating Test."""
     best = results.iloc[0]
-    # Chỉ xem là ổn định sơ bộ nếu Validation và CV đều tốt hơn, overall không xấu đáng kể.
-    stable_candidates = results[
-        results["Validation_P1_MAE_delta_vs_baseline"].le(-1.0)
-        & results["Validation_MAE_delta_vs_baseline"].le(0.25)
-        & results["CV_P1_MAE_delta_vs_baseline"].lt(0)
-    ]
-
+    candidates = results[~results["experiment"].eq("active_log1p_baseline")]
+    accepted = candidates[candidates["meets_acceptance"]]
+    best = candidates.sort_values(
+        ["P1_MAE", "MAE"], ascending=[True, True], kind="stable"
+    ).iloc[0]
     lines = [
+        "# SCRUM-60: Phân tích sai số P1 và Phần mềm",
         "",
-        "## 2. Thử nghiệm cải tiến (Train/Validation)",
+        "## 1. Phạm vi và nguồn dữ liệu",
         "",
-        "### Thiết kế",
+        "- Chọn mô hình chỉ bằng Train và Validation; candidate không được chấm trên Test trong bước này.",
+        "- Baseline Validation là artifact đóng băng `models/best_ttr_model.joblib`; candidate được fit trên Train.",
+        "- Dữ liệu và artifact được giữ cố định trong lần chạy này; cần ghi lại hash và môi trường cùng kết quả khi đóng gói nghiệm thu.",
+        "- P1 có n=28/7/15 trên Train/Validation/Test; Software có n=166/35/38. Validation chỉ có 7 ticket P1.",
         "",
-        "- Chỉ đọc `N34_Train_Set.csv` và `N34_Validation_Set.csv`; không đọc Test, không ghi model artifact.",
-        "- Baseline dùng đúng hyperparameter của artifact hiện hành `XGBoost_Log1p`; mọi ứng viên train `log1p(TTR)` rồi đổi ngược về giờ.",
-        "- Sample weight P1 được đặt 2x/4x; trọng số long-tail được áp dụng cho target vượt hàng rào Tukey `Q3 + 1.5×IQR`, tính riêng từ dữ liệu fit của Train (và tính lại trong từng fold CV).",
-        "- Trên toàn bộ Train, hàng rào long-tail là khoảng 61.97 giờ, có 9/687 ca vượt ngưỡng (chỉ 1 ca P1); trọng số được áp dụng cho mọi Priority, không chỉ P1.",
-        "- Interaction được thử riêng/tổ hợp: Priority×Complexity và Incident Type×Network Layer, mã hóa thành biến phân loại ghép.",
-        "- Loss robust dùng XGBoost `reg:pseudohubererror` trên log1p(TTR), thử huber_slope 5/10/20 để tránh độ nhạy thang đo.",
-        "- Huber mặc định (slope=1) trên log1p sinh dự báo số học không ổn định trong probe ban đầu nên không được dùng làm kết quả; chỉ các slope ổn định mới được chấm metrics.",
-        "- Có 5-fold stratified OOF trên Train để xem độ ổn định; Validation giữ vai trò đánh giá ngoài thời gian train. CV ngẫu nhiên chỉ là kiểm tra độ nhạy nội bộ, không thay thế validation theo thời gian.",
+        "## 2. Phương pháp và ngưỡng quyết định",
         "",
-        "### So sánh kết quả",
+        "- Đã thử sample weight P1/outlier, interaction Priority×Complexity và Incident Type×Network Layer, cùng Pseudo-Huber trên log1p(TTR).",
+        "- Dự báo candidate được so với baseline trên cùng các dòng Validation. Train dùng 5-fold StratifiedKFold OOF để kiểm tra độ ổn định; đây không thay thế đánh giá thời gian độc lập.",
+        "- Ngưỡng được cố định trước khi chạy: giảm P1 Validation MAE ít nhất 1.0 giờ; overall, Software, P2, P3/P4 MAE/RMSE không suy giảm quá 0.25 giờ; P1 OOF-CV MAE phải giảm.",
+        "- Improvement có dấu dương nghĩa là baseline metric trừ candidate metric; các delta lưu trong CSV dùng candidate trừ baseline.",
         "",
-        "| Ứng viên | Validation P1 MAE (giờ) | Δ P1 MAE | Validation MAE (giờ) | Δ MAE | Train CV P1 MAE (giờ) | Δ CV P1 MAE |",
-        "|---|---:|---:|---:|---:|---:|---:|",
+        "## 3. Kết quả Validation",
+        "",
+        "| Candidate | P1 MAE | Δ P1 MAE | Overall MAE | Δ overall MAE | Overall RMSE | Δ overall RMSE | Software MAE | Δ Software MAE | P3/P4 MAE | Δ P3/P4 MAE | CV P1 MAE delta | Đạt ngưỡng? |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|",
     ]
-    for _, row in results.iterrows():
+    for _, row in candidates.sort_values(
+        ["P1_MAE", "MAE"], ascending=[True, True], kind="stable"
+    ).iterrows():
         lines.append(
             f"| {row['experiment']} | {row['P1_MAE']:.3f} | "
-            f"{row['Validation_P1_MAE_delta_vs_baseline']:+.3f} | "
-            f"{row['MAE']:.3f} | {row['Validation_MAE_delta_vs_baseline']:+.3f} | "
-            f"{row['CV_P1_MAE']:.3f} | "
-            f"{row['CV_P1_MAE_delta_vs_baseline']:+.3f} |"
+            f"{-row['Validation_P1_MAE_delta_vs_baseline']:+.3f} | "
+            f"{row['MAE']:.3f} | {-row['Validation_MAE_delta_vs_baseline']:+.3f} | "
+            f"{row['RMSE']:.3f} | {-row['Validation_RMSE_delta_vs_baseline']:+.3f} | "
+            f"{row['Software_MAE']:.3f} | {-row['Validation_Software_MAE_delta_vs_baseline']:+.3f} | "
+            f"{row['P3_P4_MAE']:.3f} | {-row['Validation_P3_P4_MAE_delta_vs_baseline']:+.3f} | "
+            f"{row['CV_P1_MAE_delta_vs_baseline']:+.3f} | "
+            f"{'Có' if row['meets_acceptance'] else 'Không'} |"
         )
-
     lines += [
         "",
-        f"Baseline hiện hành trên Validation: Overall MAE **{baseline['MAE']:.3f} giờ**, "
-        f"P1 MAE **{baseline['P1_MAE']:.3f} giờ** (P1 n={int(baseline['P1_n'])}).",
-        f"Ứng viên đứng đầu theo Validation P1 MAE là **{best['experiment']}**: "
-        f"P1 MAE **{best['P1_MAE']:.3f} giờ**, overall MAE **{best['MAE']:.3f} giờ**; "
-        f"CV Train P1 MAE **{best['CV_P1_MAE']:.3f} giờ**.",
+        f"Baseline artifact Validation: overall MAE **{baseline['MAE']:.3f}**, "
+        f"RMSE **{baseline['RMSE']:.3f}**, P1 MAE **{baseline['P1_MAE']:.3f}** "
+        f"(P1 n={int(baseline['P1_n'])}).",
+        f"Candidate đứng đầu theo Validation P1 MAE là **{best['experiment']}**: "
+        f"P1 MAE **{best['P1_MAE']:.3f}**; mức giảm so với baseline "
+        f"{-best['Validation_P1_MAE_delta_vs_baseline']:+.3f} giờ.",
         "",
-        f"Ứng viên đứng đầu giảm P1 Validation MAE {abs(best['Validation_P1_MAE_delta_vs_baseline']):.3f} giờ, "
-        f"nhưng CV P1 MAE {'tăng' if best['CV_P1_MAE_delta_vs_baseline'] > 0 else 'giảm'} "
-        f"{abs(best['CV_P1_MAE_delta_vs_baseline']):.3f} giờ; Software Validation MAE "
-        f"{best['Software_MAE']:.3f} giờ so với baseline {baseline['Software_MAE']:.3f} giờ.",
-        "Mức giảm P1 trên Validation nhỏ hơn 1 giờ và không được CV xác nhận; đây chưa phải cải thiện đủ chắc chắn.",
-        "Priority×Complexity giảm CV P1 MAE 0.233 giờ nhưng làm Validation P1 MAE tăng 0.976 giờ, cho thấy thứ hạng ứng viên nhạy với cách chia dữ liệu.",
-        "",
-        "### Kết luận và quyết định",
+        "## 4. Quyết định",
         "",
     ]
-    if stable_candidates.empty:
+    if accepted.empty:
         lines += [
-            "- **Chưa có ứng viên đủ bằng chứng để thay baseline.** Không ứng viên nào đồng thời giảm ít nhất 1 giờ P1 MAE trên Validation, giữ overall MAE trong biên +0.25 giờ, và có CV P1 MAE tốt hơn baseline.",
-            "- P1 chỉ có 7 mẫu Validation nên khác biệt nhỏ vài phần mười giờ không đủ chắc chắn để khẳng định cải thiện tổng quát.",
-            "- Giữ nguyên artifact mặc định. Chưa chạy frozen Test; phần giải trình khoa học được tổng hợp ở mục 3 bên dưới.",
+            "- **Chưa có candidate đủ bằng chứng để thay baseline.** Không candidate nào đạt đồng thời toàn bộ ngưỡng đã định trước.",
+            "- Giữ nguyên baseline artifact. Không chọn candidate chỉ vì đứng đầu trong các kết quả Validation.",
+            "- Không chạy Test để phân xử giữa các candidate; Test không được dùng cho tuning.",
         ]
     else:
         lines += [
-            "- Có ứng viên đáp ứng ngưỡng sàng lọc nội bộ; đây mới là ứng viên để xem xét, chưa được tự động triển khai.",
-            "- Cần rà soát bảng chi tiết và quy trình nghiệm thu trước khi khóa lựa chọn; không dùng Test để chọn/tuning.",
+            f"- Có {len(accepted)} candidate đạt ngưỡng sàng lọc Validation; đây chưa phải quyết định triển khai.",
+            "- Candidate cần được khóa trước khi thực hiện đánh giá cuối trên Test một lần.",
         ]
     lines += [
         "",
-        "Metrics Software MAE/RMSE và mọi cấu hình được lưu trong `p1_software_improvement_experiments.csv`. "
-        "Kết quả CV/Validation không phải bằng chứng về Test hay về dữ liệu production.",
+        "## 5. RCA đã có và giới hạn",
         "",
-        "## 3. Tổng hợp giải trình khoa học",
+        "- Audit baseline trước đó xác định `INC001065` (P1, Phần mềm, TTR 153.5 giờ) là outlier đuôi dài, dự báo baseline 19.84 giờ. Audit này được dùng làm bằng chứng RCA có sẵn; không dùng để chọn candidate.",
+        "- Các split không thiếu giá trị ở 15 feature đầu vào. Tuy nhiên, schema không có root cause, diễn biến xử lý, escalation hoặc thời gian chờ thực tế sau khi mở ticket; đây là giới hạn giải thích, không phải bằng chứng nhân quả.",
+        "- P1 Validation n=7 nên các chênh lệch nhỏ có độ bất định cao. Dữ liệu synthetic và số mẫu P1-Phần mềm nhỏ cũng hạn chế khả năng khái quát.",
+        "- Chi tiết metric và delta, gồm P2/P3/P4, Software và CV, nằm trong `p1_software_improvement_experiments.csv`.",
         "",
-        "### So sánh baseline và candidate (không dùng Test để chọn)",
+        "## 6. Tái lập và bước kế tiếp",
         "",
-        "| Đánh giá | Baseline hiện hành | Candidate tốt nhất trên Validation | Chênh lệch candidate - baseline | Diễn giải |",
-        "|---|---:|---:|---:|---|",
-        f"| Validation P1 MAE (n=7) | {baseline['P1_MAE']:.3f} giờ | {best['P1_MAE']:.3f} giờ | {best['Validation_P1_MAE_delta_vs_baseline']:+.3f} giờ | Giảm nhỏ, không ổn định qua CV |",
-        f"| Validation overall MAE (n=147) | {baseline['MAE']:.3f} giờ | {best['MAE']:.3f} giờ | {best['Validation_MAE_delta_vs_baseline']:+.3f} giờ | Gần như giữ nguyên |",
-        f"| Validation Software MAE (n=35) | {baseline['Software_MAE']:.3f} giờ | {best['Software_MAE']:.3f} giờ | {best['Software_MAE'] - baseline['Software_MAE']:+.3f} giờ | Candidate không cải thiện nhóm Software |",
-        f"| Train 5-fold OOF P1 MAE (n=28) | {baseline['CV_P1_MAE']:.3f} giờ | {best['CV_P1_MAE']:.3f} giờ | {best['CV_P1_MAE_delta_vs_baseline']:+.3f} giờ | CV không xác nhận Validation |",
-        f"| Train 5-fold OOF overall MAE | {baseline['CV_MAE']:.3f} giờ | {best['CV_MAE']:.3f} giờ | {best['CV_MAE_delta_vs_baseline']:+.3f} giờ | Chênh lệch nhỏ, candidate kém hơn |",
+        "- Script: `scripts/experiment_p1_software_improvements.py`.",
+        "- Kết quả thí nghiệm cũ không tái lập hoàn toàn: baseline CSV trùng metric Validation của artifact, trong khi script trước đây refit baseline. Script hiện tại dùng artifact cho baseline Validation; mọi kết quả cũ không thể xác minh cần được xem là lịch sử.",
+        "- Candidate chưa được đánh giá trên Test. Chỉ sau khi quyết định mô hình được khóa mới chấm baseline và candidate trên cùng Test; ghi nguyên kết quả, không tuning tiếp.",
+        "- Hash và môi trường từ lần đối soát trước cần được ghi lại trong hồ sơ nghiệm thu; manifest riêng hiện không có trong worktree.",
         "",
-        "Candidate trong bảng là `pseudo_huber_log1p_slope_20`, được xếp đầu theo P1 MAE Validation trong 12 cấu hình đã thử. Chênh lệch MAE nhỏ hơn là tốt hơn. Candidate giảm P1 Validation MAE khoảng 6.1% tương đối, nhưng chỉ 0.312 giờ tuyệt đối; CV Train lại tăng P1 MAE 0.071 giờ. Với n=7 P1 Validation, đây chưa phải bằng chứng đủ mạnh về cải thiện tổng quát.",
-        "",
-        "### Bằng chứng nguyên nhân và giới hạn suy luận",
-        "",
-        "| Nhận định | Bằng chứng trong dữ liệu | Mức chắc chắn / giới hạn |",
-        "|---|---|---|",
-        "| P1 Test sai số lớn chủ yếu do một ca đuôi dài | P1 Test n=15, MAE 17.757, RMSE 36.200, R²=-0.187; `INC001065` có target 153.5 giờ, dự báo 19.84 giờ, chiếm khoảng 90.9% tổng bình phương sai số P1 Test | Cao về ảnh hưởng số học trên split này; không khẳng định ticket là lỗi nhãn hay đại diện cho production |",
-        "| Phần mềm Test RMSE cũng bị cùng ca kéo lên | Software Test n=38, MAE 9.375, RMSE 22.980; ca `INC001065` chiếm khoảng 89.0% tổng bình phương sai số nhóm | Cao về ảnh hưởng số học; một ca không đủ để kết luận mọi ticket Phần mềm đều khó dự báo |",
-        "| Giao P1 + Phần mềm thiếu ví dụ để học/đánh giá ổn định | Train/Validation/Test lần lượt chỉ có 4/1/2 ticket thuộc giao nhóm | Cao về số lượng; metric giao nhóm có phương sai rất lớn và R² không có nghĩa khi n=1 |",
-        "| Có thể thiếu biến giải thích thời gian kéo dài, không phải null ở feature hiện có | Ba split không có ô thiếu ở 15 feature; input không chứa root cause, diễn biến xử lý, escalation hoặc thời gian chờ thực tế sau khi mở | Có bằng chứng về giới hạn schema; chưa thể chứng minh biến nào gây ra 153.5 giờ nếu không có ticket gốc/ghi chú nghiệp vụ |",
-        "| Gán trọng số không giải quyết ổn định bài toán | P1 weight 2x/4x cho P1 Validation MAE 5.574/7.666 giờ; long-tail 2x/4x cho 5.154/6.398 giờ, so với baseline 5.112 giờ | Kết quả thực nghiệm trên split hiện tại; không suy rộng sang dữ liệu khác |",
-        "",
-        "Train có một ticket Phần mềm TTR 152.3 giờ ở Priority P4, nên 153.5 giờ không phải mức chưa từng có trong toàn bộ Train. Tuy nhiên, không có P1 tương đương và chỉ có bốn P1-Phần mềm Train; bằng chứng phù hợp hơn với **đuôi dài có điều kiện thưa và thiếu tín hiệu phân biệt tại thời điểm mở**, không phải khẳng định model chưa từng thấy bất kỳ TTR dài nào.",
-        "",
-        "R² âm của P1/Test có nghĩa là trên lát cắt nhỏ này, sai số bình phương lớn hơn phương án dự báo một giá trị trung bình cố định của nhóm. Do P1 n=15 và có một outlier rất lớn, R² bị chi phối mạnh; không nên diễn giải nó như bằng chứng rằng toàn bộ mô hình vô dụng.",
-        "",
-        "### Kết luận trình bày với Hội đồng",
-        "",
-        "1. Giữ baseline hiện hành; **không đóng gói candidate cải tiến** vì mức giảm Validation P1 MAE nhỏ và không được CV xác nhận. Artifact, API và dashboard không bị thay đổi.",
-        "2. Không loại `INC001065` khỏi dữ liệu hay Test chỉ để làm đẹp chỉ số. Trước khi kết luận về chất lượng nhãn, cần đối soát timestamp và nội dung ticket với nghiệp vụ.",
-        "3. Giới hạn chính hiện thấy là ít mẫu P1-Phần mềm và thiếu thông tin về nguyên nhân/diễn biến phát sinh sau thời điểm mở; weighting, tương tác và loss đã thử chưa tạo cải thiện nhất quán.",
-        "4. Chỉ xem Test là frozen đánh giá mô tả của baseline hiện tại: candidate chưa được chấm trên Test. Vì Test đã được xem trong RCA, không dùng lại để chọn/tune candidate; đánh giá xác nhận tiếp theo cần thêm dữ liệu độc lập theo thời gian.",
-        "",
-        "Đây là kết luận khoa học có giới hạn: dataset có tên `synthetic_itsm_n34_data.csv`, số mẫu nhóm nhỏ và chưa có root-cause notes. Vì vậy, báo cáo phân biệt rõ quan sát định lượng với giả thuyết nghiệp vụ, không khẳng định quan hệ nhân quả.",
     ]
-
     report_path = REPORT_DIR / "P1_Software_Error_Analysis.md"
-    existing = report_path.read_text(encoding="utf-8")
-    marker = "\n## 2. Thử nghiệm cải tiến (Train/Validation)"
-    base = existing.split(marker, maxsplit=1)[0].rstrip()
-    stale_conclusion = (
-        "Việc thử sample weight, interaction hoặc loss là **mục 2**, chưa thực hiện trong tài liệu này."
-    )
-    base = base.replace(
-        stale_conclusion,
-        "Thử nghiệm sample weight, interaction và loss được trình bày ở mục 2 bên dưới.",
-    )
-    report_path.write_text(base + "\n" + "\n".join(lines), encoding="utf-8")
+    report_path.write_text("\n".join(lines), encoding="utf-8")
 
 
 if __name__ == "__main__":
