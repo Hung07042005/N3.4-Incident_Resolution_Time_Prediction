@@ -1,4 +1,4 @@
-# SCRUM-60: Phân tích sai số P1 và Phần mềm
+# Task 70 (mở rộng từ SCRUM-60): Phân tích sai số P1 và Phần mềm
 
 ## 1. Bối cảnh và phạm vi
 
@@ -11,8 +11,8 @@
 
 - `scripts/analyze_p1_software_errors.py` đánh giá artifact baseline, tạo residual và xếp hạng sai số tuyệt đối cho từng ticket.
 - Audit bao phủ P1 50 ticket (Train/Validation/Test = 28/7/15) và Phần mềm 239 ticket (166/35/38). Giao P1 + Phần mềm có 4/1/2 ticket.
-- Split-quality audit ghi nhận 0 ticket ID trùng và 0 ô thiếu trong 15 feature được chọn trên toàn bộ split.
-- Baseline Test theo audit: Overall MAE/RMSE 7.149h/13.635h; P1 MAE/RMSE/R² 17.757h/36.200h/-0.187; Phần mềm MAE/RMSE/R² 9.375h/22.980h/-0.034.
+- Split-quality audit ghi nhận 0 ticket ID trùng và 0 ô thiếu trong 15 feature được chọn trên toàn bộ split (`data/model_splits/N34_{Train/Validation/Test}_Set.csv`).
+- Baseline Test theo audit: Overall MAE/RMSE/R² 7.149h/13.635h/0.232; P1 MAE/RMSE/R² 17.757h/36.200h/-0.187; Phần mềm MAE/RMSE/R² 9.375h/22.980h/-0.034.
 
 ### Ticket sai số lớn nhất theo nhóm và split
 
@@ -77,11 +77,24 @@ Candidate tốt nhất: `incident_x_network_layer`. P1 MAE giảm +0.687h; P1 OO
 - Không có candidate được chấp nhận trên Validation, do đó không chạy candidate trên Test và không có so sánh Baseline–Optimized cuối cùng trên Test.
 - Đây là quyết định có chủ đích để không chọn candidate chỉ nhằm tạo bảng Test. Test baseline đã được dùng cho RCA nên cần nêu rõ giới hạn holdout.
 
-## 5. Giới hạn và kết luận SCRUM-60
+
+Dữ liệu xuất từ `reports/evaluation/test_model_comparison.csv` trên tập `Test` ($n = 147$, `target_ttr_hours`):
+
+| Model | Split | n | MAE_hours | RMSE_hours | R2 |
+|---|---:|---:|---:|---:|---:|
+| Dummy Regressor (mean) | Test | 147 | 10.277391 | 15.560960 | -0.000015 |
+| Mean Predictor | Test | 147 | 10.277391 | 15.560960 | -0.000015 |
+| Linear Regression | Test | 147 | 7.546328 | 13.706323 | 0.224153 |
+| Random Forest (random_forest_ttr.joblib) | Test | 147 | 7.987770 | 14.406073 | 0.142912 |
+| XGBoost v1 (best_ttr_model_v1.joblib) | Test | 147 | 7.966848 | 14.443484 | 0.138455 |
+| Log-Target XGBoost v2 Default (best_ttr_model_log1p.joblib) | Test | 147 | 7.317999 | 13.746006 | 0.219654 |
+| Log-Target XGBoost v2 Tuned (best_ttr_model.joblib) | Test | 147 | 7.149416 | 13.634946 | 0.232213 |
+
+## 5. Giới hạn và kết luận Task 70 (SCRUM-60)
 
 - RCA cho thấy underprediction rõ ở các long-tail, đặc biệt `INC001065`; nhưng không thể quy kết chắc chắn do thiếu thông tin cụ thể khi mở ticket. Nhận định về thông tin không được ghi nhận là giới hạn schema, không phải kết quả nhân quả.
 - Dữ liệu synthetic, P1 Validation n=7, và P1 + Phần mềm Validation n=1 giới hạn suy luận. Mức giảm P1 MAE 0.687h trên Validation chưa được CV củng cố.
-- Đã hoàn thành script phân tích, audit theo từng ticket và thí nghiệm Train/Validation. Kết quả khoa học hiện tại là chưa có candidate đủ bằng chứng; giữ baseline và không tuyên bố cải thiện P1.
+- Đã hoàn thành script phân tích, audit theo từng ticket, thí nghiệm Train/Validation và bảng đối chiếu artifact Test (`test_model_comparison.csv`). Kết quả khoa học hiện tại là chưa có candidate đủ bằng chứng; giữ baseline (`models/best_ttr_model.joblib`) và không tuyên bố cải thiện P1.
 
 ## 6. Tái lập
 
@@ -90,8 +103,8 @@ Candidate tốt nhất: `incident_x_network_layer`. P1 MAE giảm +0.687h; P1 OO
 - Seed `42`; target `target_ttr_hours`, fit trên log1p và inverse bằng expm1. Baseline `XGBoost_Log1p`; hyperparameters `{'n_estimators': 300, 'max_depth': 4, 'learning_rate': 0.1, 'reg_alpha': 1.0, 'reg_lambda': 10.0, 'min_child_weight': 5, 'gamma': 0.5, 'subsample': 0.8, 'colsample_bytree': 0.8}`.
 - Candidate tốt nhất nhưng chưa chấp nhận: `incident_x_network_layer`, thêm tương tác `incident_type × network_layer` dạng categorical; tham số `{'n_estimators': 300, 'max_depth': 4, 'learning_rate': 0.1, 'reg_alpha': 1.0, 'reg_lambda': 10.0, 'min_child_weight': 5, 'gamma': 0.5, 'subsample': 0.8, 'colsample_bytree': 0.8, 'random_state': 42, 'n_jobs': -1, 'verbosity': 0}`. Không lưu artifact candidate.
 - Features: `incident_type`, `priority`, `region`, `network_layer`, `service_type`, `incident_source`, `impact_scope`, `affected_customers_est_at_open`, `complexity_est_at_open`, `weather_at_open`, `site_access_at_open`, `distance_to_site_km_est_at_open`, `team_backlog_at_open`, `vendor_support_expected_at_open`, `is_off_hours_at_open`.
-- Chạy trong PowerShell/venv: `& .\.venv\Scripts\Activate.ps1; python scripts\analyze_p1_software_errors.py` rồi `python scripts\experiment_p1_software_improvements.py`.
-- Audit CSV: `p1_ticket_error_audit.csv`, `software_ticket_error_audit.csv`, `p1_software_split_summary.csv`, `p1_software_split_quality.csv`; kết quả thử nghiệm: `p1_software_improvement_experiments.csv` trong `reports/evaluation/`.
+- Chạy trong PowerShell/venv: `& .\.venv\Scripts\Activate.ps1; python scripts\analyze_p1_software_errors.py` rồi `python scripts\experiment_p1_software_improvements.
+- Audit CSV: `p1_ticket_error_audit.csv`, `software_ticket_error_audit.csv`, `p1_software_split_summary.csv`, `p1_software_split_quality.csv`; kết quả thử nghiệm: `p1_software_improvement_experiments.csv`; đối chiếu Test: `test_model_comparison.csv` trong `reports/evaluation/`.
 
 | Tệp | SHA-256 |
 |---|---|
