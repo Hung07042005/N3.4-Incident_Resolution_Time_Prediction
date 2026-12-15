@@ -42,6 +42,7 @@ PRIORITY_ORDER = {
 }
 
 RANKING_BASIS = "ttr_desc"
+RANKING_MODES = frozenset({"ttr_desc", "priority_first"})
 
 LOCAL_TIMEZONE = timezone(timedelta(hours=7))
 
@@ -133,21 +134,27 @@ def _validate_ranking_ttr(value):
     return float(value)
 
 
-def rank_backlog(incidents: list[dict]) -> list[dict]:
+def rank_backlog(
+    incidents: list[dict],
+    mode: str = RANKING_BASIS,
+) -> list[dict]:
     """Return ranked copies without mutating the input.
 
-    Ranking rules:
-        1. Valid TTR before missing TTR.
-        2. Predicted TTR descending.
-        3. Priority P1 -> P4.
-        4. Open time ascending.
-        5. Ticket ID ascending.
+    ``ttr_desc`` sorts by TTR descending, then priority, open time, and ID.
+    ``priority_first`` sorts by priority, then TTR descending, open time, and ID.
+    Missing TTR values sort last overall in ``ttr_desc`` and last within their
+    priority group in ``priority_first``.
 
     This function performs no prediction or database writes.
     """
 
     if not isinstance(incidents, list):
         raise ValueError("incidents must be a list")
+    if not isinstance(mode, str) or mode not in RANKING_MODES:
+        raise ValueError(
+            f"Invalid ranking mode: {mode!r}. "
+            f"Expected one of: {sorted(RANKING_MODES)}"
+        )
 
     prepared = []
     seen_ids = set()
@@ -199,13 +206,25 @@ def rank_backlog(incidents: list[dict]) -> list[dict]:
             row.get("open_time")
         )
 
-        sort_key = (
-            ttr is None,
-            -ttr if ttr is not None else 0.0,
-            PRIORITY_ORDER[priority],
-            opened,
-            ticket_id,
-        )
+        missing_ttr = ttr is None
+        descending_ttr = -ttr if ttr is not None else 0.0
+        if mode == "priority_first":
+            # Keep missing predictions behind known TTRs within each priority.
+            sort_key = (
+                PRIORITY_ORDER[priority],
+                missing_ttr,
+                descending_ttr,
+                opened,
+                ticket_id,
+            )
+        else:
+            sort_key = (
+                missing_ttr,
+                descending_ttr,
+                PRIORITY_ORDER[priority],
+                opened,
+                ticket_id,
+            )
 
         prepared.append((sort_key, row))
 
@@ -222,14 +241,21 @@ def rank_backlog(incidents: list[dict]) -> list[dict]:
 
         row["rank"] = position
         row["position"] = position
-        row["ranking_basis"] = RANKING_BASIS
+        row["ranking_basis"] = mode
 
         ranked.append(row)
 
     return ranked
 
-def get_ranked_backlog(db_path=None) -> list[dict]:
-    """Read active SQLite incidents and apply TTR ranking."""
+def get_ranked_backlog(
+    db_path=None,
+    mode: str = RANKING_BASIS,
+) -> list[dict]:
+    """Read active SQLite incidents and rank them using the requested mode.
+
+    ``db_path`` remains the first argument for compatibility with existing
+    positional calls; callers can pass ``mode`` by name.
+    """
 
     path = (
         Path(db_path)
@@ -244,7 +270,7 @@ def get_ranked_backlog(db_path=None) -> list[dict]:
 
     incidents = db_manager.get_active_incidents(path)
 
-    return rank_backlog(incidents)
+    return rank_backlog(incidents, mode=mode)
 
 
 def rank_in_backlog(
