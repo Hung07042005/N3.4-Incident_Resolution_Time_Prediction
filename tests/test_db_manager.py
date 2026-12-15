@@ -1,19 +1,43 @@
-"""Unit tests using an isolated temporary SQLite DB; no db_setup dependency."""
+"""Unit tests using an isolated temporary SQLite DB.
+
+Migration cases call db_setup against temporary files only.
+"""
 import sqlite3
 import sys
 import tempfile
 import unittest
 from contextlib import closing
+from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
 from db_manager import (
     get_active_incidents,
+    get_resolved_incidents,
     insert_new_incident,
     update_incident_prediction,
     update_incident_status,
 )
+from db_setup import SCHEMA_VERSION, init_db
 SCHEMA = '''
+CREATE TABLE incidents (
+ ticket_id TEXT PRIMARY KEY NOT NULL,
+ open_time TIMESTAMP NOT NULL,
+ priority TEXT CHECK (priority IS NULL OR priority IN ('P1','P2','P3','P4')),
+ incident_type TEXT,
+ region TEXT,
+ network_layer TEXT,
+ affected_customers_est_at_open INTEGER,
+ team_backlog_at_open INTEGER,
+ status TEXT NOT NULL DEFAULT 'Open' CHECK (status IN ('Open','In Progress','Resolved')),
+ predicted_ttr_hours REAL,
+ created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ resolved_at TEXT,
+ actual_ttr_hours REAL,
+ assigned_team TEXT
+);
+'''
+LEGACY_SCHEMA = '''
 CREATE TABLE incidents (
  ticket_id TEXT PRIMARY KEY NOT NULL,
  open_time TIMESTAMP NOT NULL,
@@ -544,8 +568,12 @@ class DBManagerTests(unittest.TestCase):
 
         expected = dict(before)
         expected['status'] = 'Resolved'
+        expected['resolved_at'] = after['resolved_at']
+        expected['actual_ttr_hours'] = after['actual_ttr_hours']
 
         self.assertEqual(after, expected)
+        self.assertIsNotNone(after['resolved_at'])
+        self.assertIsNotNone(after['actual_ttr_hours'])
 
     def test_status_preserves_null_prediction(self):
         insert_new_incident(
@@ -746,6 +774,293 @@ class DBManagerTests(unittest.TestCase):
         self.assertEqual(resolved, 3)
 
 
+
+
+    def _legacy_db(self, name, *, extra_sql=''):
+        path = Path(self.tempdir.name) / name
+        with sqlite3.connect(path) as conn:
+            conn.executescript(LEGACY_SCHEMA)
+            if extra_sql:
+                conn.executescript(extra_sql)
+            conn.execute(
+                "INSERT INTO incidents ("
+                "ticket_id, open_time, priority, incident_type, region, "
+                "network_layer, affected_customers_est_at_open, "
+                "team_backlog_at_open, status, predicted_ttr_hours"
+                ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (
+                    'INC100', '2026-10-20 10:00:00', 'P2', 'Mạng lõi', 'Bắc',
+                    'Lõi', 3, 8, 'Open', 12.5,
+                ),
+            )
+        return path
+
+    def _versions(self, path):
+        with sqlite3.connect(path) as conn:
+            return conn.execute(
+                "SELECT version, name FROM schema_migrations ORDER BY version"
+            ).fetchall()
+
+    def _read_path(self, path, ticket_id='INC100'):
+        with closing(sqlite3.connect(path)) as conn:
+            conn.row_factory = sqlite3.Row
+            row = conn.execute(
+                'SELECT * FROM incidents WHERE ticket_id = ?',
+                (ticket_id,),
+            ).fetchone()
+            return dict(row) if row is not None else None
+
+    def _count(self, path):
+        with sqlite3.connect(path) as conn:
+            return conn.execute('SELECT COUNT(*) FROM incidents').fetchone()[0]
+
+    def test_migrate_legacy_preserves_rows_and_is_idempotent(self):
+        legacy = self._legacy_db('legacy.db')
+        self.assertEqual(init_db(legacy), legacy)
+        row = self._read_path(legacy)
+        self.assertEqual(row['ticket_id'], 'INC100')
+        self.assertEqual(row['open_time'], '2026-10-20 10:00:00')
+        self.assertEqual(row['priority'], 'P2')
+        self.assertEqual(row['status'], 'Open')
+        self.assertEqual(row['predicted_ttr_hours'], 12.5)
+        self.assertIsNone(row['resolved_at'])
+        self.assertIsNone(row['actual_ttr_hours'])
+        self.assertIsNone(row['assigned_team'])
+        self.assertEqual(
+            self._versions(legacy),
+            [(1, 'baseline_incidents'), (2, 'resolution_fields')],
+        )
+        self.assertEqual(self._versions(legacy)[-1][0], SCHEMA_VERSION)
+
+        init_db(legacy)
+        self.assertEqual(self._count(legacy), 1)
+        self.assertEqual(len(self._versions(legacy)), 2)
+        self.assertEqual(self._read_path(legacy)['predicted_ttr_hours'], 12.5)
+
+    def test_migrate_partial_columns(self):
+        legacy = self._legacy_db(
+            'partial.db',
+            extra_sql='ALTER TABLE incidents ADD COLUMN resolved_at TEXT',
+        )
+        init_db(legacy)
+        row = self._read_path(legacy)
+        self.assertEqual(row['status'], 'Open')
+        self.assertEqual(row['predicted_ttr_hours'], 12.5)
+        self.assertIsNone(row['resolved_at'])
+        self.assertIsNone(row['actual_ttr_hours'])
+        self.assertIsNone(row['assigned_team'])
+        self.assertEqual(self._versions(legacy)[-1][0], SCHEMA_VERSION)
+
+    def test_init_db_fresh_records_current_version(self):
+        fresh = Path(self.tempdir.name) / 'fresh.db'
+        init_db(fresh)
+        with sqlite3.connect(fresh) as conn:
+            columns = [row[1] for row in conn.execute('PRAGMA table_info(incidents)')]
+            count = conn.execute('SELECT COUNT(*) FROM incidents').fetchone()[0]
+        self.assertEqual(
+            columns[-3:],
+            ['resolved_at', 'actual_ttr_hours', 'assigned_team'],
+        )
+        self.assertEqual(count, 0)
+        self.assertEqual(self._versions(fresh)[-1][0], SCHEMA_VERSION)
+
+    def test_resolve_computes_actual_ttr_hours(self):
+        insert_new_incident(self.ticket(), self.db)
+        self.assertTrue(
+            update_incident_status(
+                'INC100',
+                'Resolved',
+                self.db,
+                resolved_at='2026-10-20 11:30:00',
+                assigned_team='  Core-Net  ',
+            )
+        )
+        row = self.read_ticket()
+        self.assertEqual(row['status'], 'Resolved')
+        self.assertEqual(row['resolved_at'], '2026-10-20 11:30:00')
+        self.assertEqual(row['actual_ttr_hours'], 1.5)
+        self.assertEqual(row['assigned_team'], 'Core-Net')
+        self.assertEqual(row['predicted_ttr_hours'], 12.5)
+        self.assertEqual(get_active_incidents(self.db), [])
+        self.assertEqual(
+            [item['ticket_id'] for item in get_resolved_incidents(self.db)],
+            ['INC100'],
+        )
+
+    def test_resolve_equal_timestamp_is_zero_hours(self):
+        insert_new_incident(self.ticket(), self.db)
+        self.assertTrue(
+            update_incident_status(
+                'INC100',
+                'Resolved',
+                self.db,
+                resolved_at='2026-10-20 10:00:00',
+            )
+        )
+        self.assertEqual(self.read_ticket()['actual_ttr_hours'], 0.0)
+
+    def test_resolve_one_second_rounds_to_four_decimals(self):
+        insert_new_incident(self.ticket(), self.db)
+        self.assertTrue(
+            update_incident_status(
+                'INC100',
+                'Resolved',
+                self.db,
+                resolved_at='2026-10-20 10:00:01',
+            )
+        )
+        self.assertEqual(self.read_ticket()['actual_ttr_hours'], 0.0003)
+
+    def test_resolve_before_open_leaves_row_unchanged(self):
+        insert_new_incident(self.ticket(), self.db)
+        before = self.read_ticket()
+        with self.assertRaises(ValueError):
+            update_incident_status(
+                'INC100',
+                'Resolved',
+                self.db,
+                resolved_at='2026-10-20 09:59:59',
+            )
+        self.assertEqual(self.read_ticket(), before)
+
+    def test_resolve_without_timestamp_uses_current_time(self):
+        insert_new_incident(self.ticket(), self.db)
+        self.assertTrue(update_incident_status('INC100', 'Resolved', self.db))
+        row = self.read_ticket()
+        self.assertEqual(row['status'], 'Resolved')
+        self.assertIsNotNone(row['resolved_at'])
+        self.assertIsNotNone(row['actual_ttr_hours'])
+        opened = datetime.fromisoformat(row['open_time'])
+        resolved = datetime.fromisoformat(row['resolved_at'])
+        self.assertLessEqual(abs((datetime.now() - resolved).total_seconds()), 5)
+        self.assertEqual(
+            row['actual_ttr_hours'],
+            round((resolved - opened).total_seconds() / 3600, 4),
+        )
+        self.assertEqual(
+            [item['ticket_id'] for item in get_resolved_incidents(self.db)],
+            ['INC100'],
+        )
+
+    def test_repeated_resolve_does_not_replace_resolution_time(self):
+        insert_new_incident(self.ticket(), self.db)
+        update_incident_status(
+            'INC100',
+            'Resolved',
+            self.db,
+            resolved_at='2026-10-20 11:30:00',
+        )
+        before = self.read_ticket()
+        self.assertTrue(
+            update_incident_status(
+                'INC100',
+                'Resolved',
+                self.db,
+                resolved_at='2026-10-20 12:00:00',
+            )
+        )
+        after = self.read_ticket()
+        self.assertEqual(after['resolved_at'], before['resolved_at'])
+        self.assertEqual(after['actual_ttr_hours'], before['actual_ttr_hours'])
+
+    def test_resolved_at_rejected_unless_closing(self):
+        insert_new_incident(self.ticket(), self.db)
+        before = self.read_ticket()
+        with self.assertRaises(ValueError):
+            update_incident_status(
+                'INC100',
+                'In Progress',
+                self.db,
+                resolved_at='2026-10-20 11:00:00',
+            )
+        self.assertEqual(self.read_ticket(), before)
+
+    def test_reopen_keeps_resolution_timestamp(self):
+        insert_new_incident(self.ticket(), self.db)
+        update_incident_status(
+            'INC100',
+            'Resolved',
+            self.db,
+            resolved_at='2026-10-20 12:00:00',
+        )
+        self.assertTrue(update_incident_status('INC100', 'Open', self.db))
+        row = self.read_ticket()
+        self.assertEqual(row['status'], 'Open')
+        self.assertEqual(row['resolved_at'], '2026-10-20 12:00:00')
+        self.assertEqual(row['actual_ttr_hours'], 2.0)
+        self.assertEqual(get_resolved_incidents(self.db), [])
+        self.assertEqual(
+            [item['ticket_id'] for item in get_active_incidents(self.db)],
+            ['INC100'],
+        )
+
+    def test_get_resolved_orders_latest_first_and_nulls_last(self):
+        insert_new_incident(self.ticket('INC_EARLY', open_time='2026-10-20 08:00:00'), self.db)
+        insert_new_incident(self.ticket('INC_LATE', open_time='2026-10-20 09:00:00'), self.db)
+        insert_new_incident(
+            self.ticket(
+                'INC_NULL',
+                open_time='2026-10-20 07:00:00',
+                status='Resolved',
+            ),
+            self.db,
+        )
+        insert_new_incident(self.ticket('INC_OPEN', open_time='2026-10-20 06:00:00'), self.db)
+        update_incident_status(
+            'INC_EARLY', 'Resolved', self.db, resolved_at='2026-10-20 10:00:00',
+        )
+        update_incident_status(
+            'INC_LATE', 'Resolved', self.db, resolved_at='2026-10-20 12:00:00',
+        )
+        self.assertEqual(
+            [item['ticket_id'] for item in get_resolved_incidents(self.db)],
+            ['INC_LATE', 'INC_EARLY', 'INC_NULL'],
+        )
+
+    def test_assigned_team_updates_without_closing(self):
+        insert_new_incident(self.ticket(), self.db)
+        self.assertTrue(
+            update_incident_status(
+                'INC100',
+                'In Progress',
+                self.db,
+                assigned_team='  Access  ',
+            )
+        )
+        row = self.read_ticket()
+        self.assertEqual(row['status'], 'In Progress')
+        self.assertEqual(row['assigned_team'], 'Access')
+        self.assertIsNone(row['resolved_at'])
+        with self.assertRaises(ValueError):
+            update_incident_status(
+                'INC100',
+                'In Progress',
+                self.db,
+                assigned_team='   ',
+            )
+        self.assertEqual(self.read_ticket()['assigned_team'], 'Access')
+
+    def test_status_update_migrates_legacy_database(self):
+        legacy = self._legacy_db('legacy_status.db')
+        self.assertTrue(
+            update_incident_status(
+                'INC100',
+                'Resolved',
+                legacy,
+                resolved_at='2026-10-20 12:00:00',
+            )
+        )
+        row = self._read_path(legacy)
+        self.assertEqual(row['status'], 'Resolved')
+        self.assertEqual(row['resolved_at'], '2026-10-20 12:00:00')
+        self.assertEqual(row['actual_ttr_hours'], 2.0)
+        self.assertEqual(row['predicted_ttr_hours'], 12.5)
+        self.assertEqual(row['incident_type'], 'Mạng lõi')
+        self.assertEqual(self._versions(legacy)[-1][0], SCHEMA_VERSION)
+        self.assertEqual(
+            [item['ticket_id'] for item in get_resolved_incidents(legacy)],
+            ['INC100'],
+        )
 
 
 if __name__ == '__main__':

@@ -4,6 +4,8 @@ Run ``python src/db_setup.py --init-only`` to create the database, or run
 ``python src/db_setup.py`` to seed data/N34_Test_Set.csv using its status column.
 The source status column is authoritative; timestamps do not override it.
 Source CSV files are never modified.
+
+``init_db`` applies pending schema migrations and preserves existing rows.
 """
 
 import argparse
@@ -48,9 +50,26 @@ CREATE TABLE IF NOT EXISTS incidents (
         (typeof(predicted_ttr_hours) IN ('integer', 'real')
          AND predicted_ttr_hours >= 0)
     ),
-    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    resolved_at TEXT,
+    actual_ttr_hours REAL,
+    assigned_team TEXT
 )
 """
+
+CREATE_MIGRATIONS_SQL = """
+CREATE TABLE IF NOT EXISTS schema_migrations (
+    version INTEGER PRIMARY KEY,
+    name TEXT NOT NULL,
+    applied_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+)
+"""
+
+_RESOLUTION_COLUMNS = (
+    ("resolved_at", "TEXT"),
+    ("actual_ttr_hours", "REAL"),
+    ("assigned_team", "TEXT"),
+)
 
 # A duplicate ID is the only conflict ignored. Other SQL errors roll back the seed.
 INSERT_SQL = """
@@ -71,16 +90,70 @@ def _repo_path(value, default: Path) -> Path:
     return path if path.is_absolute() else REPO_ROOT / path
 
 
-def init_db(db_path=None):
-    """Create the parent directory and table; preserve any existing data.
+def _table_columns(connection: sqlite3.Connection, table: str) -> set[str]:
+    rows = connection.execute(f"PRAGMA table_info({table})").fetchall()
+    return {row[1] for row in rows}
 
-    Return the database Path. Existing tables are not migrated or replaced.
+
+def _apply_baseline(connection: sqlite3.Connection) -> None:
+    connection.execute(CREATE_TABLE_SQL)
+
+
+def _apply_resolution_fields(connection: sqlite3.Connection) -> None:
+    existing = _table_columns(connection, "incidents")
+    for name, column_type in _RESOLUTION_COLUMNS:
+        if name not in existing:
+            connection.execute(f"ALTER TABLE incidents ADD COLUMN {name} {column_type}")
+
+
+MIGRATIONS = (
+    (1, "baseline_incidents", _apply_baseline),
+    (2, "resolution_fields", _apply_resolution_fields),
+)
+SCHEMA_VERSION = MIGRATIONS[-1][0]
+
+
+def migrate_schema(connection: sqlite3.Connection) -> None:
+    """Apply missing schema versions. The caller owns the transaction."""
+    connection.execute(CREATE_MIGRATIONS_SQL)
+    applied = {row[0] for row in connection.execute("SELECT version FROM schema_migrations")}
+    for version, name, upgrade in MIGRATIONS:
+        if version in applied:
+            continue
+        upgrade(connection)
+        connection.execute(
+            "INSERT INTO schema_migrations (version, name) VALUES (?, ?)",
+            (version, name),
+        )
+
+
+def apply_migrations(connection: sqlite3.Connection) -> None:
+    """Run pending migrations in one immediate transaction.
+
+    The connection must not already be inside a transaction. Existing incident
+    rows are kept. Each step is skipped when its version is already recorded,
+    and new columns are added only when ``PRAGMA table_info`` shows they are absent.
+    """
+    connection.isolation_level = None
+    connection.execute("BEGIN IMMEDIATE")
+    try:
+        migrate_schema(connection)
+    except Exception:
+        connection.execute("ROLLBACK")
+        raise
+    else:
+        connection.execute("COMMIT")
+
+
+def init_db(db_path=None):
+    """Create the parent directory, ensure the schema, and preserve existing rows.
+
+    Return the database Path. Pending migrations add nullable columns in place.
     """
     path = _repo_path(db_path, DEFAULT_DB_PATH)
     path.parent.mkdir(parents=True, exist_ok=True)
     with closing(sqlite3.connect(path, timeout=10)) as connection:
-        with connection:
-            connection.execute(CREATE_TABLE_SQL)
+        apply_migrations(connection)
     return path
 
 

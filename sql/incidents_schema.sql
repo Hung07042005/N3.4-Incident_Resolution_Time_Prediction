@@ -1,4 +1,5 @@
--- Canonical schema exported from src/db_setup.py CREATE_TABLE_SQL.
+-- Canonical schema exported from src/db_setup.py CREATE_TABLE_SQL
+-- and CREATE_MIGRATIONS_SQL. Pending upgrades are applied by init_db().
 CREATE TABLE IF NOT EXISTS incidents (
     ticket_id TEXT PRIMARY KEY NOT NULL CHECK (length(trim(ticket_id)) > 0),
     open_time TIMESTAMP NOT NULL CHECK (length(trim(open_time)) > 0),
@@ -21,5 +22,14 @@ CREATE TABLE IF NOT EXISTS incidents (
         (typeof(predicted_ttr_hours) IN ('integer', 'real')
          AND predicted_ttr_hours >= 0)
     ),
-    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    resolved_at TEXT,
+    actual_ttr_hours REAL,
+    assigned_team TEXT
+);
+
+CREATE TABLE IF NOT EXISTS schema_migrations (
+    version INTEGER PRIMARY KEY,
+    name TEXT NOT NULL,
+    applied_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );

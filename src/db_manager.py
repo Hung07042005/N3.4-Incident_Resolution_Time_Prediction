@@ -26,16 +26,50 @@ def _db_path(db_path=None) -> Path:
     return Path(db_path) if db_path is not None else DEFAULT_DB_PATH
 
 
-def _valid_time(value: Any) -> str:
+def _valid_time(value: Any, field: str = 'open_time') -> str:
     if isinstance(value, datetime):
         return value.isoformat(sep=' ', timespec='seconds')
     if not isinstance(value, str) or not value.strip():
-        raise ValueError('open_time must be a non-empty ISO timestamp')
+        raise ValueError(f'{field} must be a non-empty ISO timestamp')
     try:
         datetime.fromisoformat(value.strip().replace('Z', '+00:00'))
     except ValueError as exc:
-        raise ValueError('open_time must be an ISO timestamp') from exc
+        raise ValueError(f'{field} must be an ISO timestamp') from exc
     return value.strip()
+
+
+def _as_datetime(value: str, field: str) -> datetime:
+    try:
+        return datetime.fromisoformat(value.strip().replace('Z', '+00:00'))
+    except (AttributeError, ValueError) as exc:
+        raise ValueError(f'{field} must be an ISO timestamp') from exc
+
+
+def _actual_ttr_hours(open_time: str, resolved_at: str) -> float:
+    opened = _as_datetime(open_time, 'open_time')
+    resolved = _as_datetime(resolved_at, 'resolved_at')
+    if (opened.tzinfo is None) != (resolved.tzinfo is None):
+        raise ValueError('resolved_at timezone must match open_time')
+    if resolved < opened:
+        raise ValueError('resolved_at must be greater than or equal to open_time')
+    return round((resolved - opened).total_seconds() / 3600, 4)
+
+
+def _current_time_for_open_time(open_time: str) -> str:
+    opened = _as_datetime(open_time, 'open_time')
+    return datetime.now(tz=opened.tzinfo).isoformat(sep=' ', timespec='seconds')
+
+
+def _migrate_if_present(path: Path) -> None:
+    """Upgrade an existing database before reading or writing resolution fields."""
+    if not path.is_file():
+        return
+    if __package__:
+        from .db_setup import apply_migrations
+    else:
+        from db_setup import apply_migrations
+    with closing(sqlite3.connect(path.as_uri() + '?mode=rw', uri=True, timeout=10)) as connection:
+        apply_migrations(connection)
 
 
 def insert_new_incident(incident: dict, db_path=None) -> None:
@@ -86,6 +120,25 @@ def get_active_incidents(db_path=None) -> list[dict]:
         return [dict(row) for row in rows]
 
 
+def get_resolved_incidents(db_path=None) -> list[dict]:
+    """Return Resolved tickets, latest resolution time first.
+
+    Tickets without resolved_at sort after those with a timestamp.
+    Equal resolution times break by open_time, then ticket_id.
+    """
+    path = _db_path(db_path)
+    _migrate_if_present(path)
+    with closing(sqlite3.connect(path)) as connection, connection:
+        connection.row_factory = sqlite3.Row
+        rows = connection.execute(
+            """
+            SELECT * FROM incidents
+            WHERE status = 'Resolved'
+            ORDER BY resolved_at IS NULL, resolved_at DESC, open_time ASC, ticket_id ASC
+            """
+        ).fetchall()
+        return [dict(row) for row in rows]
+
 
 def update_incident_prediction(
     ticket_id: str,
@@ -135,21 +188,36 @@ def update_incident_status(
     ticket_id: str,
     new_status: str,
     db_path=None,
+    *,
+    resolved_at: str | None = None,
+    assigned_team: str | None = None,
 ) -> bool:
     """Update the status of an existing incident.
 
     Allowed statuses: Open, In Progress, Resolved.
+
+    ``resolved_at`` may provide the source event time when closing to Resolved.
+    If omitted on a transition from an active status, the current time is used.
+    The value must be at or after open_time; actual_ttr_hours is calculated from
+    the elapsed time and rounded to 4 decimal places. Repeated updates to an
+    already resolved ticket do not change its stored resolution fields.
+
+    Historical tickets already marked Resolved are not backfilled with a
+    fabricated resolution time.
+
+    ``assigned_team`` is an optional non-empty team label. Omitting it leaves
+    the stored team unchanged.
 
     Return True if the ticket exists and the update succeeds,
     including when the requested status is already assigned.
 
     Return False if the ticket does not exist.
 
-    Raise ValueError for invalid ticket IDs or statuses.
+    Raise ValueError for invalid ticket IDs, statuses, or resolution times.
     Raise FileNotFoundError if the database does not exist.
 
-    Only the status field is updated. Existing predictions,
-    incident features and timestamps are preserved.
+    Predictions, incident features, and open_time are preserved. Reopening a
+    ticket updates status only, so a previous resolution timestamp stays on the row.
     """
     if not isinstance(ticket_id, str) or not ticket_id.strip():
         raise ValueError(
@@ -164,6 +232,18 @@ def update_incident_status(
             'new_status must be Open, In Progress, or Resolved'
         )
 
+    resolved_value = None
+    if resolved_at is not None:
+        if new_status != 'Resolved':
+            raise ValueError('resolved_at is only valid when new_status is Resolved')
+        resolved_value = _valid_time(resolved_at, 'resolved_at')
+
+    team_value = None
+    if assigned_team is not None:
+        if not isinstance(assigned_team, str) or not assigned_team.strip():
+            raise ValueError('assigned_team must be a non-empty string')
+        team_value = assigned_team.strip()
+
     path = _db_path(db_path).resolve()
 
     if not path.is_file():
@@ -171,20 +251,42 @@ def update_incident_status(
             f'Database not found: {path}'
         )
 
+    _migrate_if_present(path)
+
     with closing(
         sqlite3.connect(
             path.as_uri() + '?mode=rw',
             uri=True,
         )
     ) as connection, connection:
+        connection.execute('BEGIN IMMEDIATE')
+        row = connection.execute(
+            'SELECT open_time, status FROM incidents WHERE ticket_id = ?',
+            (ticket_id.strip(),),
+        ).fetchone()
+        if row is None:
+            return False
 
+        assignments = ['status = ?']
+        params: list[Any] = [new_status]
+        transitioning_to_resolved = (
+            new_status == 'Resolved' and row[1] != 'Resolved'
+        )
+        if transitioning_to_resolved:
+            if resolved_value is None:
+                resolved_value = _current_time_for_open_time(row[0])
+            hours = _actual_ttr_hours(row[0], resolved_value)
+            assignments.extend(['resolved_at = ?', 'actual_ttr_hours = ?'])
+            params.extend([resolved_value, hours])
+        elif resolved_value is not None:
+            _actual_ttr_hours(row[0], resolved_value)
+        if team_value is not None:
+            assignments.append('assigned_team = ?')
+            params.append(team_value)
+        params.append(ticket_id.strip())
         cursor = connection.execute(
-            """
-            UPDATE incidents
-            SET status = ?
-            WHERE ticket_id = ?
-            """,
-            (new_status, ticket_id.strip()),
+            f"UPDATE incidents SET {', '.join(assignments)} WHERE ticket_id = ?",
+            tuple(params),
         )
 
         return cursor.rowcount == 1
