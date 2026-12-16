@@ -161,6 +161,103 @@ class PredictionServiceTests(unittest.TestCase):
             )
         )
 
+    def test_priority_first_ranks_priority_before_ttr(self):
+        rows = [
+            self.ticket("INC-P4-LONG", "P4", 100, 200),
+            self.ticket("INC-P1-MISSING", "P1", 1),
+            self.ticket("INC-P2-LONG", "P2", 100, 100),
+            self.ticket("INC-P1-SHORT", "P1", 2, 20),
+            self.ticket("INC-P1-LONG", "P1", 3, 60),
+        ]
+
+        ranked = prediction_service.rank_backlog(
+            rows,
+            mode="priority_first",
+        )
+
+        self.assertEqual(
+            [row["ticket_id"] for row in ranked],
+            [
+                "INC-P1-LONG",
+                "INC-P1-SHORT",
+                "INC-P1-MISSING",
+                "INC-P2-LONG",
+                "INC-P4-LONG",
+            ],
+        )
+        self.assertEqual(
+            {row["ranking_basis"] for row in ranked},
+            {"priority_first"},
+        )
+        self.assertEqual(
+            [row["rank"] for row in ranked],
+            [1, 2, 3, 4, 5],
+        )
+        self.assertEqual(
+            [row["position"] for row in ranked],
+            [1, 2, 3, 4, 5],
+        )
+
+    def test_priority_first_uses_open_time_then_ticket_id_for_ties(self):
+        rows = [
+            {
+                **self.ticket("INC-Z", "P2", 200, 20),
+                "open_time": "2026-10-20 10:00:00",
+            },
+            {
+                **self.ticket("INC-B", "P2", 100, 20),
+                "open_time": "2026-10-20 09:00:00",
+            },
+            {
+                **self.ticket("INC-A", "P2", 100, 20),
+                "open_time": "2026-10-20 09:00:00",
+            },
+        ]
+
+        ranked = prediction_service.rank_backlog(
+            rows,
+            mode="priority_first",
+        )
+
+        self.assertEqual(
+            [row["ticket_id"] for row in ranked],
+            ["INC-A", "INC-B", "INC-Z"],
+        )
+
+    def test_rank_backlog_rejects_unknown_mode(self):
+        with self.assertRaisesRegex(ValueError, "Invalid ranking mode"):
+            prediction_service.rank_backlog([], mode="priority")
+
+    def test_get_ranked_backlog_supports_mode_and_keeps_default(self):
+        db_manager.insert_new_incident(
+            self.ticket("INC-P1", "P1", 100, 5),
+            self.db,
+        )
+        db_manager.insert_new_incident(
+            self.ticket("INC-P4", "P4", 1, 50),
+            self.db,
+        )
+
+        # Existing positional db_path calls still default to TTR-first ranking.
+        default_ranked = prediction_service.get_ranked_backlog(self.db)
+        priority_ranked = prediction_service.get_ranked_backlog(
+            db_path=self.db,
+            mode="priority_first",
+        )
+
+        self.assertEqual(
+            [row["ticket_id"] for row in default_ranked],
+            ["INC-P4", "INC-P1"],
+        )
+        self.assertEqual(
+            [row["ticket_id"] for row in priority_ranked],
+            ["INC-P1", "INC-P4"],
+        )
+        self.assertEqual(
+            {row["ranking_basis"] for row in priority_ranked},
+            {"priority_first"},
+        )
+
 
     def test_create_incident_predicts_persists_and_returns_rank(self):
         incident = {
