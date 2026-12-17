@@ -92,6 +92,7 @@ header[data-testid="stHeader"] { height: 0; background: transparent; }
 .queue-table tr.new td:first-child { box-shadow: inset 3px 0 #e6b452; }
 .queue-table .status-open { background: #fff1d3; color: #754b02; }
 .queue-table .status-in-progress { background: #deefff; color: #075caf; }
+.queue-table .sla-risk { display: flex; width: max-content; margin-top: 4px; background: #ffedd5; color: #9a3412; border: 1px solid #fdba74; }
 .queue-table .status-resolved { background: #dff4e8; color: #15714d; }
 .queue-table .status-unknown { background: #edf2f7; color: #405975; }
 .new-tag { background: #e2f3f6; color: #26818c; border-radius: 12px; padding: 3px 6px; font-size: 12px; margin-left: 5px; }

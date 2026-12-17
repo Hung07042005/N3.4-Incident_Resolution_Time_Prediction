@@ -26,6 +26,7 @@ from dashboard.results import hours, validate_prediction
 from src import db_manager, prediction_service
 
 PRIORITIES = {"P1": 1, "P2": 2, "P3": 3, "P4": 4}
+SLA_THRESHOLDS_HOURS = {"P1": 12, "P2": 24, "P3": 36, "P4": 48}
 ACTIVE_STATUSES = ('Open', 'In Progress')
 STATUS_BADGES = {
     'Open': ('Chờ xử lý', 'status-open'),
@@ -300,6 +301,14 @@ def _table_rows(rows, highlight_id):
         is_new = row['ticket_id'] == highlight_id
         priority = str(row.get('priority') or 'Chưa có')
         status, badge = STATUS_BADGES.get(row.get('status'), UNKNOWN_STATUS)
+        ttr = row.get('predicted_ttr_hours')
+        sla_hours = SLA_THRESHOLDS_HOURS.get(priority)
+        sla_badge = ''
+        if sla_hours is not None and _valid_hours(ttr) and ttr > sla_hours:
+            sla_badge = (
+                f'<span class="pill sla-risk" title="Ngưỡng SLA tham chiếu {sla_hours} giờ">'
+                'Nguy cơ trễ SLA</span>'
+            )
         marker = '<span class="new-tag">Mới</span>' if is_new else ''
         opened = _opened(row['open_time']).astimezone(LOCAL_TIMEZONE).strftime('%d/%m/%Y %H:%M')
         rendered.append(
@@ -307,7 +316,7 @@ def _table_rows(rows, highlight_id):
             f'<td class="ticket-cell">{escape(str(row["ticket_id"]))} {marker}</td>'
             f'<td><span class="pill priority-{escape(priority)}">{escape(priority)}</span></td>'
             f'<td>{escape(_region(row) or "Chưa có")}</td>'
-            f'<td><span class="pill {badge}">{status}</span></td>'
+            f'<td><span class="pill {badge}">{status}</span>{sla_badge}</td>'
             f'<td><b>{interval_text(row)}</b></td><td>{opened}</td></tr>'
         )
     return rendered

@@ -1,17 +1,35 @@
 """Frontend status workflow. Never writes SQL or invents a backend API."""
+from datetime import datetime
+
+from dashboard.backlog import LOCAL_TIMEZONE
 from src import db_manager
 from dashboard.incident_form import inject_form_styles
 
 STATUSES = {'Open': 'Chờ xử lý', 'In Progress': 'Đang xử lý', 'Resolved': 'Đã giải quyết'}
+RESOLUTION_TIME_FORMAT = '%Y-%m-%d %H:%M:%S'
 
 
 def status_backend_available():
     return callable(getattr(db_manager, 'update_incident_status', None))
 
 
-def change_status(state, ticket_id, status, *, demo=False, db_path=None):
+def _resolution_timestamp(open_time, finished_at):
+    """Interpret the UI clock as UTC+7 and match the stored ticket's timezone format."""
+    try:
+        opened = db_manager._as_datetime(open_time, 'open_time')
+    except ValueError as exc:
+        raise ValueError('Thời điểm mở sự cố không hợp lệ.') from exc
+    finished_at = finished_at.replace(tzinfo=LOCAL_TIMEZONE if opened.tzinfo is not None else None)
+    if finished_at < opened:
+        raise ValueError('Thời điểm hoàn tất phải bằng hoặc sau thời điểm mở sự cố.')
+    return finished_at.isoformat(sep=' ', timespec='seconds')
+
+
+def change_status(state, ticket_id, status, *, demo=False, db_path=None, resolved_at=None):
     if status not in STATUSES:
         raise ValueError('Trạng thái không hợp lệ.')
+    if resolved_at is not None and status != 'Resolved':
+        raise ValueError('Chỉ nhập thời điểm hoàn tất khi giải quyết sự cố.')
     if demo:
         rows = state.get('demo_tickets', [])
         row = next((row for row in rows if row['ticket_id'] == ticket_id), None)
@@ -19,12 +37,27 @@ def change_status(state, ticket_id, status, *, demo=False, db_path=None):
             raise ValueError('Không tìm thấy mã sự cố.')
         if row['status'] == status:
             return False
-        state['demo_tickets'] = [dict(item, status=status) if item['ticket_id'] == ticket_id else dict(item) for item in rows]
+        updates = {'status': status}
+        if status == 'Resolved':
+            open_time = row['open_time']
+            finished_at = (
+                _resolution_timestamp(open_time, datetime.now(LOCAL_TIMEZONE))
+                if resolved_at is None
+                else db_manager._valid_time(resolved_at, 'resolved_at')
+            )
+            updates.update(
+                resolved_at=finished_at,
+                actual_ttr_hours=db_manager._actual_ttr_hours(open_time, finished_at),
+            )
+        state['demo_tickets'] = [
+            dict(item, **updates) if item['ticket_id'] == ticket_id else dict(item) for item in rows
+        ]
         return True
     if not status_backend_available():
         raise RuntimeError('Chờ Backend bàn giao API cập nhật trạng thái.')
     # Confirmed Backend contract: True on success, False when ticket is absent.
-    result = db_manager.update_incident_status(ticket_id, status, db_path=db_path)
+    resolution = {'resolved_at': resolved_at} if resolved_at is not None else {}
+    result = db_manager.update_incident_status(ticket_id, status, db_path=db_path, **resolution)
     if result is False:
         raise ValueError('Không tìm thấy mã sự cố; hãy tải lại danh sách.')
     if result is not True:
@@ -69,10 +102,12 @@ def render_status_editor(
 
     options = {row["ticket_id"]: row for row in rows}
     ticket_key = key_prefix + "_ticket"
+    resolved_at_key = key_prefix + "_resolved_at"
 
     def clear_confirmation():
         st.session_state[key_prefix + "_target"] = None
         st.session_state[key_prefix + "_confirm"] = False
+        st.session_state.pop(resolved_at_key, None)
 
     # Streamlit replaces missing options without calling the widget's on_change.
     if ticket_key in st.session_state and st.session_state[ticket_key] not in options:
@@ -121,6 +156,14 @@ def render_status_editor(
 
         current_status = options[ticket].get("status")
         st.caption(f"Trạng thái hiện tại · {STATUSES.get(current_status, 'Chưa xác định')}")
+        finished_at_input = None
+        if target == "Resolved":
+            finished_at_input = st.text_input(
+                "Thời điểm hoàn tất thực tế (UTC+7)",
+                value=datetime.now(LOCAL_TIMEZONE).strftime(RESOLUTION_TIME_FORMAT),
+                key=resolved_at_key,
+                help="Nhập theo định dạng YYYY-MM-DD HH:MM:SS.",
+            )
 
     if not submit:
         return False
@@ -135,6 +178,19 @@ def render_status_editor(
         st.info("Trạng thái đã là giá trị này; không gửi cập nhật lại.")
         return False
 
+    resolved_at = None
+    if target == "Resolved":
+        try:
+            finished_at = datetime.strptime(finished_at_input.strip(), RESOLUTION_TIME_FORMAT)
+        except ValueError:
+            st.warning("Nhập thời điểm hoàn tất theo định dạng YYYY-MM-DD HH:MM:SS (UTC+7).")
+            return False
+        try:
+            resolved_at = _resolution_timestamp(options[ticket].get("open_time"), finished_at)
+        except ValueError as exc:
+            st.warning(str(exc))
+            return False
+
     try:
         changed = change_status(
             state,
@@ -142,6 +198,7 @@ def render_status_editor(
             target,
             demo=demo,
             db_path=db_path,
+            resolved_at=resolved_at,
         )
     except Exception:
         st.error(
