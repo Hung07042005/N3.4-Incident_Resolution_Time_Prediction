@@ -63,38 +63,83 @@ def _valid_hours(value):
     )
 
 
-def sort_backlog(rows):
-    """Backend ranker or explicitly temporary UI stub: TTR DESC, missing last."""
+def sort_backlog(rows, mode="ttr_desc"):
+    """Rank copied backlog rows using the selected backend ranking mode."""
     copies = [dict(row) for row in rows]
-    ranker = getattr(prediction_service, 'rank_backlog', None)
+
+    if mode not in ("ttr_desc", "priority_first"):
+        raise ValueError("Tiêu chí sắp xếp không hợp lệ.")
+
+    ranker = getattr(prediction_service, "rank_backlog", None)
+
     if callable(ranker):
-        ordered = ranker(copies)
+        ordered = ranker(copies, mode=mode)
     else:
-        # Temporary read-only stub for parallel development; no Priority-first fallback.
+        if mode != "ttr_desc":
+            raise RuntimeError(
+                "Backend chưa hỗ trợ sắp xếp theo mức độ ưu tiên."
+            )
+
+        # Legacy fallback is retained only for the default TTR mode.
         def key(row):
-            ttr = row.get('predicted_ttr_hours')
+            ttr = row.get("predicted_ttr_hours")
             valid = _valid_hours(ttr)
-            return (not valid, -ttr if valid else 0, PRIORITIES.get(row.get('priority'),99),
-                    _opened(row.get('open_time')).astimezone(timezone.utc), str(row.get('ticket_id','')))
+            return (
+                not valid,
+                -ttr if valid else 0,
+                PRIORITIES.get(row.get("priority"), 99),
+                _opened(row.get("open_time")).astimezone(timezone.utc),
+                str(row.get("ticket_id", "")),
+            )
+
         ordered = sorted(copies, key=key)
+
     output = []
+
     for position, row in enumerate(ordered, 1):
         item = dict(row)
-        item.update(rank=position, position=position)
+        item.update(
+            rank=position,
+            position=position,
+            ranking_basis=mode,
+        )
         output.append(item)
+
     return output
 
 
-def load_backlog(db_path=None):
+def load_backlog(db_path=None, mode="ttr_desc"):
+    """Read active SQLite incidents using the selected ranking mode."""
     path = Path(db_path) if db_path is not None else db_manager.DEFAULT_DB_PATH
-    if not path.is_file():
-        raise FileNotFoundError('Chưa có database. Hãy khởi tạo bằng python src/db_setup.py trước.')
-    reader = getattr(prediction_service, 'get_ranked_backlog', None)
-    if callable(reader):
-        # Preserve the authoritative backend order; do not apply the old UI sorter.
-        return [dict(row, rank=i, position=i) for i,row in enumerate(reader(db_path=path),1)]
-    return sort_backlog(db_manager.get_active_incidents(path))
 
+    if not path.is_file():
+        raise FileNotFoundError(
+            "Chưa có database. Hãy khởi tạo bằng python src/db_setup.py trước."
+        )
+
+    reader = getattr(prediction_service, "get_ranked_backlog", None)
+
+    if callable(reader):
+        ordered = (
+    reader(db_path=path)
+    if mode == "ttr_desc"
+    else reader(db_path=path, mode=mode)
+)
+
+        return [
+            dict(
+                row,
+                rank=i,
+                position=i,
+                ranking_basis=mode,
+            )
+            for i, row in enumerate(ordered, 1)
+        ]
+
+    return sort_backlog(
+        db_manager.get_active_incidents(path),
+        mode=mode,
+    )
 
 def position_of(rows, ticket_id):
     if ticket_id is None:
@@ -171,9 +216,14 @@ def save_submission_once(state, submission, prediction, *, demo=False, db_path=N
     return record
 
 
-def active_demo_rows(state):
-    return sort_backlog(row for row in state.get('demo_tickets', []) if row.get('status') in ACTIVE_STATUSES)
-
+def active_demo_rows(state, mode="ttr_desc"):
+    """Return active Demo tickets ranked by the selected mode."""
+    active = (
+        row
+        for row in state.get("demo_tickets", [])
+        if row.get("status") in ACTIVE_STATUSES
+    )
+    return sort_backlog(active, mode=mode)
 
 def enrich_intervals(rows, state):
     """Overlay confirmed session predictions; no invented intervals or DB writes."""
@@ -331,6 +381,21 @@ def render_backlog(rows, highlight_id=None, *, demo=False):
     title = 'Hàng đợi sự cố — Minh họa' if demo else 'Hàng đợi sự cố — SQLite'
     st.markdown(f'<div class="queue-top">{heading(title, "list")}<div class="priority-counts">{chips}</div></div>', unsafe_allow_html=True)
     mode = 'demo' if demo else 'live'
+
+    # SCRUM-72: UI ranking selector.
+    # The selected value is read by src/app.py on the next rerun.
+    st.radio(
+        "Tiêu chí sắp xếp",
+        options=("ttr_desc", "priority_first"),
+        format_func=lambda value: (
+            "TTR dự báo dài nhất"
+            if value == "ttr_desc"
+            else "Ưu tiên khẩn cấp P1 → P4"
+        ),
+        horizontal=True,
+        key=f"backlog_sort_{mode}",
+        help="Thay đổi thứ tự hàng đợi mà không làm mất bộ lọc.",
+    )
     query = st.text_input(
         'Tìm theo mã sự cố', placeholder='Nhập toàn bộ hoặc một phần mã sự cố…',
         key=f'backlog_search_{mode}', disabled=not rows,
@@ -384,6 +449,26 @@ def render_backlog(rows, highlight_id=None, *, demo=False):
         mime='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
         key=f'backlog_excel_{mode}', on_click='ignore', width='stretch',
     )
-    st.caption('TTR giảm dần → Priority → thời điểm mở → mã sự cố; thiếu TTR đứng cuối. Khoảng còn thiếu cần Backend cung cấp; không tự tạo từ một giá trị TTR.')
+    selected_sort = st.session_state.get(
+        f"backlog_sort_{mode}", "ttr_desc"
+    )
+
+    if selected_sort == "priority_first":
+        sort_description = (
+            "Ưu tiên P1 → P4 → TTR giảm dần trong từng nhóm "
+            "→ thời điểm mở → mã sự cố. "
+            "Thiếu TTR đứng cuối nhóm ưu tiên tương ứng."
+        )
+    else:
+        sort_description = (
+            "TTR giảm dần → Priority → thời điểm mở → mã sự cố. "
+            "Thiếu TTR đứng cuối toàn hàng đợi."
+        )
+
+    st.caption(
+        sort_description
+        + " Khoảng dự báo còn thiếu cần Backend cung cấp; "
+        "không tự tạo từ một giá trị TTR."
+    )
     if demo:
         st.caption('Dữ liệu minh họa chỉ lưu trong phiên; không ghi SQLite.')

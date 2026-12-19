@@ -37,6 +37,14 @@ if state_key not in st.session_state:
         now = datetime.now(ZoneInfo("Asia/Bangkok")).replace(tzinfo=None, microsecond=0)
         st.session_state[state_key]["demo_tickets"] = initial_queue(now)
 state = st.session_state[state_key]
+
+# SCRUM-72: Keep the selected ranking mode across Streamlit reruns.
+# The selector itself will be rendered above the backlog table.
+sort_key = "backlog_sort_demo" if is_demo else "backlog_sort_live"
+ranking_mode = st.session_state.get(sort_key, "ttr_desc")
+
+if ranking_mode not in ("ttr_desc", "priority_first"):
+    ranking_mode = "ttr_desc"
 event_started = None
 ready = True
 if not is_demo:
@@ -106,7 +114,11 @@ current = state.get("current")
 queue_error = None
 backlog_started = perf_counter()
 try:
-    queue = active_demo_rows(state) if is_demo else load_backlog(db_path)
+    queue = (
+    active_demo_rows(state, mode=ranking_mode)
+    if is_demo
+    else load_backlog(db_path, mode=ranking_mode)
+)
     queue = enrich_intervals(queue, state)
     queue = attach_intervals(queue, demo=is_demo)
 except Exception:
