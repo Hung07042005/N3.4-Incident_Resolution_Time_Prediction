@@ -153,9 +153,50 @@ class Scrum72SortingTests(unittest.TestCase):
 
                 self.assertEqual(excel_result, expected)
 
+    def test_same_priority_descending_and_missing_ttr_last_within_group(self):
+        rows = sample_rows() + [
+            {
+                "ticket_id": "INC-P1-HIGHER",
+                "priority": "P1",
+                "region": "North",
+                "status": "Open",
+                "predicted_ttr_hours": 18.0,
+                "open_time": "2026-11-01 09:30:00",
+            },
+            {
+                "ticket_id": "INC-P1-NONE",
+                "priority": "P1",
+                "region": "North",
+                "status": "Open",
+                "predicted_ttr_hours": None,
+                "open_time": "2026-11-01 07:00:00",
+            },
+        ]
+        prio = sort_backlog(rows, mode="priority_first")
+        self.assertEqual(
+            [r["ticket_id"] for r in prio],
+            ["INC-P1-HIGHER", "INC-P1-SHORT", "INC-P1-NONE", "INC-P2-MEDIUM", "INC-P4-LONG"],
+        )
+        ttr = sort_backlog(rows, mode="ttr_desc")
+        self.assertEqual(
+            [r["ticket_id"] for r in ttr],
+            ["INC-P4-LONG", "INC-P2-MEDIUM", "INC-P1-HIGHER", "INC-P1-SHORT", "INC-P1-NONE"],
+        )
 
-if __name__ == "__main__":
-    unittest.main()
+    def test_filtered_csv_excel_preserve_global_positions_in_both_modes(self):
+        rows = sample_rows()
+        for mode, expected_pos in (("ttr_desc", 3), ("priority_first", 1)):
+            with self.subTest(mode=mode):
+                ranked = sort_backlog(rows, mode=mode)
+                visible = search_backlog(ranked, "P1", priorities=["P1"], regions=["North"], statuses=["Open"])
+                csv_rows = list(csv.reader(StringIO(backlog_csv(visible).decode("utf-8-sig"))))
+                self.assertEqual([(int(r[0]), r[1]) for r in csv_rows[1:]], [(expected_pos, "INC-P1-SHORT")])
+                wb = load_workbook(BytesIO(backlog_excel(visible)), read_only=True, data_only=True)
+                try:
+                    xlsx_rows = list(wb.active.values)[1:]
+                    self.assertEqual([(int(r[0]), r[1]) for r in xlsx_rows], [(expected_pos, "INC-P1-SHORT")])
+                finally:
+                    wb.close()
 
 class Scrum72DemoAppTests(unittest.TestCase):
 
