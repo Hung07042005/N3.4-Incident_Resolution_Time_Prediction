@@ -14,6 +14,20 @@ from typing import Any
 DEFAULT_DB_PATH = Path(__file__).resolve().parents[1] / 'data' / 'itsm_backlog.db'
 ALLOWED_STATUS = {'Open', 'In Progress', 'Resolved'}
 ALLOWED_PRIORITY = {'P1', 'P2', 'P3', 'P4'}
+ALLOWED_TEAMS = (
+    'Đội Mạng lõi',
+    'Đội Truyền dẫn',
+    'Đội Truy nhập',
+    'Đội Phần mềm',
+    'Đội Hiện trường',
+)
+TEAM_DESCRIPTIONS = {
+    'Đội Mạng lõi': 'Core network, routing và sự cố ảnh hưởng diện rộng.',
+    'Đội Truyền dẫn': 'Cáp quang, DWDM/MW và thiết bị truyền dẫn giữa các nút.',
+    'Đội Truy nhập': 'FTTH, OLT/ONT, BRAS và tuyến thuê bao.',
+    'Đội Phần mềm': 'Ứng dụng, OSS/BSS, API và cấu hình dịch vụ.',
+    'Đội Hiện trường': 'Điều phối kỹ thuật viên xử lý trực tiếp tại trạm/tuyến.',
+}
 INSERT_COLUMNS = (
     'ticket_id', 'open_time', 'priority', 'incident_type', 'region',
     'network_layer', 'affected_customers_est_at_open', 'team_backlog_at_open',
@@ -290,6 +304,111 @@ def update_incident_status(
         )
 
         return cursor.rowcount == 1
+
+
+def update_incidents_batch(
+    ticket_ids: list[str],
+    db_path=None,
+    *,
+    new_status: str | None = None,
+    assigned_team: str | None = None,
+) -> int:
+    """Atomically assign one team or move Open incidents to In Progress.
+
+    Every requested ticket must exist and be active. A status batch accepts only
+    Open incidents; a team assignment accepts Open and In Progress incidents.
+    Exactly one of ``new_status`` or ``assigned_team`` must be provided.
+
+    Return the number of updated tickets. Invalid input, missing tickets, or
+    ineligible statuses raise ValueError without changing any ticket.
+    """
+    if not isinstance(ticket_ids, list) or not ticket_ids:
+        raise ValueError('ticket_ids must be a non-empty list')
+
+    cleaned_ids = []
+    seen_ids = set()
+    for ticket_id in ticket_ids:
+        if not isinstance(ticket_id, str) or not ticket_id.strip():
+            raise ValueError('ticket_ids must contain non-empty strings')
+        cleaned_id = ticket_id.strip()
+        if cleaned_id in seen_ids:
+            raise ValueError(f'duplicate ticket_id: {cleaned_id}')
+        seen_ids.add(cleaned_id)
+        cleaned_ids.append(cleaned_id)
+
+    if (new_status is None) == (assigned_team is None):
+        raise ValueError('provide exactly one of new_status or assigned_team')
+
+    if new_status is not None and new_status != 'In Progress':
+        raise ValueError('batch status update only supports Open to In Progress')
+
+    team_value = None
+    if assigned_team is not None:
+        if not isinstance(assigned_team, str):
+            raise ValueError('assigned_team must be a valid team')
+        team_value = assigned_team.strip()
+        if team_value not in ALLOWED_TEAMS:
+            raise ValueError('assigned_team must be one of the allowed teams')
+
+    path = _db_path(db_path).resolve()
+    if not path.is_file():
+        raise FileNotFoundError(f'Database not found: {path}')
+
+    _migrate_if_present(path)
+    placeholders = ', '.join('?' for _ in cleaned_ids)
+
+    with closing(
+        sqlite3.connect(
+            path.as_uri() + '?mode=rw',
+            uri=True,
+            timeout=10,
+        )
+    ) as connection, connection:
+        connection.execute('BEGIN IMMEDIATE')
+        rows = connection.execute(
+            f'SELECT ticket_id, status FROM incidents WHERE ticket_id IN ({placeholders})',
+            tuple(cleaned_ids),
+        ).fetchall()
+        statuses = {row[0]: row[1] for row in rows}
+
+        missing_ids = [ticket_id for ticket_id in cleaned_ids if ticket_id not in statuses]
+        if missing_ids:
+            raise ValueError(f'ticket_ids not found: {", ".join(missing_ids)}')
+
+        if new_status is not None:
+            ineligible_ids = [
+                ticket_id
+                for ticket_id in cleaned_ids
+                if statuses[ticket_id] != 'Open'
+            ]
+        else:
+            ineligible_ids = [
+                ticket_id
+                for ticket_id in cleaned_ids
+                if statuses[ticket_id] not in ('Open', 'In Progress')
+            ]
+        if ineligible_ids:
+            if new_status is not None:
+                reason = 'only Open incidents can move to In Progress'
+            else:
+                reason = 'team assignment requires active incidents'
+            raise ValueError(f'{reason}: {", ".join(ineligible_ids)}')
+
+        if new_status is not None:
+            cursor = connection.execute(
+                f"UPDATE incidents SET status = ? WHERE ticket_id IN ({placeholders})",
+                (new_status, *cleaned_ids),
+            )
+        else:
+            cursor = connection.execute(
+                f"UPDATE incidents SET assigned_team = ? WHERE ticket_id IN ({placeholders})",
+                (team_value, *cleaned_ids),
+            )
+
+        if cursor.rowcount != len(cleaned_ids):
+            raise RuntimeError('batch update did not update every requested incident')
+
+        return cursor.rowcount
 
 
 def main() -> None:

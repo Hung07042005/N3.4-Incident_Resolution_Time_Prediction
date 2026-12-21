@@ -1,5 +1,6 @@
 """Frontend status workflow. Never writes SQL or invents a backend API."""
 from datetime import datetime
+import sqlite3
 
 from dashboard.backlog import LOCAL_TIMEZONE
 from src import db_manager
@@ -63,6 +64,63 @@ def change_status(state, ticket_id, status, *, demo=False, db_path=None, resolve
     if result is not True:
         raise RuntimeError('Backend chưa xác nhận cập nhật thành công. Hãy tải lại danh sách để kiểm tra.')
     return True
+
+
+def update_batch(state, ticket_ids, *, demo=False, db_path=None, new_status=None, assigned_team=None):
+    if not isinstance(ticket_ids, list) or not ticket_ids:
+        raise ValueError('Chọn ít nhất một mã sự cố.')
+    cleaned_ids = []
+    seen_ids = set()
+    for ticket_id in ticket_ids:
+        if not isinstance(ticket_id, str) or not ticket_id.strip():
+            raise ValueError('Mã sự cố phải là chuỗi không rỗng.')
+        cleaned_id = ticket_id.strip()
+        if cleaned_id in seen_ids:
+            raise ValueError(f'Mã sự cố bị lặp: {cleaned_id}.')
+        seen_ids.add(cleaned_id)
+        cleaned_ids.append(cleaned_id)
+    ticket_ids = cleaned_ids
+    if (new_status is None) == (assigned_team is None):
+        raise ValueError('Chọn đúng một thao tác hàng loạt.')
+    if new_status is not None and new_status != 'In Progress':
+        raise ValueError('Chỉ hỗ trợ chuyển hàng loạt từ Open sang In Progress.')
+    if assigned_team is not None and assigned_team not in db_manager.ALLOWED_TEAMS:
+        raise ValueError('Đội xử lý không hợp lệ.')
+
+    if demo:
+        rows = state.get('demo_tickets', [])
+        by_id = {row['ticket_id']: row for row in rows}
+        missing = [ticket_id for ticket_id in ticket_ids if ticket_id not in by_id]
+        if missing:
+            raise ValueError(f'Không tìm thấy mã sự cố: {", ".join(missing)}.')
+        if new_status is not None:
+            invalid = [ticket_id for ticket_id in ticket_ids if by_id[ticket_id].get('status') != 'Open']
+            if invalid:
+                raise ValueError(f'Chỉ chuyển được ticket Open: {", ".join(invalid)}.')
+        else:
+            invalid = [
+                ticket_id for ticket_id in ticket_ids
+                if by_id[ticket_id].get('status') not in ('Open', 'In Progress')
+            ]
+            if invalid:
+                raise ValueError(f'Chỉ phân công ticket đang hoạt động: {", ".join(invalid)}.')
+        updates = {'status': new_status} if new_status is not None else {'assigned_team': assigned_team}
+        selected = set(ticket_ids)
+        state['demo_tickets'] = [
+            dict(row, **updates) if row['ticket_id'] in selected else dict(row)
+            for row in rows
+        ]
+        return len(ticket_ids)
+
+    updater = getattr(db_manager, 'update_incidents_batch', None)
+    if not callable(updater):
+        raise RuntimeError('Backend chưa có API cập nhật hàng loạt.')
+    return updater(
+        ticket_ids,
+        db_path=db_path,
+        new_status=new_status,
+        assigned_team=assigned_team,
+    )
 
 
 def render_status_editor(
@@ -216,4 +274,83 @@ def render_status_editor(
             "Trạng thái không thay đổi; không gửi ghi lại."
         )
 
+    return True
+
+
+def render_batch_editor(state, rows, *, demo=False, db_path=None, key_prefix="status_batch"):
+    import streamlit as st
+
+    options = {row["ticket_id"]: row for row in rows}
+    if not options:
+        return False
+
+    available = demo or callable(getattr(db_manager, 'update_incidents_batch', None))
+    ids_key = key_prefix + "_tickets"
+    selected_status_key = key_prefix + "_confirm"
+
+    with st.container(key=f"batch_editor_{key_prefix}", border=True):
+        st.markdown("**Cập nhật hàng loạt**")
+        selected_ids = st.multiselect(
+            "Chọn nhiều mã sự cố",
+            list(options),
+            key=ids_key,
+            placeholder="Chọn một hoặc nhiều sự cố",
+        )
+        team_column, assignment_column = st.columns((2, 1), vertical_alignment="bottom")
+        with team_column:
+            selected_team = st.selectbox(
+                "Đội xử lý",
+                db_manager.ALLOWED_TEAMS,
+                index=None,
+                placeholder="Chọn đội",
+                format_func=lambda team: f"{team} — {db_manager.TEAM_DESCRIPTIONS[team]}",
+                key=key_prefix + "_team",
+            )
+        with assignment_column:
+            assign_clicked = st.button(
+                "Gán đội đã chọn",
+                key=key_prefix + "_assign",
+                disabled=not available or not selected_ids,
+                width="stretch",
+            )
+        confirm = st.checkbox(
+            "Xác nhận cập nhật hàng loạt",
+            key=selected_status_key,
+        )
+        all_open = bool(selected_ids) and all(options[ticket_id].get("status") == "Open" for ticket_id in selected_ids)
+        if selected_ids and not all_open:
+            st.caption("Chỉ chọn ticket đang Open để chuyển hàng loạt sang In Progress.")
+        move_clicked = st.button(
+            "Chuyển Open → In Progress",
+            key=key_prefix + "_in_progress",
+            disabled=not available or not all_open,
+            width="stretch",
+        )
+
+    if not assign_clicked and not move_clicked:
+        return False
+    if not confirm:
+        st.warning("Đánh dấu xác nhận trước khi cập nhật hàng loạt.")
+        return False
+    if assign_clicked and selected_team is None:
+        st.warning("Chọn đội xử lý trước khi gán.")
+        return False
+
+    try:
+        count = update_batch(
+            state,
+            selected_ids,
+            demo=demo,
+            db_path=db_path,
+            new_status="In Progress" if move_clicked else None,
+            assigned_team=selected_team if assign_clicked else None,
+        )
+    except (OSError, RuntimeError, sqlite3.Error, ValueError) as exc:
+        st.error(f"Không thể cập nhật hàng loạt: {exc}")
+        return False
+
+    if assign_clicked:
+        state["status_notice"] = f"Đã gán {count} sự cố cho {selected_team}."
+    else:
+        state["status_notice"] = f"Đã chuyển {count} sự cố sang Đang xử lý."
     return True

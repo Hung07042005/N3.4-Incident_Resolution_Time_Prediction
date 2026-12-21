@@ -36,7 +36,7 @@ STATUS_BADGES = {
 UNKNOWN_STATUS = ('Chưa xác định', 'status-unknown')
 EXPORT_HEADERS = (
     'Vị trí', 'Mã sự cố', 'Ưu tiên', 'Khu vực', 'Trạng thái', 'TTR dự báo (giờ)',
-    'Cận dưới (giờ)', 'Cận trên (giờ)', 'Thời điểm mở (UTC+7)',
+    'Cận dưới (giờ)', 'Cận trên (giờ)', 'Thời điểm mở (UTC+7)', 'Đội xử lý',
 )
 DB_FEATURES = (
     "priority", "incident_type", "region", "network_layer",
@@ -258,19 +258,24 @@ def _region(row):
     return str(row.get('region') or '').strip()
 
 
-def search_backlog(rows, query, *, priorities=(), regions=(), statuses=()):
+def search_backlog(rows, query, *, priorities=(), regions=(), statuses=(), assigned_teams=()):
     needle = query.strip().casefold() if isinstance(query, str) else ''
     # Filter the ranked queue so visible rows keep their global positions.
     items = list(rows)
     if not all('position' in row for row in items):
         items = sort_backlog(items)
     priorities, regions, statuses = set(priorities), set(regions), set(statuses)
+    assigned_teams = set(assigned_teams)
     return [
         row for row in items
         if needle in str(row['ticket_id']).casefold()
         and (not priorities or row.get('priority') in priorities)
         and (not regions or _region(row) in regions)
         and (not statuses or row.get('status') in statuses)
+        and (
+            not assigned_teams
+            or str(row.get('assigned_team') or '').strip() in assigned_teams
+        )
     ]
 
 
@@ -308,6 +313,7 @@ def _export_rows(rows):
             row['position'], str(row['ticket_id']), row.get('priority'), _region(row) or 'Chưa có',
             STATUS_BADGES.get(row.get('status'), UNKNOWN_STATUS)[0], ttr if _valid_hours(ttr) else None,
             lower, upper, _opened(row['open_time']).astimezone(LOCAL_TIMEZONE).strftime('%d/%m/%Y %H:%M:%S'),
+            str(row.get('assigned_team') or '').strip() or 'Chưa phân công',
         )
 
 
@@ -364,8 +370,10 @@ def _table_rows(rows, highlight_id):
         rendered.append(
             f'<tr class="{"new" if is_new else ""}"><td>{"★ " if is_new else ""}{row["position"]}</td>'
             f'<td class="ticket-cell">{escape(str(row["ticket_id"]))} {marker}</td>'
+            f'<td>{escape(str(row.get("incident_type") or "").strip() or "Chưa có")}</td>'
             f'<td><span class="pill priority-{escape(priority)}">{escape(priority)}</span></td>'
             f'<td>{escape(_region(row) or "Chưa có")}</td>'
+            f'<td>{escape(str(row.get("assigned_team") or "").strip() or "Chưa phân công")}</td>'
             f'<td><span class="pill {badge}">{status}</span>{sla_badge}</td>'
             f'<td><b>{interval_text(row)}</b></td><td>{opened}</td></tr>'
         )
@@ -400,7 +408,7 @@ def render_backlog(rows, highlight_id=None, *, demo=False):
         'Tìm theo mã sự cố', placeholder='Nhập toàn bộ hoặc một phần mã sự cố…',
         key=f'backlog_search_{mode}', disabled=not rows,
     )
-    filters = st.columns(3)
+    filters = st.columns(4)
     priorities = filters[0].multiselect(
         'Ưu tiên', list(PRIORITIES), placeholder='Tất cả', key=f'backlog_priority_{mode}', disabled=not rows,
     )
@@ -416,10 +424,29 @@ def render_backlog(rows, highlight_id=None, *, demo=False):
         'Trạng thái', ACTIVE_STATUSES, format_func=lambda value: STATUS_BADGES[value][0],
         placeholder='Tất cả', key=f'backlog_status_{mode}', disabled=not rows,
     )
+    team_key = f'backlog_team_{mode}'
+    team_options = set(db_manager.ALLOWED_TEAMS)
+    team_options.update(str(row.get('assigned_team') or '').strip() for row in rows)
+    team_options.update(st.session_state.get(team_key, []))
+    assigned_teams = filters[3].multiselect(
+        'Đội xử lý',
+        sorted(team_options, key=lambda value: (value.casefold(), value)),
+        format_func=lambda value: value or 'Chưa phân công',
+        placeholder='Tất cả',
+        key=team_key,
+        disabled=not rows,
+    )
     if not rows:
         st.info('Chưa có sự cố đang hoạt động trong hàng đợi.')
         return
-    visible = search_backlog(rows, query, priorities=priorities, regions=regions, statuses=statuses)
+    visible = search_backlog(
+        rows,
+        query,
+        priorities=priorities,
+        regions=regions,
+        statuses=statuses,
+        assigned_teams=assigned_teams,
+    )
     st.caption(f'{len(visible)} kết quả / {len(rows)} sự cố đang hoạt động · Vị trí giữ nguyên trong toàn hàng đợi.')
     if (highlight_id and any(row['ticket_id'] == highlight_id for row in rows)
             and not any(row['ticket_id'] == highlight_id for row in visible)):
@@ -432,8 +459,8 @@ def render_backlog(rows, highlight_id=None, *, demo=False):
     start = max(0, min(index - 2, len(visible) - 6))
     def table(items, css_class):
         return (f'<div class="{css_class}"><table class="queue-table"><thead><tr>'
-                '<th>Vị trí</th><th>Mã sự cố</th><th>Ưu tiên</th><th>Khu vực</th>'
-                '<th>Trạng thái</th><th>Khoảng dự báo TTR</th><th>Thời điểm mở</th>'
+                '<th>Vị trí</th><th>Mã sự cố</th><th>Loại sự cố</th><th>Ưu tiên</th><th>Khu vực</th>'
+                '<th>Đội xử lý</th><th>Trạng thái</th><th>Khoảng dự báo TTR</th><th>Thời điểm mở</th>'
                 '</tr></thead><tbody>' + ''.join(items) + '</tbody></table></div>')
     st.markdown(table(rendered[start:start + 6], 'queue-window'), unsafe_allow_html=True)
     if len(visible) > 6:

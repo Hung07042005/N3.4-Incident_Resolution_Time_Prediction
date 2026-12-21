@@ -18,7 +18,7 @@ from dashboard.prediction_adapter import prepare_prediction, predict_incident_wi
 from dashboard.results import render_prediction, validate_prediction
 from dashboard.explanation_view import render_explanation, render_global_importance
 from src.db_manager import DEFAULT_DB_PATH
-from dashboard.status_view import render_status_editor
+from dashboard.status_view import render_status_editor, render_batch_editor
 from dashboard.backend_contract import prepare_missing, attach_intervals, pending_apis
 
 logger = logging.getLogger(__name__)
@@ -154,6 +154,8 @@ with right:
                 state.pop('backlog_prepared_for', None)
                 st.rerun()
             if render_status_editor(state, queue, demo=is_demo, db_path=db_path, key_prefix='edit_'+state_key):
+                st.rerun()
+            if render_batch_editor(state, queue, demo=is_demo, db_path=db_path, key_prefix='batch_'+state_key):
                 st.rerun()
             render_backlog(queue, highlight, demo=is_demo)
     with st.container(key="xai_panel"):
