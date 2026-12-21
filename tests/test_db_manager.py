@@ -6,6 +6,7 @@ import sqlite3
 import sys
 import tempfile
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 from datetime import datetime
 from pathlib import Path
@@ -16,6 +17,7 @@ from db_manager import (
     get_resolved_incidents,
     insert_new_incident,
     update_incident_prediction,
+    update_incidents_batch,
     update_incident_status,
 )
 from db_setup import SCHEMA_VERSION, init_db
@@ -1040,6 +1042,86 @@ class DBManagerTests(unittest.TestCase):
             )
         self.assertEqual(self.read_ticket()['assigned_team'], 'Access')
 
+    def test_batch_assigns_team_to_active_incidents(self):
+        insert_new_incident(self.ticket('INC100'), self.db)
+        insert_new_incident(self.ticket('INC200', status='In Progress'), self.db)
+
+        updated = update_incidents_batch(
+            ['INC100', 'INC200'],
+            self.db,
+            assigned_team='  Đội Mạng lõi  ',
+        )
+
+        self.assertEqual(updated, 2)
+        self.assertEqual(self.read_ticket('INC100')['assigned_team'], 'Đội Mạng lõi')
+        self.assertEqual(self.read_ticket('INC200')['assigned_team'], 'Đội Mạng lõi')
+        self.assertEqual(self.read_ticket('INC100')['status'], 'Open')
+        self.assertEqual(self.read_ticket('INC200')['status'], 'In Progress')
+
+    def test_batch_moves_open_incidents_to_in_progress(self):
+        insert_new_incident(self.ticket('INC100'), self.db)
+        insert_new_incident(self.ticket('INC200'), self.db)
+
+        updated = update_incidents_batch(
+            ['INC100', 'INC200'],
+            self.db,
+            new_status='In Progress',
+        )
+
+        self.assertEqual(updated, 2)
+        self.assertEqual(self.read_ticket('INC100')['status'], 'In Progress')
+        self.assertEqual(self.read_ticket('INC200')['status'], 'In Progress')
+
+    def test_batch_rejects_ineligible_ticket_without_partial_update(self):
+        insert_new_incident(self.ticket('INC100'), self.db)
+        insert_new_incident(self.ticket('INC200', status='In Progress'), self.db)
+
+        with self.assertRaisesRegex(ValueError, 'only Open incidents'):
+            update_incidents_batch(
+                ['INC100', 'INC200'],
+                self.db,
+                new_status='In Progress',
+            )
+
+        self.assertEqual(self.read_ticket('INC100')['status'], 'Open')
+        self.assertEqual(self.read_ticket('INC200')['status'], 'In Progress')
+
+    def test_batch_rejects_invalid_team_and_missing_ticket(self):
+        insert_new_incident(self.ticket('INC100'), self.db)
+
+        with self.assertRaisesRegex(ValueError, 'allowed teams'):
+            update_incidents_batch(
+                ['INC100'],
+                self.db,
+                assigned_team='Unknown team',
+            )
+        with self.assertRaisesRegex(ValueError, 'not found'):
+            update_incidents_batch(
+                ['INC100', 'MISSING'],
+                self.db,
+                assigned_team='Đội Truy nhập',
+            )
+
+        self.assertIsNone(self.read_ticket('INC100')['assigned_team'])
+
+    def test_concurrent_batches_wait_for_sqlite_write_lock(self):
+        insert_new_incident(self.ticket('INC100'), self.db)
+        insert_new_incident(self.ticket('INC200'), self.db)
+
+        with ThreadPoolExecutor(max_workers=4) as executor:
+            results = list(executor.map(
+                lambda _: update_incidents_batch(
+                    ['INC100', 'INC200'],
+                    self.db,
+                    assigned_team='Đội Truyền dẫn',
+                ),
+                range(4),
+            ))
+
+        self.assertEqual(results, [2, 2, 2, 2])
+        self.assertEqual(self.read_ticket('INC100')['assigned_team'], 'Đội Truyền dẫn')
+        self.assertEqual(self.read_ticket('INC200')['assigned_team'], 'Đội Truyền dẫn')
+
     def test_status_update_migrates_legacy_database(self):
         legacy = self._legacy_db('legacy_status.db')
         self.assertTrue(
@@ -1061,6 +1143,20 @@ class DBManagerTests(unittest.TestCase):
             [item['ticket_id'] for item in get_resolved_incidents(legacy)],
             ['INC100'],
         )
+
+    def test_batch_assignment_migrates_legacy_database(self):
+        legacy = self._legacy_db('legacy_batch.db')
+
+        updated = update_incidents_batch(
+            ['INC100'],
+            legacy,
+            assigned_team='Đội Truy nhập',
+        )
+
+        self.assertEqual(updated, 1)
+        row = self._read_path(legacy)
+        self.assertEqual(row['assigned_team'], 'Đội Truy nhập')
+        self.assertEqual(self._versions(legacy)[-1][0], SCHEMA_VERSION)
 
 
 if __name__ == '__main__':

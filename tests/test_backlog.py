@@ -1,14 +1,19 @@
 """Day 2: isolated SQLite, deterministic ordering, persistence and safe display."""
 import gc
 import hashlib
+import csv
+from io import BytesIO, StringIO
 from pathlib import Path
 import sqlite3
 import tempfile
 import unittest
 from unittest.mock import patch
 
+from openpyxl import load_workbook
+
 from dashboard.backlog import (load_backlog, sort_backlog, position_of,
-                               save_submission_once, render_backlog)
+                               save_submission_once, render_backlog, search_backlog,
+                               backlog_csv, backlog_excel, _table_rows)
 from src.db_setup import init_db
 
 
@@ -139,6 +144,42 @@ class BacklogTests(unittest.TestCase):
         save_submission_once(state, self.submission(), self.prediction, demo=True)
         with self.assertRaises(ValueError):
             save_submission_once(state, self.submission(ticket_id='OTHER'), self.prediction, demo=True)
+
+    def test_team_filter_table_and_exports_share_assigned_team(self):
+        rows = [
+            dict(ticket_id='A', incident_type='Mạng lõi', priority='P1', region='Bắc', status='Open',
+                 open_time='2026-11-21 10:00:00', assigned_team='Đội Mạng lõi', position=1),
+            dict(ticket_id='B', incident_type='Truyền dẫn', priority='P2', region='Nam', status='Open',
+                 open_time='2026-11-21 10:00:00', assigned_team=None, position=2),
+        ]
+        visible = search_backlog(rows, '', assigned_teams=['Đội Mạng lõi'])
+        self.assertEqual([row['ticket_id'] for row in visible], ['A'])
+        row_html = _table_rows(visible, None)[0]
+        self.assertLess(row_html.index('A'), row_html.index('Mạng lõi'))
+        self.assertLess(row_html.index('Mạng lõi'), row_html.index('priority-P1'))
+        self.assertEqual(row_html.count('Đội Mạng lõi'), 1)
+
+        with patch('dashboard.backlog.st') as ui:
+            render_backlog(visible)
+        queue_html = next(call.args[0] for call in ui.markdown.call_args_list if 'queue-table' in call.args[0])
+        self.assertIn(
+            '<th>Mã sự cố</th><th>Loại sự cố</th><th>Ưu tiên</th>',
+            queue_html,
+        )
+
+        csv_rows = list(csv.reader(StringIO(backlog_csv(visible).decode('utf-8-sig'))))
+        self.assertEqual(csv_rows[0][-1], 'Đội xử lý')
+        self.assertEqual(csv_rows[1][-1], 'Đội Mạng lõi')
+        workbook = load_workbook(BytesIO(backlog_excel(visible)), read_only=True, data_only=True)
+        try:
+            exported = list(workbook.active.values)
+        finally:
+            workbook.close()
+        self.assertEqual(exported[0][-1], 'Đội xử lý')
+        self.assertEqual(exported[1][-1], 'Đội Mạng lõi')
+
+        unassigned = search_backlog(rows, '', assigned_teams=[''])
+        self.assertEqual([row['ticket_id'] for row in unassigned], ['B'])
 
 
 if __name__ == '__main__':

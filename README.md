@@ -236,6 +236,8 @@ Kết quả đo: [máy chủ](reports/task4_day3_benchmark.json), [trình duyệ
 - KPI chính và bảng ưu tiên khoảng TTR. Không có lower_hours/upper_hours thì hiện chưa có khoảng, không tự dựng từ TTR đơn lẻ.
 - Cập nhật trạng thái trong Demo chỉ sửa bộ nhớ phiên. Chọn mã → chọn trạng thái → xác nhận → Cập nhật; Resolved được loại khỏi Active Backlog ngay.
 - SQLite thật: giao diện gọi update_incident_status sau khi người dùng xác nhận; Resolved vẫn nằm trong DB nhưng không còn trong Active Backlog.
+- Cập nhật hàng loạt: chọn nhiều mã sự cố để gán một đội hoặc chuyển các ticket `Open` sang `In Progress`. Demo chỉ cập nhật session; SQLite cập nhật trong một transaction và báo lỗi nếu bất kỳ ticket nào không hợp lệ.
+- Danh sách đội dùng thống nhất: Đội Mạng lõi, Đội Truyền dẫn, Đội Truy nhập, Đội Phần mềm, Đội Hiện trường. Bảng hàng đợi có cột Đội xử lý; có thể lọc theo đội và tải đội xử lý trong CSV/Excel. Ticket chưa được phân công hiển thị “Chưa phân công”.
 
 Contract TASK-1 đã triển khai và kiểm tra tích hợp:
 
