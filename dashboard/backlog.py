@@ -351,7 +351,7 @@ def backlog_excel(rows):
         return output.getvalue()
 
 
-def _table_rows(rows, highlight_id):
+def _table_rows(rows, highlight_id, *, highlight_anchor=None):
     rendered = []
     for row in rows:
         is_new = row['ticket_id'] == highlight_id
@@ -366,9 +366,10 @@ def _table_rows(rows, highlight_id):
                 'Nguy cơ trễ SLA</span>'
             )
         marker = '<span class="new-tag">Mới</span>' if is_new else ''
+        anchor = f' id="{escape(highlight_anchor)}" tabindex="-1"' if is_new and highlight_anchor else ''
         opened = _opened(row['open_time']).astimezone(LOCAL_TIMEZONE).strftime('%d/%m/%Y %H:%M')
         rendered.append(
-            f'<tr class="{"new" if is_new else ""}"><td>{"★ " if is_new else ""}{row["position"]}</td>'
+            f'<tr class="{"new" if is_new else ""}"{anchor}><td>{"★ " if is_new else ""}{row["position"]}</td>'
             f'<td class="ticket-cell">{escape(str(row["ticket_id"]))} {marker}</td>'
             f'<td>{escape(str(row.get("incident_type") or "").strip() or "Chưa có")}</td>'
             f'<td><span class="pill priority-{escape(priority)}">{escape(priority)}</span></td>'
@@ -390,9 +391,10 @@ def render_backlog(rows, highlight_id=None, *, demo=False):
     st.markdown(f'<div class="queue-top">{heading(title, "list")}<div class="priority-counts">{chips}</div></div>', unsafe_allow_html=True)
     mode = 'demo' if demo else 'live'
 
-    # SCRUM-72: UI ranking selector.
+    controls = st.container(key='queue_controls')
+    top_controls = controls.columns((1.2, 1), gap='small', vertical_alignment='bottom')
     # The selected value is read by src/app.py on the next rerun.
-    st.radio(
+    top_controls[0].radio(
         "Tiêu chí sắp xếp",
         options=("ttr_desc", "priority_first"),
         format_func=lambda value: (
@@ -404,11 +406,12 @@ def render_backlog(rows, highlight_id=None, *, demo=False):
         key=f"backlog_sort_{mode}",
         help="Thay đổi thứ tự hàng đợi mà không làm mất bộ lọc.",
     )
-    query = st.text_input(
-        'Tìm theo mã sự cố', placeholder='Nhập toàn bộ hoặc một phần mã sự cố…',
-        key=f'backlog_search_{mode}', disabled=not rows,
-    )
-    filters = st.columns(4)
+    with top_controls[1]:
+        query = st.text_input(
+            'Tìm theo mã sự cố', placeholder='Nhập toàn bộ hoặc một phần mã sự cố…',
+            key=f'backlog_search_{mode}', disabled=not rows,
+        )
+    filters = controls.columns(4, gap='small')
     priorities = filters[0].multiselect(
         'Ưu tiên', list(PRIORITIES), placeholder='Tất cả', key=f'backlog_priority_{mode}', disabled=not rows,
     )
@@ -448,24 +451,28 @@ def render_backlog(rows, highlight_id=None, *, demo=False):
         assigned_teams=assigned_teams,
     )
     st.caption(f'{len(visible)} kết quả / {len(rows)} sự cố đang hoạt động · Vị trí giữ nguyên trong toàn hàng đợi.')
-    if (highlight_id and any(row['ticket_id'] == highlight_id for row in rows)
-            and not any(row['ticket_id'] == highlight_id for row in visible)):
-        st.caption('Sự cố vừa tạo đang bị ẩn theo bộ lọc hiện tại.')
+    highlight_visible = bool(highlight_id) and any(row['ticket_id'] == highlight_id for row in visible)
+    if highlight_id and not highlight_visible and any(row['ticket_id'] == highlight_id for row in rows):
+        st.info('Sự cố vừa tạo đang bị ẩn theo bộ lọc hiện tại. Hãy đổi bộ lọc để xem lại.')
     if not visible:
         st.info('Không tìm thấy sự cố phù hợp. Thử đổi từ khóa hoặc bỏ bớt bộ lọc.')
         return
-    rendered = _table_rows(visible, highlight_id)
-    index = next((i for i, row in enumerate(visible) if row['ticket_id'] == highlight_id), 0)
-    start = max(0, min(index - 2, len(visible) - 6))
-    def table(items, css_class):
-        return (f'<div class="{css_class}"><table class="queue-table"><thead><tr>'
-                '<th>Vị trí</th><th>Mã sự cố</th><th>Loại sự cố</th><th>Ưu tiên</th><th>Khu vực</th>'
-                '<th>Đội xử lý</th><th>Trạng thái</th><th>Khoảng dự báo TTR</th><th>Thời điểm mở</th>'
-                '</tr></thead><tbody>' + ''.join(items) + '</tbody></table></div>')
-    st.markdown(table(rendered[start:start + 6], 'queue-window'), unsafe_allow_html=True)
-    if len(visible) > 6:
-        with st.expander(f'Xem toàn bộ {len(visible)} sự cố'):
-            st.markdown(table(rendered, 'queue-scroll'), unsafe_allow_html=True)
+    highlight_anchor = f'queue-{mode}-new-ticket' if highlight_visible else None
+    if highlight_anchor:
+        st.html(
+            '<div class="queue-actions">'
+            f'<a class="queue-jump" href="#{highlight_anchor}">Đến ticket mới</a>'
+            '</div>'
+        )
+    table_rows = ''.join(_table_rows(visible, highlight_id, highlight_anchor=highlight_anchor))
+    st.markdown(
+        '<div class="queue-scroll" role="region" aria-label="Bảng hàng đợi sự cố" tabindex="0">'
+        '<table class="queue-table"><thead><tr>'
+        '<th>Vị trí</th><th>Mã sự cố</th><th>Loại sự cố</th><th>Ưu tiên</th><th>Khu vực</th>'
+        '<th>Đội xử lý</th><th>Trạng thái</th><th>Khoảng dự báo TTR</th><th>Thời điểm mở</th>'
+        f'</tr></thead><tbody>{table_rows}</tbody></table></div>',
+        unsafe_allow_html=True,
+    )
     download_columns = st.columns(2)
     download_columns[0].download_button(
         'Tải CSV', lambda: backlog_csv(visible), file_name=f'hang-doi-{mode}.csv',

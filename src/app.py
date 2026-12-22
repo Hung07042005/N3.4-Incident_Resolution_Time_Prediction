@@ -20,6 +20,7 @@ from dashboard.explanation_view import render_explanation, render_global_importa
 from src.db_manager import DEFAULT_DB_PATH
 from dashboard.status_view import render_status_editor, render_batch_editor
 from dashboard.backend_contract import prepare_missing, attach_intervals, pending_apis
+from dashboard.what_if_view import render_what_if
 
 logger = logging.getLogger(__name__)
 
@@ -144,6 +145,8 @@ with right:
                 st.markdown(f'<div class="position-strip"><strong>Vị trí trong hàng đợi: <span class="position-value">{position} / {len(queue)}</span></strong><span class="note">{"Đã thêm vào hàng đợi DEMO" if is_demo else "Đã lưu SQLite"}</span></div>', unsafe_allow_html=True)
             elif not queue_error:
                 st.info("Ticket đã được lưu nhưng hiện không còn trong danh sách sự cố đang hoạt động.")
+            if not is_demo:
+                render_what_if(current["submission"], current["prediction"])
     with st.container(key="queue_panel"):
         if queue_error:
             st.error(queue_error)

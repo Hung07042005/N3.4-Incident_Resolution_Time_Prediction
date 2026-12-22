@@ -121,7 +121,7 @@ class BacklogTests(unittest.TestCase):
         self.assertFalse(result['saved'])
         self.assertFalse(path.exists())
 
-    def test_empty_and_escaped_highlight_at_end(self):
+    def test_empty_and_single_table_with_escaped_highlight(self):
         with patch('dashboard.backlog.st') as ui:
             render_backlog([])
             ui.info.assert_called_once()
@@ -131,13 +131,32 @@ class BacklogTests(unittest.TestCase):
                          status='Open', region='<b>region</b>', predicted_ttr_hours=4.5))
         with patch('dashboard.backlog.st') as ui:
             render_backlog(rows, '<script>new</script>')
-            window = ui.markdown.call_args_list[1].args[0]
-            self.assertIn('class="new"', window)
-            self.assertIn('★ 1', window)  # Predicted ticket ranks before missing-TTR rows.
-            self.assertIn('Chưa có khoảng dự báo', window)
-            self.assertIn('&lt;script&gt;new&lt;/script&gt;', window)
-            self.assertNotIn('<script>', window)
-            self.assertIn('&lt;b&gt;region&lt;/b&gt;', window)
+            tables = [call.args[0] for call in ui.markdown.call_args_list if 'class="queue-table"' in call.args[0]]
+            self.assertEqual(len(tables), 1)
+            ui.expander.assert_not_called()
+            table = tables[0]
+            self.assertEqual(table.split('<tbody>')[1].count('<tr '), len(rows))
+            self.assertIn('<tr class="new" id="queue-live-new-ticket"', table)
+            self.assertIn('href="#queue-live-new-ticket"', ui.html.call_args.args[0])
+            self.assertIn('★ 1', table)  # Predicted ticket ranks before missing-TTR rows.
+            self.assertIn('Chưa có khoảng dự báo', table)
+            self.assertIn('&lt;script&gt;new&lt;/script&gt;', table)
+            self.assertNotIn('<script>', table)
+            self.assertIn('&lt;b&gt;region&lt;/b&gt;', table)
+
+    def test_filter_can_hide_highlight_without_hiding_short_table(self):
+        rows = [dict(ticket_id=f'INC-{i:02}', position=i, priority='P2', open_time='2026-11-21 10:00:00',
+                     status='Open', region='Bắc', predicted_ttr_hours=5) for i in range(1, 8)]
+        with patch('dashboard.backlog.st') as ui:
+            ui.text_input.return_value = 'INC-07'
+            render_backlog(rows, 'INC-01', demo=True)
+            table = next(call.args[0] for call in ui.markdown.call_args_list if 'class="queue-table"' in call.args[0])
+            self.assertEqual(table.split('<tbody>')[1].count('<tr '), 1)
+            self.assertIn('<td>7</td>', table)
+            self.assertIn('INC-07', table)
+            self.assertNotIn('INC-01', table)
+            ui.html.assert_not_called()
+            self.assertIn('đang bị ẩn', ui.info.call_args.args[0])
 
     def test_changed_payload_cannot_reuse_submission_id(self):
         state = {}
