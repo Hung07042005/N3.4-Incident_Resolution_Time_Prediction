@@ -81,8 +81,80 @@ header[data-testid="stHeader"] { height: 0; background: transparent; }
 .queue-top .panel-heading { margin: 0; }
 .priority-counts { display: flex; gap: 5px; white-space: nowrap; }
 .priority-counts span { background: #f0f5fa; color: #526c87; padding: 4px 7px; border-radius: 6px; font-size: 12px; }
-.queue-window { overflow-x: auto; border: 1px solid #e7edf5; border-radius: 10px; }
-.queue-scroll { overflow: auto; max-height: 350px; border: 1px solid #e7edf5; border-radius: 10px; }
+
+.st-key-queue_panel { container: queue-panel / inline-size; }
+.st-key-queue_controls {
+  padding: 14px; border: 1px solid #d6e2ef; border-radius: 10px; background: #f4f8fc;
+}
+.status-panel-heading {
+  margin: 0; padding: 10px 12px; border-left: 3px solid var(--noc-blue); border-radius: 6px;
+  background: #eaf3fc; color: #163b63; font-size: 1rem; font-weight: 700;
+}
+:is([class*="st-key-status_editor_"], [class*="st-key-batch_editor_"]) {
+  background: #f8fbff; border-color: #d6e2ef; border-radius: 10px;
+}
+:is(.st-key-queue_controls, [class*="st-key-status_editor_"], [class*="st-key-batch_editor_"])
+  :is([data-testid="stWidgetLabel"], [data-testid="stWidgetLabel"] p, [data-testid="stCheckbox"] label p) {
+  color: #25415e; font-weight: 650;
+}
+:is(.st-key-queue_controls, [class*="st-key-status_editor_"], [class*="st-key-batch_editor_"])
+  :is([data-testid="stSelectbox"] [role="group"], [data-testid="stMultiSelect"] [role="group"],
+      [data-testid="stTextInputRootElement"], [data-testid="stCheckbox"]) {
+  min-height: 42px; border: 1px solid #8096b0; border-radius: 8px; background: #fff;
+}
+:is(.st-key-queue_controls, [class*="st-key-status_editor_"], [class*="st-key-batch_editor_"])
+  :is([data-testid="stSelectbox"] [role="group"], [data-testid="stMultiSelect"] [role="group"],
+      [data-testid="stTextInputRootElement"], [data-testid="stCheckbox"]):focus-within {
+  border-color: var(--noc-blue); box-shadow: 0 0 0 2px #b9d8f6;
+}
+:is(.st-key-queue_controls, [class*="st-key-status_editor_"], [class*="st-key-batch_editor_"])
+  :is(input[role="combobox"], [data-testid="stTextInputField"])::placeholder {
+  color: #536d88; opacity: 1;
+}
+:is([class*="st-key-status_editor_"], [class*="st-key-batch_editor_"]) [data-testid="stCheckbox"] {
+  display: flex; align-items: center; padding: 6px 9px; margin-bottom: 0 !important;
+}
+:is([class*="st-key-status_editor_"], [class*="st-key-batch_editor_"]) [data-testid="stCheckbox"] [data-testid="stWidgetLabel"] {
+  min-width: 0;
+}
+:is([class*="st-key-status_editor_"], [class*="st-key-batch_editor_"]) [data-testid="stCheckbox"] [data-testid="stMarkdownContainer"] {
+  white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; line-height: 1.35;
+}
+:is([class*="st-key-status_editor_"], [class*="st-key-batch_editor_"]) button { min-height: 42px; }
+:is([class*="st-key-status_editor_"], [class*="st-key-batch_editor_"]) button:disabled {
+  color: #52677e; background: #eef3f8; border-color: #c5d2e1;
+}
+.st-key-queue_panel [data-testid="stCaptionContainer"] p { color: #49627f; }
+
+@container queue-panel (max-width: 780px) {
+  :is(.st-key-queue_controls, [class*="st-key-status_editor_"], [class*="st-key-batch_editor_"])
+    [data-testid="stHorizontalBlock"] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  :is(.st-key-queue_controls, [class*="st-key-status_editor_"], [class*="st-key-batch_editor_"])
+    [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] { width: auto; min-width: 0; }
+  .st-key-queue_controls [data-testid="stHorizontalBlock"]:has([data-testid="stRadio"]) { grid-template-columns: 1fr; }
+  [class*="st-key-batch_editor_"] [data-testid="stColumn"]:has([data-testid="stSelectbox"]) { grid-column: 1 / -1; }
+}
+@container queue-panel (max-width: 430px) {
+  :is([class*="st-key-status_editor_"], [class*="st-key-batch_editor_"])
+    [data-testid="stHorizontalBlock"] { grid-template-columns: 1fr; }
+}
+@container queue-panel (max-width: 330px) {
+  .st-key-queue_controls [data-testid="stHorizontalBlock"] { grid-template-columns: 1fr; }
+}
+
+.queue-actions { display: flex; justify-content: flex-end; }
+.queue-actions .queue-jump {
+  display: inline-flex; align-items: center; min-height: 36px; padding: 6px 12px;
+  background: #eff6ff; color: #145595; border: 1px solid #c3d9f0; border-radius: 8px;
+  font-size: 14px; font-weight: 650; text-decoration: none;
+}
+.queue-actions .queue-jump:hover { background: #e0efff; text-decoration: underline; }
+.queue-actions .queue-jump:focus-visible,
+.queue-scroll:focus-visible { outline: 2px solid var(--noc-blue); outline-offset: 2px; }
+.queue-scroll {
+  overflow: auto; max-height: min(52vh, 420px); scroll-padding-top: 3rem;
+  border: 1px solid #e7edf5; border-radius: 10px;
+}
 .queue-table { width: 100%; border-collapse: separate!important; border-spacing: 0; font-size: 14px; white-space: nowrap; margin: 0!important; }
 .queue-table th { position: sticky; top: 0; z-index: 1; background: #edf3fa; color: #49627f; padding: 11px 9px; text-align: left; font-weight: 650; border: 0!important; }
 .queue-table td { padding: 10px 9px; border: 0!important; border-bottom: 1px solid #edf2f7!important; color: #415873; }
@@ -139,6 +211,80 @@ header[data-testid="stHeader"] { height: 0; background: transparent; }
 
 /* Explicit empty states and panel-scoped responsive cards. */
 .st-key-results_panel { container-type: inline-size; }
+.st-key-what_if_panel {
+  padding-top: 16px;
+  border-top: 1px solid var(--noc-line);
+}
+.st-key-what_if_panel .panel-heading { margin-bottom: 0; }
+.st-key-what_if_panel .panel-heading p { color: #49627d; font-size: .875rem; }
+.st-key-what_if_panel [data-testid="stForm"] {
+  background: #f4f8fd;
+  border: 1px solid #d7e4f1;
+  border-radius: 12px;
+  padding: 14px;
+}
+.st-key-what_if_panel [data-testid="stWidgetLabel"],
+.st-key-what_if_panel [data-testid="stWidgetLabel"] :is(p, span) {
+  color: #28445f;
+  font-size: .875rem;
+  font-weight: 600;
+}
+.st-key-what_if_panel :is(
+  [data-testid="stNumberInputContainer"],
+  [data-testid="stSelectbox"] div:has(> input[role="combobox"]),
+  [data-testid="stCheckbox"]
+) {
+  min-height: 42px;
+  background: #fff;
+  border: 1px solid #8fa7c0;
+  border-radius: 8px;
+}
+.st-key-what_if_panel :is(
+  [data-testid="stNumberInputContainer"],
+  [data-testid="stSelectbox"] div:has(> input[role="combobox"]),
+  [data-testid="stCheckbox"]
+):focus-within {
+  border-color: var(--noc-blue);
+  box-shadow: 0 0 0 2px #c5def6;
+}
+.st-key-what_if_panel [data-testid="stCheckbox"] {
+  display: flex;
+  align-items: center;
+  padding: 8px 10px;
+}
+.st-key-what_if_panel [data-testid="stCheckbox"] [data-testid="stWidgetLabel"] {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.st-key-what_if_panel :is([data-testid="stNumberInputField"], [role="combobox"]) { color: #142d4d; }
+.st-key-what_if_panel [data-testid="stBaseButton-primaryFormSubmit"] {
+  min-height: 42px;
+  border-radius: 8px;
+  padding-inline: 20px;
+  color: #fff;
+}
+.st-key-what_if_panel [data-testid="stMetric"] {
+  min-height: 86px;
+  border: 1px solid #d7e4f1;
+  border-radius: 10px;
+  background: #f4f8fd;
+  padding: 10px 12px;
+}
+.st-key-what_if_panel [data-testid="stMetricLabel"] p { color: #365570; font-size: .875rem; font-weight: 650; }
+.st-key-what_if_panel [data-testid="stMetricValue"] {
+  color: #164879;
+  font-size: clamp(1.125rem, 3.5cqi, 1.625rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.st-key-what_if_delta_faster [data-testid="stMetric"] { background: #edf8f1; border-color: #b9dfc7; }
+.st-key-what_if_delta_faster [data-testid="stMetricValue"] { color: #165d37; }
+.st-key-what_if_delta_slower [data-testid="stMetric"] { background: #fff3e9; border-color: #efc9a8; }
+.st-key-what_if_delta_slower [data-testid="stMetricValue"] { color: #8a390b; }
+@container (max-width: 460px) {
+  .st-key-what_if_panel [data-testid="stHorizontalBlock"] { flex-direction: column; gap: 8px; }
+  .st-key-what_if_panel [data-testid="stColumn"] { width: 100%; min-width: 0; flex: none; }
+}
 .summary-card.primary.is-empty .value { font-size: 25px; line-height: 1.3; }
 .xai-empty { border: 1px dashed #cbddee; border-radius: 12px; padding: 18px; background: #f6faff; color: #365d7f; }
 .xai-empty strong { font-size: 16px; }

@@ -85,6 +85,53 @@ class AppFlowTests(unittest.TestCase):
         self.assertFalse(app.exception)
         return app
 
+    def test_real_what_if_changes_ttr_without_writing_sqlite(self):
+        from dashboard.prediction_adapter import predict_incident
+        from dashboard.results import hours
+
+        with patch('dashboard.incident_form.render_incident_form') as form, patch(
+            'dashboard.what_if_view.predict_incident', wraps=predict_incident
+        ) as run_draft:
+            app = self.start_live(form)
+            self.assertFalse(any(button.label == 'Chạy giả lập' for button in app.button))
+
+            form.return_value = self.submission
+            app.run()
+            self.assertFalse(app.exception)
+            form.return_value = None
+            original = deepcopy(app.session_state['task4_live']['current'])
+            self.assertTrue(original['saved'])
+            database_before = self.db.read_bytes()
+            self.assertEqual(len(self.rows()), 1)
+
+            prefix = f"what_if_{self.submission['submission_id']}"
+            app.checkbox(key=f'{prefix}_vendor_support').check()
+            app.checkbox(key=f'{prefix}_off_hours').check()
+            app.number_input(key=f'{prefix}_team_backlog').set_value(20)
+            app.selectbox(key=f'{prefix}_site_access').select('Khó')
+            next(button for button in app.button if button.label == 'Chạy giả lập').click().run()
+            self.assertFalse(app.exception)
+
+            expected_features = dict(self.submission['features'], vendor_support_expected_at_open=1,
+                                     is_off_hours_at_open=1, team_backlog_at_open=20, site_access_at_open='Khó')
+            run_draft.assert_called_once_with(expected_features)
+            original_ttr = original['prediction']['ttr_hours']
+            draft_ttr = predict_incident(expected_features)['ttr_hours']
+            delta = round(draft_ttr - original_ttr, 2)
+            self.assertNotEqual(delta, 0)
+            metrics = {metric.label: metric.value for metric in app.metric}
+            self.assertEqual(metrics['TTR gốc'], f'{hours(original_ttr)} giờ')
+            self.assertEqual(metrics['TTR giả lập'], f'{hours(draft_ttr)} giờ')
+            self.assertEqual(metrics['Chênh lệch'], f"{delta:+.2f}".replace('.', ',') + ' giờ')
+
+            app.run()
+            run_draft.assert_called_once()
+            self.assertEqual(app.session_state['task4_live']['current'], original)
+            self.assertEqual(self.db.read_bytes(), database_before)
+            app.radio(key='task4_mode').set_value('Demo · Chỉ lưu trong phiên').run()
+            self.assertFalse(app.exception)
+            self.assertFalse(any(button.label == 'Chạy giả lập' for button in app.button))
+
     def test_real_model_official_form_persists_and_explains_exact_ticket(self):
         """No prediction/XAI stub: real model + official form + temporary DB."""
         from dashboard.explanation_view import prepare_explanation

@@ -4,7 +4,6 @@ import sqlite3
 
 from dashboard.backlog import LOCAL_TIMEZONE
 from src import db_manager
-from dashboard.incident_form import inject_form_styles
 
 STATUSES = {'Open': 'Chờ xử lý', 'In Progress': 'Đang xử lý', 'Resolved': 'Đã giải quyết'}
 RESOLUTION_TIME_FORMAT = '%Y-%m-%d %H:%M:%S'
@@ -134,8 +133,6 @@ def render_status_editor(
     """Hiển thị luồng cập nhật trạng thái trực tiếp, không dùng expander."""
     import streamlit as st
 
-    inject_form_styles()
-
     st.markdown(
         '<div class="status-panel-heading">'
         "Cập nhật trạng thái sự cố"
@@ -198,7 +195,7 @@ def render_status_editor(
 
         with confirm_column:
             confirmed = st.checkbox(
-                "Xác nhận thay đổi trạng thái",
+                "Xác nhận cập nhật",
                 key=key_prefix + "_confirm",
             )
 
@@ -213,7 +210,7 @@ def render_status_editor(
             )
 
         current_status = options[ticket].get("status")
-        st.caption(f"Trạng thái hiện tại · {STATUSES.get(current_status, 'Chưa xác định')}")
+        st.caption(f"Trạng thái hiện tại · **{STATUSES.get(current_status, 'Chưa xác định')}**")
         finished_at_input = None
         if target == "Resolved":
             finished_at_input = st.text_input(
@@ -296,7 +293,14 @@ def render_batch_editor(state, rows, *, demo=False, db_path=None, key_prefix="st
             key=ids_key,
             placeholder="Chọn một hoặc nhiều sự cố",
         )
-        team_column, assignment_column = st.columns((2, 1), vertical_alignment="bottom")
+        confirm = st.checkbox(
+            "Xác nhận cập nhật hàng loạt",
+            key=selected_status_key,
+        )
+        all_open = bool(selected_ids) and all(options[ticket_id].get("status") == "Open" for ticket_id in selected_ids)
+        team_column, assignment_column, move_column = st.columns(
+            (1.8, 1, 1.35), gap="small", vertical_alignment="bottom",
+        )
         with team_column:
             selected_team = st.selectbox(
                 "Đội xử lý",
@@ -312,20 +316,18 @@ def render_batch_editor(state, rows, *, demo=False, db_path=None, key_prefix="st
                 key=key_prefix + "_assign",
                 disabled=not available or not selected_ids,
                 width="stretch",
+                wrap=True,
             )
-        confirm = st.checkbox(
-            "Xác nhận cập nhật hàng loạt",
-            key=selected_status_key,
-        )
-        all_open = bool(selected_ids) and all(options[ticket_id].get("status") == "Open" for ticket_id in selected_ids)
+        with move_column:
+            move_clicked = st.button(
+                "Chuyển sang Đang xử lý",
+                key=key_prefix + "_in_progress",
+                disabled=not available or not all_open,
+                width="stretch",
+                wrap=True,
+            )
         if selected_ids and not all_open:
-            st.caption("Chỉ chọn ticket đang Open để chuyển hàng loạt sang In Progress.")
-        move_clicked = st.button(
-            "Chuyển Open → In Progress",
-            key=key_prefix + "_in_progress",
-            disabled=not available or not all_open,
-            width="stretch",
-        )
+            st.caption("Chỉ sự cố Chờ xử lý mới có thể chuyển hàng loạt sang Đang xử lý.")
 
     if not assign_clicked and not move_clicked:
         return False

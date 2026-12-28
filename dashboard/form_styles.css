@@ -16,19 +16,6 @@
     background: #dbe3ee;
 }
 
-.status-panel-heading {
-    margin: 1rem 0 0.45rem;
-    padding: 0.75rem 0.9rem;
-    border: 1px solid #bfdbfe;
-    border-left: 4px solid #2563eb;
-    border-radius: 0.55rem;
-    background: #eff6ff;
-    color: #172554;
-    font-size: 1rem;
-    font-weight: 700;
-    line-height: 1.35;
-}
-
 /* Giúp nhãn widget dễ đọc hơn. */
 div[data-testid="stForm"] label,
 div[data-testid="stSelectbox"] label,
@@ -92,8 +79,7 @@ div[data-testid="stButton"] button[kind="primary"] {
 
 /* Bảo đảm hai cột vẫn dễ dùng trên màn hình hẹp. */
 @media (max-width: 700px) {
-    .form-group-label,
-    .status-panel-heading {
+    .form-group-label {
         padding: 0.6rem 0.7rem;
     }
 
@@ -105,8 +91,7 @@ div[data-testid="stButton"] button[kind="primary"] {
 
 /* Hỗ trợ giao diện tối nếu hệ điều hành hoặc trình duyệt dùng dark mode. */
 @media (prefers-color-scheme: dark) {
-    .form-group-label,
-    .status-panel-heading {
+    .form-group-label {
         border-color: #60a5fa;
         background: #172554;
         color: #eff6ff;
@@ -155,8 +140,7 @@ div[data-testid="stButton"] button[kind="primary"] {
 }
 
 /* Streamlit 1.65 đặt combobox trực tiếp trong phần tử vẽ viền. */
-:is(.st-key-input_panel, [class*="st-key-status_editor_"])
-[data-testid="stSelectbox"] div:has(> input[role="combobox"]) {
+.st-key-input_panel [data-testid="stSelectbox"] div:has(> input[role="combobox"]) {
     min-height: 2.65rem;
     border: 1.5px solid #9aacc1;
     border-radius: 0.5rem;
@@ -164,49 +148,15 @@ div[data-testid="stButton"] button[kind="primary"] {
     transition: border-color 120ms ease, background-color 120ms ease, box-shadow 120ms ease;
 }
 
-:is(.st-key-input_panel, [class*="st-key-status_editor_"])
-[data-testid="stSelectbox"] div:has(> input[role="combobox"]):hover {
+.st-key-input_panel [data-testid="stSelectbox"] div:has(> input[role="combobox"]):hover {
     border-color: #647f9b;
     background-color: #ffffff;
 }
 
-:is(.st-key-input_panel, [class*="st-key-status_editor_"])
-[data-testid="stSelectbox"] div:has(> input[role="combobox"]):focus-within {
+.st-key-input_panel [data-testid="stSelectbox"] div:has(> input[role="combobox"]):focus-within {
     border-color: #0872ce;
     background-color: #ffffff;
     box-shadow: 0 0 0 3px rgba(8, 114, 206, 0.2);
-}
-
-[class*="st-key-status_editor_"] :is([data-testid="stCheckbox"], [data-testid="stBaseButton-primary"]) {
-    min-height: 2.65rem;
-}
-
-[class*="st-key-status_editor_"] [data-testid="stCheckbox"] {
-    /* Streamlit offsets bottom-aligned checkboxes for the default label height. */
-    margin-bottom: 0 !important;
-    display: flex;
-    align-items: center;
-    padding: 0.4rem 0.5rem;
-    border: 1px solid #b9c8d8;
-    border-radius: 0.5rem;
-    background: #f7faff;
-}
-
-[class*="st-key-status_editor_"] [data-testid="stCheckbox"]:focus-within {
-    border-color: #0872ce;
-    background: #ffffff;
-    box-shadow: 0 0 0 3px rgba(8, 114, 206, 0.2);
-}
-
-[class*="st-key-status_editor_"] [data-testid="stCheckbox"] [data-testid="stWidgetLabel"] {
-    min-width: 0;
-    white-space: normal;
-}
-
-[class*="st-key-status_editor_"] [data-testid="stCheckbox"] [data-testid="stWidgetLabel"] span {
-    white-space: normal;
-    overflow: visible;
-    text-overflow: clip;
 }
 
 /* Number input: bao cả ô số và hai nút tăng/giảm trong một khung. */
