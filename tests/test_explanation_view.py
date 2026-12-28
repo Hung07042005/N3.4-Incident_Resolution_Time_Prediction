@@ -152,7 +152,7 @@ class ExplanationViewTests(unittest.TestCase):
                 self.assertEqual('Độ bất định dự báo cao' in html, warns)
                 self.assertEqual((p, s), original)
 
-    def test_wide_interval_can_warn_without_valid_shap_but_never_in_demo(self):
+    def test_wide_interval_can_warn_without_valid_shap_but_never_for_mock_data(self):
         p, s = sample()
         p.update(lower_hours=0.0, upper_hours=40.0, explanation=None)
         with patch('dashboard.explanation_view.st') as ui:
@@ -163,23 +163,19 @@ class ExplanationViewTests(unittest.TestCase):
             ui.info.assert_called_once()
 
         p, s = sample()
-        p.update(lower_hours=0.0, upper_hours=40.0)
+        p.update(lower_hours=0.0, upper_hours=40.0, is_mock=True)
+        p['explanation']['is_mock'] = True
         with patch('dashboard.explanation_view.st') as ui:
-            self.assertFalse(render_explanation(p, submission=s, demo=True))
+            self.assertFalse(render_explanation(p, submission=s))
             html = ''.join(call.args[0] for call in ui.markdown.call_args_list)
             self.assertNotIn('Độ bất định dự báo cao', html)
             self.assertNotIn('Tóm tắt TreeSHAP', html)
 
-    def test_unavailable_demo_and_malformed_explanation_do_not_raise(self):
+    def test_unavailable_and_malformed_explanation_do_not_raise(self):
         for prediction in (None, {}, [], {'ttr_hours': 4.5, 'explanation': []}, {'ttr_hours': 4.5, 'explanation': {'method': METHOD}}):
             with self.subTest(prediction=prediction), patch('dashboard.explanation_view.st') as ui:
                 self.assertFalse(render_explanation(prediction))
                 ui.info.assert_called_once()
-        p, s = sample()
-        with patch('dashboard.explanation_view.st') as ui:
-            self.assertFalse(render_explanation(p, submission=s, demo=True))
-            self.assertIn('MOCK', ui.info.call_args.args[0])
-            self.assertNotIn('4,5', ui.info.call_args.args[0])
 
     def test_missing_local_explanation_preserves_prediction(self):
         p, s = sample()

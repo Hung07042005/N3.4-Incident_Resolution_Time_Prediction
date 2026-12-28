@@ -25,34 +25,11 @@ def _resolution_timestamp(open_time, finished_at):
     return finished_at.isoformat(sep=' ', timespec='seconds')
 
 
-def change_status(state, ticket_id, status, *, demo=False, db_path=None, resolved_at=None):
+def change_status(ticket_id, status, *, db_path=None, resolved_at=None):
     if status not in STATUSES:
         raise ValueError('Trạng thái không hợp lệ.')
     if resolved_at is not None and status != 'Resolved':
         raise ValueError('Chỉ nhập thời điểm hoàn tất khi giải quyết sự cố.')
-    if demo:
-        rows = state.get('demo_tickets', [])
-        row = next((row for row in rows if row['ticket_id'] == ticket_id), None)
-        if row is None:
-            raise ValueError('Không tìm thấy mã sự cố.')
-        if row['status'] == status:
-            return False
-        updates = {'status': status}
-        if status == 'Resolved':
-            open_time = row['open_time']
-            finished_at = (
-                _resolution_timestamp(open_time, datetime.now(LOCAL_TIMEZONE))
-                if resolved_at is None
-                else db_manager._valid_time(resolved_at, 'resolved_at')
-            )
-            updates.update(
-                resolved_at=finished_at,
-                actual_ttr_hours=db_manager._actual_ttr_hours(open_time, finished_at),
-            )
-        state['demo_tickets'] = [
-            dict(item, **updates) if item['ticket_id'] == ticket_id else dict(item) for item in rows
-        ]
-        return True
     if not status_backend_available():
         raise RuntimeError('Chờ Backend bàn giao API cập nhật trạng thái.')
     # Confirmed Backend contract: True on success, False when ticket is absent.
@@ -65,7 +42,7 @@ def change_status(state, ticket_id, status, *, demo=False, db_path=None, resolve
     return True
 
 
-def update_batch(state, ticket_ids, *, demo=False, db_path=None, new_status=None, assigned_team=None):
+def update_batch(ticket_ids, *, db_path=None, new_status=None, assigned_team=None):
     if not isinstance(ticket_ids, list) or not ticket_ids:
         raise ValueError('Chọn ít nhất một mã sự cố.')
     cleaned_ids = []
@@ -86,31 +63,6 @@ def update_batch(state, ticket_ids, *, demo=False, db_path=None, new_status=None
     if assigned_team is not None and assigned_team not in db_manager.ALLOWED_TEAMS:
         raise ValueError('Đội xử lý không hợp lệ.')
 
-    if demo:
-        rows = state.get('demo_tickets', [])
-        by_id = {row['ticket_id']: row for row in rows}
-        missing = [ticket_id for ticket_id in ticket_ids if ticket_id not in by_id]
-        if missing:
-            raise ValueError(f'Không tìm thấy mã sự cố: {", ".join(missing)}.')
-        if new_status is not None:
-            invalid = [ticket_id for ticket_id in ticket_ids if by_id[ticket_id].get('status') != 'Open']
-            if invalid:
-                raise ValueError(f'Chỉ chuyển được ticket Open: {", ".join(invalid)}.')
-        else:
-            invalid = [
-                ticket_id for ticket_id in ticket_ids
-                if by_id[ticket_id].get('status') not in ('Open', 'In Progress')
-            ]
-            if invalid:
-                raise ValueError(f'Chỉ phân công ticket đang hoạt động: {", ".join(invalid)}.')
-        updates = {'status': new_status} if new_status is not None else {'assigned_team': assigned_team}
-        selected = set(ticket_ids)
-        state['demo_tickets'] = [
-            dict(row, **updates) if row['ticket_id'] in selected else dict(row)
-            for row in rows
-        ]
-        return len(ticket_ids)
-
     updater = getattr(db_manager, 'update_incidents_batch', None)
     if not callable(updater):
         raise RuntimeError('Backend chưa có API cập nhật hàng loạt.')
@@ -126,7 +78,6 @@ def render_status_editor(
     state,
     rows,
     *,
-    demo=False,
     db_path=None,
     key_prefix="status",
 ):
@@ -144,12 +95,9 @@ def render_status_editor(
         "khi cập nhật."
     )
 
-    available = demo or status_backend_available()
+    available = status_backend_available()
     if not available:
-        st.info(
-            "Chưa có API cập nhật trạng thái SQLite. "
-            "Có thể thử đầy đủ thao tác ở chế độ Demo."
-        )
+        st.info("Chưa có API cập nhật trạng thái SQLite.")
 
     if not rows:
         st.caption("Không có sự cố đang hoạt động để cập nhật.")
@@ -248,10 +196,8 @@ def render_status_editor(
 
     try:
         changed = change_status(
-            state,
             ticket,
             target,
-            demo=demo,
             db_path=db_path,
             resolved_at=resolved_at,
         )
@@ -274,14 +220,14 @@ def render_status_editor(
     return True
 
 
-def render_batch_editor(state, rows, *, demo=False, db_path=None, key_prefix="status_batch"):
+def render_batch_editor(state, rows, *, db_path=None, key_prefix="status_batch"):
     import streamlit as st
 
     options = {row["ticket_id"]: row for row in rows}
     if not options:
         return False
 
-    available = demo or callable(getattr(db_manager, 'update_incidents_batch', None))
+    available = callable(getattr(db_manager, 'update_incidents_batch', None))
     ids_key = key_prefix + "_tickets"
     selected_status_key = key_prefix + "_confirm"
 
@@ -340,9 +286,7 @@ def render_batch_editor(state, rows, *, demo=False, db_path=None, key_prefix="st
 
     try:
         count = update_batch(
-            state,
             selected_ids,
-            demo=demo,
             db_path=db_path,
             new_status="In Progress" if move_clicked else None,
             assigned_team=selected_team if assign_clicked else None,

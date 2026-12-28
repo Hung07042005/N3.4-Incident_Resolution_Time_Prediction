@@ -103,73 +103,6 @@ class Scrum75HistoryTests(unittest.TestCase):
             result["history"][0]["Độ lệch (h)"]
         )
 
-    def test_demo_resolved_history(self):
-        state = {
-            "demo_tickets": [
-                {
-                    "ticket_id": "DEMO-001",
-                    "priority": "P1",
-                    "status": "Resolved",
-                    "predicted_ttr_hours": 5.0,
-                    "actual_ttr_hours": 6.0,
-                },
-                {
-                    "ticket_id": "DEMO-002",
-                    "priority": "P2",
-                    "status": "Open",
-                    "predicted_ttr_hours": 8.0,
-                },
-            ]
-        }
-
-        rows = load_resolved_history(
-            demo=True,
-            state=state,
-        )
-
-        self.assertEqual(len(rows), 1)
-        self.assertEqual(rows[0]["ticket_id"], "DEMO-001")
-
-    def test_demo_close_ticket_feedback_loop(self):
-        state = {
-            "demo_tickets": [
-                {
-                    "ticket_id": "DEMO-001",
-                    "priority": "P1",
-                    "status": "Open",
-                    "open_time": "2026-12-01 08:00:00",
-                    "predicted_ttr_hours": 5.0,
-                }
-            ]
-        }
-
-        changed = change_status(
-            state,
-            "DEMO-001",
-            "Resolved",
-            demo=True,
-            resolved_at="2026-12-01 14:00:00",
-        )
-
-        self.assertTrue(changed)
-
-        rows = load_resolved_history(
-            demo=True,
-            state=state,
-        )
-
-        self.assertEqual(len(rows), 1)
-
-        result = calculate_history_metrics(rows)
-
-        self.assertEqual(result["closed_count"], 1)
-        self.assertAlmostEqual(result["mae"], 1.0)
-
-        self.assertEqual(
-            result["history"][0]["Độ lệch (h)"],
-            1.0,
-        )
-
     def test_sqlite_close_ticket_feedback_loop(self):
         with tempfile.TemporaryDirectory() as directory:
             db_path = Path(directory) / "history_test.db"
@@ -187,14 +120,11 @@ class Scrum75HistoryTests(unittest.TestCase):
                 db_path=db_path,
             )
 
-            before = load_resolved_history(
-                demo=False,
-                db_path=db_path,
-            )
+            before = load_resolved_history(db_path=db_path)
 
             self.assertEqual(before, [])
 
-            changed = db_manager.update_incident_status(
+            changed = change_status(
                 "INC-TEST-001",
                 "Resolved",
                 db_path=db_path,
@@ -203,10 +133,7 @@ class Scrum75HistoryTests(unittest.TestCase):
 
             self.assertTrue(changed)
 
-            after = load_resolved_history(
-                demo=False,
-                db_path=db_path,
-            )
+            after = load_resolved_history(db_path=db_path)
 
             self.assertEqual(len(after), 1)
 

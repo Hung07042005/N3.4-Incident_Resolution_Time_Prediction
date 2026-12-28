@@ -15,7 +15,7 @@ def backlog_predictor():
 
 
 def prepare_missing(state, db_path):
-    """Once per DB/session; refresh explicitly retries. Never invoked by Demo."""
+    """Once per DB/session; refresh explicitly retries."""
     key = str(db_path)
     if state.get('backlog_prepared_for') == key:
         return state.get('backlog_preparation')
@@ -31,10 +31,8 @@ def prepare_missing(state, db_path):
     return summary
 
 
-def attach_intervals(rows, *, demo=False):
+def attach_intervals(rows):
     """Use calibrated backend intervals only; never turn a point into a fake band."""
-    if demo:
-        return [dict(row) for row in rows]
     function = getattr(prediction_adapter, 'interval_from_ttr', None)
     if not callable(function):
         return [dict(row) for row in rows]

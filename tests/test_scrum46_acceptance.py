@@ -17,8 +17,13 @@ from src.prediction_service import get_ranked_backlog, rank_backlog
 
 ROOT = Path(__file__).resolve().parents[1]
 APP_PATH = ROOT / "app.py"
-REAL_MODE = "Mô hình thật · Lưu SQLite"
-DEMO_MODE = "Demo · Chỉ lưu trong phiên"
+
+
+@pytest.fixture(autouse=True)
+def isolated_dashboard_db(tmp_path, monkeypatch):
+    path = tmp_path / "dashboard.db"
+    init_db(path)
+    monkeypatch.setenv("N34_DB_PATH", str(path))
 
 def get_valid_features():
     return {
@@ -68,7 +73,6 @@ def test_tc_auto_ttr_01_db_setup_and_sqlite_verification(tmp_path):
     # Sau khi app/backlog_prediction_service chạy, tất cả phải có TTR > 0
     with patch_env_db(db_file):
         app = AppTest.from_file(str(APP_PATH), default_timeout=30).run()
-        app.radio(key="task4_mode").set_value(REAL_MODE).run()
         assert not app.exception
         
     with sqlite3.connect(db_file) as conn:
@@ -89,7 +93,6 @@ def test_tc_auto_ttr_02_ui_table_no_missing_or_dash(tmp_path):
     
     with patch_env_db(db_file):
         app = AppTest.from_file(str(APP_PATH), default_timeout=30).run()
-        app.radio(key="task4_mode").set_value(REAL_MODE).run()
         assert not app.exception
         
         backlog = load_backlog(db_file)
@@ -194,7 +197,6 @@ def test_tc_rank_02_heavy_incident_tops_backlog(tmp_path):
     
     with patch_env_db(db_file):
         app = AppTest.from_file(str(APP_PATH), default_timeout=30).run()
-        app.radio(key="task4_mode").set_value(REAL_MODE).run()
         fill_form(app, heavy_features)
         app.button[0].click().run()
         assert not app.exception

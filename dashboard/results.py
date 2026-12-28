@@ -45,7 +45,7 @@ def validate_prediction(prediction):
     return prediction
 
 
-def render_prediction(prediction, priority, *, demo=True):
+def render_prediction(prediction, priority):
     """Render safely; return whether a valid prediction was displayed."""
     if prediction is not None:
         try:
@@ -75,7 +75,7 @@ def render_prediction(prediction, priority, *, demo=True):
     empty_class = " is-empty" if prediction is None else ""
     coverage = prediction.get("coverage") if prediction else None
     coverage_text = f"<br>Mức bao phủ: {hours(coverage * 100)}%" if coverage is not None else ""
-    source_label = "TTR · Minh họa DEMO" if demo else "TTR · Mô hình dự báo"
+    source_label = "TTR · Mô hình dự báo"
     cards = f'''<div class="summary-grid">
     <div class="summary-card primary{empty_class}"><div class="card-label">{icon('clock')}Khoảng thời gian xử lý dự báo</div><div class="value">{interval}</div><small>{source_label} · Đơn vị: giờ</small></div>
     <div class="summary-card interval"><div class="card-label">{icon('target')}Ước tính trung tâm</div><div class="value">{value}</div><small>Phương pháp: {method}{coverage_text}</small></div>

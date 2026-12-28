@@ -39,12 +39,11 @@ class BackendContractTests(unittest.TestCase):
             backend_contract.prepare_missing(state,'db')
             self.assertEqual(discover.return_value.call_count,2)
 
-    def test_interval_adapter_and_demo_isolation(self):
+    def test_interval_adapter(self):
         rows=[dict(ticket_id='A',predicted_ttr_hours=4.5)]
         band=dict(ttr_hours=4.5,lower_hours=3.8,upper_hours=5.2,interval_method='Validation')
         with patch.object(backend_contract.prediction_adapter,'interval_from_ttr',return_value=band,create=True) as fn:
             self.assertEqual(backend_contract.attach_intervals(rows)[0]['lower_hours'],3.8)
-            backend_contract.attach_intervals(rows,demo=True)
             fn.assert_called_once_with(4.5)
         with patch.object(backend_contract.prediction_adapter,'interval_from_ttr',side_effect=ValueError,create=True):
             result=backend_contract.attach_intervals([dict(rows[0],lower_hours=1,upper_hours=2)])
@@ -52,7 +51,7 @@ class BackendContractTests(unittest.TestCase):
 
     def test_status_false_not_saved(self):
         with patch('dashboard.status_view.db_manager.update_incident_status',create=True,return_value=False) as fn:
-            with self.assertRaises(ValueError):change_status({},'X','Resolved',db_path='db')
+            with self.assertRaises(ValueError):change_status('X','Resolved',db_path='db')
             fn.assert_called_once_with('X','Resolved',db_path='db')
 
 if __name__=='__main__':unittest.main()

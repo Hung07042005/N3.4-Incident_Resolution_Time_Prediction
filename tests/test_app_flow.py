@@ -22,7 +22,6 @@ from src.prediction_service import FEATURE_COLUMNS
 
 ROOT = Path(__file__).resolve().parents[1]
 APP = str(ROOT / 'app.py')
-REAL_MODE = 'Mô hình thật · Lưu SQLite'
 
 
 def features(**changes):
@@ -81,7 +80,6 @@ class AppFlowTests(unittest.TestCase):
     def start_live(self, form):
         form.return_value = None
         app = AppTest.from_file(APP, default_timeout=15).run()
-        app.radio(key='task4_mode').set_value(REAL_MODE).run()
         self.assertFalse(app.exception)
         return app
 
@@ -128,16 +126,13 @@ class AppFlowTests(unittest.TestCase):
             run_draft.assert_called_once()
             self.assertEqual(app.session_state['task4_live']['current'], original)
             self.assertEqual(self.db.read_bytes(), database_before)
-            app.radio(key='task4_mode').set_value('Demo · Chỉ lưu trong phiên').run()
-            self.assertFalse(app.exception)
-            self.assertFalse(any(button.label == 'Chạy giả lập' for button in app.button))
+            self.assertTrue(any(button.label == 'Chạy giả lập' for button in app.button))
 
     def test_real_model_official_form_persists_and_explains_exact_ticket(self):
         """No prediction/XAI stub: real model + official form + temporary DB."""
         from dashboard.explanation_view import prepare_explanation
         seed_active_tickets(db_path=self.db)
         app = AppTest.from_file(APP, default_timeout=30).run()
-        app.radio(key='task4_mode').set_value(REAL_MODE).run()
         for key, value in features().items():
             widget = f'input_{key}'
             if key in CATEGORIES:

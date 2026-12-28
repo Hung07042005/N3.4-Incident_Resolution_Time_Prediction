@@ -198,88 +198,6 @@ class Scrum72SortingTests(unittest.TestCase):
                 finally:
                     wb.close()
 
-class Scrum72DemoAppTests(unittest.TestCase):
-
-    def test_demo_sort_switch_preserves_filter_and_table(self):
-        from hashlib import sha256
-        from pathlib import Path
-        from streamlit.testing.v1 import AppTest
-
-        from dashboard.backlog import active_demo_rows
-
-        root = Path(__file__).resolve().parents[1]
-        db = root / "data" / "itsm_backlog.db"
-        before = sha256(db.read_bytes()).hexdigest()
-
-        app = AppTest.from_file(
-            str(root / "app.py"),
-            default_timeout=60,
-        ).run()
-
-        self.assertFalse(app.exception)
-        self.assertEqual(
-            app.radio(key="backlog_sort_demo").value,
-            "ttr_desc",
-        )
-
-        app.multiselect(
-            key="backlog_priority_demo"
-        ).set_value(["P1"]).run()
-
-        self.assertFalse(app.exception)
-
-        for mode in ("priority_first", "ttr_desc"):
-            app.radio(
-                key="backlog_sort_demo"
-            ).set_value(mode).run()
-
-            self.assertFalse(app.exception)
-            self.assertEqual(
-                app.multiselect(
-                    key="backlog_priority_demo"
-                ).value,
-                ["P1"],
-            )
-
-            state = app.session_state["task4_demo"]
-
-            ranked = active_demo_rows(
-                state,
-                mode=mode,
-            )
-
-            visible = search_backlog(
-                ranked,
-                "",
-                priorities=["P1"],
-            )
-
-            tables = [
-                element.value
-                for element in app.markdown
-                if "queue-table" in element.value
-                and "<tbody>" in element.value
-            ]
-
-            self.assertTrue(tables)
-
-            html = tables[0]
-            previous_index = -1
-
-            for row in visible:
-                index = html.find(row["ticket_id"])
-
-                self.assertGreater(index, previous_index)
-                self.assertIn(
-                    f'<td>{row["position"]}</td>',
-                    html,
-                )
-
-                previous_index = index
-
-        after = sha256(db.read_bytes()).hexdigest()
-        self.assertEqual(before, after)
-
 class Scrum72SQLiteAppTests(unittest.TestCase):
 
     def test_sqlite_sort_switch_preserves_filter_and_positions(self):
@@ -313,15 +231,7 @@ class Scrum72SQLiteAppTests(unittest.TestCase):
 
                 self.assertFalse(app.exception)
 
-                live_option = app.radio(
-                    key="task4_mode"
-                ).options[1]
-
-                app.radio(
-                    key="task4_mode"
-                ).set_value(live_option).run()
-
-                self.assertFalse(app.exception)
+                self.assertEqual(app.radio(key="backlog_sort_live").value, "ttr_desc")
 
                 for mode, expected_ids in (
                     (
@@ -399,6 +309,9 @@ class Scrum72SQLiteAppTests(unittest.TestCase):
                         app.multiselect(
                             key="backlog_priority_live"
                         ).set_value(["P1"]).run()
+                        other_mode = "ttr_desc" if mode == "priority_first" else "priority_first"
+                        app.radio(key="backlog_sort_live").set_value(other_mode).run()
+                        app.radio(key="backlog_sort_live").set_value(mode).run()
 
                         self.assertFalse(app.exception)
 
@@ -447,74 +360,4 @@ class Scrum72SQLiteAppTests(unittest.TestCase):
         self.assertEqual(
             sha256(original_db.read_bytes()).hexdigest(),
             original_hash,
-        )
-
-class Scrum72PositionCardTests(unittest.TestCase):
-
-    def test_position_card_follows_selected_ranking(self):
-        import re
-        from hashlib import sha256
-        from pathlib import Path
-
-        from streamlit.testing.v1 import AppTest
-        from dashboard.demo import SCENARIOS, mock_predict
-
-        root = Path(__file__).resolve().parents[1]
-        db = root / "data" / "itsm_backlog.db"
-        before = sha256(db.read_bytes()).hexdigest()
-
-        app = AppTest.from_file(
-            str(root / "app.py"),
-            default_timeout=60,
-        ).run()
-
-        self.assertFalse(app.exception)
-
-        state = app.session_state["task4_demo"]
-
-        state["current"] = {
-            "submission": {
-                "ticket_id": "DEMO-001",
-                "priority": "P1",
-            },
-            "prediction": mock_predict(next(iter(SCENARIOS))),
-            "saved": True,
-            "save_error": None,
-            "timings": {},
-        }
-
-        for mode, expected_position in (
-            ("priority_first", 1),
-            ("ttr_desc", 3),
-        ):
-            with self.subTest(mode=mode):
-                app.radio(
-                    key="backlog_sort_demo"
-                ).set_value(mode).run()
-
-                self.assertFalse(app.exception)
-
-                cards = [
-                    element.value
-                    for element in app.markdown
-                    if 'class="position-strip"' in element.value
-                ]
-
-                self.assertTrue(cards)
-
-                match = re.search(
-                    r'class="position-value">\s*(\d+)\s*/\s*(\d+)',
-                    cards[0],
-                )
-
-                self.assertIsNotNone(match)
-
-                self.assertEqual(
-                    (int(match.group(1)), int(match.group(2))),
-                    (expected_position, 5),
-                )
-
-        self.assertEqual(
-            sha256(db.read_bytes()).hexdigest(),
-            before,
         )

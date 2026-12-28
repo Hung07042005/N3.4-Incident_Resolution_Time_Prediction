@@ -61,7 +61,6 @@ class Task1AcceptanceTests(unittest.TestCase):
         seed_active_tickets(db_path=self.db)
         with patch.dict('os.environ',{'N34_DB_PATH':str(self.db)}):
             app=AppTest.from_file(str(ROOT/'app.py'),default_timeout=30).run()
-            app.radio(key='task4_mode').set_value('Mô hình thật · Lưu SQLite').run()
             self.assertFalse(app.exception)
             summary=app.session_state['task4_live']['backlog_preparation']
             self.assertEqual(summary['predicted_count'],30);self.assertEqual(summary['failed_count'],0)

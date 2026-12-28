@@ -1,12 +1,12 @@
 """SCRUM-66: Acceptance tests for SCRUM-71, SCRUM-72, and SCRUM-74.
 
 Covers:
-1. Two backlog sorting modes (ttr_desc vs priority_first) in Demo & Real SQLite modes,
+1. Two backlog sorting modes (ttr_desc vs priority_first) with SQLite,
    position card consistency, multi-filter preservation, and CSV/Excel exports.
 2. SLA warning badge thresholds (P1: 12h, P2: 24h, P3: 36h, P4: 48h) including
    strictly above, exact boundary, below, and missing TTR.
 3. Ticket resolution flow with resolved_at visibility, negative-duration/format
-   validation guards, Demo isolation, and SQLite persistence (status, resolved_at,
+   validation guards, and SQLite persistence (status, resolved_at,
    actual_ttr_hours).
 """
 import csv
@@ -33,8 +33,6 @@ from src.prediction_service import get_ranked_backlog, rank_backlog
 ROOT = Path(__file__).resolve().parents[1]
 APP_PATH = str(ROOT / "app.py")
 REAL_DB_PATH = ROOT / "data" / "itsm_backlog.db"
-REAL_MODE = "Mô hình thật · Lưu SQLite"
-DEMO_MODE = "Demo · Chỉ lưu trong phiên"
 
 
 def make_incident_row(
@@ -154,7 +152,6 @@ class Scrum71SortingModesTests(unittest.TestCase):
                  patch("dashboard.prediction_adapter.prepare_prediction", return_value=10.0), \
                  patch("dashboard.prediction_adapter.predict_incident_with_explanation", return_value=stub_pred):
                 app = AppTest.from_file(APP_PATH, default_timeout=45).run()
-                app.radio(key="task4_mode").set_value(REAL_MODE).run()
                 fill_form(app, make_form_features(priority="P1", region="Bắc"))
                 app.button[0].click().run()
                 self.assertFalse(app.exception)
@@ -229,7 +226,6 @@ class Scrum74SlaBadgeTests(unittest.TestCase):
 
             with patch.dict(os.environ, {"N34_DB_PATH": str(tmp_db)}):
                 app = AppTest.from_file(APP_PATH, default_timeout=45).run()
-                app.radio(key="task4_mode").set_value(REAL_MODE).run()
 
             self.assertFalse(app.exception)
             table_html = next(m.value for m in app.markdown if 'class="queue-table"' in m.value and "<tbody>" in m.value)
@@ -243,25 +239,33 @@ class Scrum74SlaBadgeTests(unittest.TestCase):
 
 class Scrum74ResolvedAtWorkflowTests(unittest.TestCase):
     def test_resolved_at_input_visibility_and_rejection_for_non_resolved_status(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        db = Path(tmp.name) / "visibility.db"
+        init_db(db)
+        db_manager.insert_new_incident(make_incident_row("INC-1", "P1", 12.0), db)
+        environment = patch.dict(os.environ, {"N34_DB_PATH": str(db)})
+        environment.start()
+        self.addCleanup(environment.stop)
         app = AppTest.from_file(APP_PATH, default_timeout=45).run()
         self.assertFalse(app.exception)
 
         # Initially no target selected -> resolved_at input absent
-        self.assertEqual([w for w in app.text_input if w.key == "edit_task4_demo_resolved_at"], [])
+        self.assertEqual([w for w in app.text_input if w.key == "edit_task4_live_resolved_at"], [])
 
         # Selecting Open or In Progress -> resolved_at input stays hidden
-        app.selectbox(key="edit_task4_demo_target").select("In Progress").run()
-        self.assertEqual([w for w in app.text_input if w.key == "edit_task4_demo_resolved_at"], [])
+        app.selectbox(key="edit_task4_live_target").select("In Progress").run()
+        self.assertEqual([w for w in app.text_input if w.key == "edit_task4_live_resolved_at"], [])
 
         # Selecting Resolved -> resolved_at input appears clearly
-        app.selectbox(key="edit_task4_demo_target").select("Resolved").run()
-        resolved_inputs = [w for w in app.text_input if w.key == "edit_task4_demo_resolved_at"]
+        app.selectbox(key="edit_task4_live_target").select("Resolved").run()
+        resolved_inputs = [w for w in app.text_input if w.key == "edit_task4_live_resolved_at"]
         self.assertEqual(len(resolved_inputs), 1)
         self.assertIn("Thời điểm hoàn tất", resolved_inputs[0].label)
 
         # Backend/service rejects resolved_at when status != Resolved
         with self.assertRaises(ValueError):
-            status_view.change_status({}, "DEMO-001", "In Progress", demo=True, resolved_at="2026-12-19 10:00:00")
+            status_view.change_status("INC-1", "In Progress", db_path=db, resolved_at="2026-12-19 10:00:00")
 
     def test_close_ticket_time_boundary_before_open_time_and_invalid_format_blocked(self):
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp_dir:
@@ -274,7 +278,6 @@ class Scrum74ResolvedAtWorkflowTests(unittest.TestCase):
 
             with patch.dict(os.environ, {"N34_DB_PATH": str(tmp_db)}):
                 app = AppTest.from_file(APP_PATH, default_timeout=45).run()
-                app.radio(key="task4_mode").set_value(REAL_MODE).run()
                 app.selectbox(key="edit_task4_live_ticket").select("INC-GUARD-1").run()
                 app.selectbox(key="edit_task4_live_target").select("Resolved").run()
                 app.checkbox(key="edit_task4_live_confirm").check()
@@ -307,31 +310,9 @@ class Scrum74ResolvedAtWorkflowTests(unittest.TestCase):
 
             gc.collect()
 
-    def test_close_ticket_valid_in_demo_and_real_sqlite_computes_actual_ttr(self):
+    def test_close_ticket_valid_in_sqlite_computes_actual_ttr(self):
         before_real_hash = sha256(REAL_DB_PATH.read_bytes()).hexdigest()
 
-        # 1. Demo mode closing
-        app_demo = AppTest.from_file(APP_PATH, default_timeout=45).run()
-        demo_rows = app_demo.session_state["task4_demo"]["demo_tickets"]
-        target_demo = next(r for r in demo_rows if r["ticket_id"] == "DEMO-001")
-        # open_time + 3.5 hours
-        open_dt = db_manager._as_datetime(target_demo["open_time"], "open_time")
-        from datetime import timedelta
-        demo_resolved_str = (open_dt + timedelta(hours=3, minutes=30)).strftime("%Y-%m-%d %H:%M:%S")
-
-        app_demo.selectbox(key="edit_task4_demo_ticket").select("DEMO-001").run()
-        app_demo.selectbox(key="edit_task4_demo_target").select("Resolved").run()
-        app_demo.checkbox(key="edit_task4_demo_confirm").check()
-        app_demo.text_input(key="edit_task4_demo_resolved_at").set_value(demo_resolved_str)
-        app_demo.button(key="edit_task4_demo_submit").click().run()
-        self.assertFalse(app_demo.exception)
-
-        updated_demo = next(r for r in app_demo.session_state["task4_demo"]["demo_tickets"] if r["ticket_id"] == "DEMO-001")
-        self.assertEqual(updated_demo["status"], "Resolved")
-        self.assertEqual(updated_demo["resolved_at"], demo_resolved_str)
-        self.assertEqual(updated_demo["actual_ttr_hours"], 3.5)
-
-        # 2. Real SQLite mode closing on isolated DB
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp_dir:
             tmp_db = Path(tmp_dir) / "resolve_live.db"
             init_db(tmp_db)
@@ -342,7 +323,6 @@ class Scrum74ResolvedAtWorkflowTests(unittest.TestCase):
 
             with patch.dict(os.environ, {"N34_DB_PATH": str(tmp_db)}):
                 app_live = AppTest.from_file(APP_PATH, default_timeout=45).run()
-                app_live.radio(key="task4_mode").set_value(REAL_MODE).run()
                 app_live.selectbox(key="edit_task4_live_ticket").select("INC-CLOSE-1").run()
                 app_live.selectbox(key="edit_task4_live_target").select("Resolved").run()
                 app_live.checkbox(key="edit_task4_live_confirm").check()

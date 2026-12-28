@@ -20,7 +20,6 @@ from src.backlog_prediction_service import predict_missing_backlog
 ROOT = Path(__file__).resolve().parents[1]
 APP_PATH = ROOT / "app.py"
 REAL_DB_PATH = ROOT / "data" / "itsm_backlog.db"
-REAL_MODE = "Mô hình thật · Lưu SQLite"
 
 
 class UIUpgradeScrum52Tests(unittest.TestCase):
@@ -49,7 +48,12 @@ class UIUpgradeScrum52Tests(unittest.TestCase):
         self.assertIn("render_status_editor(", app_src)
         self.assertNotIn("st.expander(\"Cập nhật trạng thái", app_src)
 
-        app = AppTest.from_file(str(APP_PATH), default_timeout=30).run()
+        with tempfile.TemporaryDirectory() as directory:
+            db = Path(directory) / "styles.db"
+            init_db(db)
+            seed_active_tickets(db_path=db)
+            with patch.dict("os.environ", {"N34_DB_PATH": str(db)}):
+                app = AppTest.from_file(str(APP_PATH), default_timeout=30).run()
         self.assertFalse(app.exception)
         html_blocks = "\n".join(m.value for m in app.markdown)
         self.assertIn("form-group-label", html_blocks)
@@ -84,7 +88,6 @@ class UIUpgradeScrum52Tests(unittest.TestCase):
 
             with patch.dict("os.environ", {"N34_DB_PATH": str(tmp_db)}):
                 app = AppTest.from_file(str(APP_PATH), default_timeout=30).run()
-                app.radio(key="task4_mode").set_value(REAL_MODE).run()
                 self.assertFalse(app.exception)
 
             kpi_html = next(
@@ -187,7 +190,6 @@ class UIUpgradeScrum52Tests(unittest.TestCase):
 
             with patch.dict("os.environ", {"N34_DB_PATH": str(tmp_db)}):
                 app = AppTest.from_file(str(APP_PATH), default_timeout=30).run()
-                app.radio(key="task4_mode").set_value(REAL_MODE).run()
                 app.multiselect(key="backlog_priority_live").select("P2")
                 app.multiselect(key="backlog_region_live").select("Nam")
                 app.multiselect(key="backlog_status_live").select("In Progress")

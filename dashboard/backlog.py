@@ -1,6 +1,6 @@
 """TASK-4 queue views and once-per-submission persistence.
 
-No implicit database creation or seeding. Demo rows never touch SQLite.
+No implicit database creation or seeding.
 """
 from __future__ import annotations
 
@@ -150,19 +150,19 @@ def position_of(rows, ticket_id):
     return next((row['position'] for row in items if row.get('ticket_id') == ticket_id), None)
 
 
-def save_submission_once(state, submission, prediction, *, demo=False, db_path=None):
+def save_submission_once(state, submission, prediction, *, db_path=None):
     """Persist one successful prediction at most once for a submission ID.
 
     The ledger keeps failed attempts too: reruns never retry a write silently.
     An explicit new submit gets a new ID. Duplicate database IDs are failures,
-    not proof that this submission was saved. The caller owns real/demo mode.
+    not proof that this submission was saved.
     """
     if not isinstance(submission, dict):
         raise ValueError("Submission phải là dữ liệu sự cố hợp lệ.")
     sid = submission.get("submission_id")
     if not isinstance(sid, str) or not sid.strip():
         raise ValueError("Submission cần có mã duy nhất.")
-    key = ("demo" if demo else "sqlite", sid)
+    key = ("sqlite", sid)
     ledger = state.setdefault("submission_results", {})
     if key in ledger:
         record = ledger[key]
@@ -172,12 +172,12 @@ def save_submission_once(state, submission, prediction, *, demo=False, db_path=N
         return record
 
     record = {"submission": deepcopy(submission), "prediction": deepcopy(prediction),
-              "saved": False, "save_error": None, "is_demo": bool(demo), "timings": {}}
+              "saved": False, "save_error": None, "timings": {}}
     write_started = None
     try:
         validate_prediction(prediction)
-        if not demo and (prediction.get("is_demo") or prediction.get("is_mock")
-                         or "MOCK" in str(prediction.get("interval_method", "")).upper()):
+        if (prediction.get("is_demo") or prediction.get("is_mock")
+                or "MOCK" in str(prediction.get("interval_method", "")).upper()):
             raise ValueError("Kết quả MOCK không được lưu vào database thật.")
         features = submission["features"]
         if not isinstance(features, dict):
@@ -193,18 +193,11 @@ def save_submission_once(state, submission, prediction, *, demo=False, db_path=N
         _opened(submission["open_time"])
         payload.update(ticket_id=ticket_id, open_time=submission["open_time"],
                        status="Open", predicted_ttr_hours=prediction["ttr_hours"])
-        if demo:
-            write_started = perf_counter()
-            tickets = state.setdefault("demo_tickets", [])
-            if any(row["ticket_id"] == ticket_id for row in tickets):
-                raise sqlite3.IntegrityError("duplicate ticket_id")
-            state["demo_tickets"] = tickets + [payload]
-        else:
-            path = Path(db_path) if db_path is not None else db_manager.DEFAULT_DB_PATH
-            if not path.is_file():
-                raise FileNotFoundError("Chưa có database; hãy khởi tạo bằng python src/db_setup.py.")
-            write_started = perf_counter()
-            db_manager.insert_new_incident(payload, path)
+        path = Path(db_path) if db_path is not None else db_manager.DEFAULT_DB_PATH
+        if not path.is_file():
+            raise FileNotFoundError("Chưa có database; hãy khởi tạo bằng python src/db_setup.py.")
+        write_started = perf_counter()
+        db_manager.insert_new_incident(payload, path)
         record["saved"] = True
     except sqlite3.IntegrityError:
         record["save_error"] = "Không lưu được: mã sự cố đã tồn tại hoặc dữ liệu vi phạm ràng buộc SQLite."
@@ -215,15 +208,6 @@ def save_submission_once(state, submission, prediction, *, demo=False, db_path=N
     state["current"] = record
     return record
 
-
-def active_demo_rows(state, mode="ttr_desc"):
-    """Return active Demo tickets ranked by the selected mode."""
-    active = (
-        row
-        for row in state.get("demo_tickets", [])
-        if row.get("status") in ACTIVE_STATUSES
-    )
-    return sort_backlog(active, mode=mode)
 
 def enrich_intervals(rows, state):
     """Overlay confirmed session predictions; no invented intervals or DB writes."""
@@ -381,15 +365,14 @@ def _table_rows(rows, highlight_id, *, highlight_anchor=None):
     return rendered
 
 
-def render_backlog(rows, highlight_id=None, *, demo=False):
+def render_backlog(rows, highlight_id=None):
     rows = list(rows)
     if not all('position' in row for row in rows):
         rows = sort_backlog(rows)
     counts = Counter(row.get('priority') for row in rows)
     chips = ''.join(f'<span>{p}: <b>{counts[p]}</b></span>' for p in PRIORITIES)
-    title = 'Hàng đợi sự cố — Minh họa' if demo else 'Hàng đợi sự cố — SQLite'
+    title = 'Hàng đợi sự cố — SQLite'
     st.markdown(f'<div class="queue-top">{heading(title, "list")}<div class="priority-counts">{chips}</div></div>', unsafe_allow_html=True)
-    mode = 'demo' if demo else 'live'
 
     controls = st.container(key='queue_controls')
     top_controls = controls.columns((1.2, 1), gap='small', vertical_alignment='bottom')
@@ -403,19 +386,19 @@ def render_backlog(rows, highlight_id=None, *, demo=False):
             else "Ưu tiên khẩn cấp P1 → P4"
         ),
         horizontal=True,
-        key=f"backlog_sort_{mode}",
+        key="backlog_sort_live",
         help="Thay đổi thứ tự hàng đợi mà không làm mất bộ lọc.",
     )
     with top_controls[1]:
         query = st.text_input(
             'Tìm theo mã sự cố', placeholder='Nhập toàn bộ hoặc một phần mã sự cố…',
-            key=f'backlog_search_{mode}', disabled=not rows,
+            key='backlog_search_live', disabled=not rows,
         )
     filters = controls.columns(4, gap='small')
     priorities = filters[0].multiselect(
-        'Ưu tiên', list(PRIORITIES), placeholder='Tất cả', key=f'backlog_priority_{mode}', disabled=not rows,
+        'Ưu tiên', list(PRIORITIES), placeholder='Tất cả', key='backlog_priority_live', disabled=not rows,
     )
-    region_key = f'backlog_region_{mode}'
+    region_key = 'backlog_region_live'
     region_options = {_region(row) for row in rows}
     # Keep a selected region available when its last active ticket leaves the queue.
     region_options.update(st.session_state.get(region_key, []))
@@ -425,9 +408,9 @@ def render_backlog(rows, highlight_id=None, *, demo=False):
     )
     statuses = filters[2].multiselect(
         'Trạng thái', ACTIVE_STATUSES, format_func=lambda value: STATUS_BADGES[value][0],
-        placeholder='Tất cả', key=f'backlog_status_{mode}', disabled=not rows,
+        placeholder='Tất cả', key='backlog_status_live', disabled=not rows,
     )
-    team_key = f'backlog_team_{mode}'
+    team_key = 'backlog_team_live'
     team_options = set(db_manager.ALLOWED_TEAMS)
     team_options.update(str(row.get('assigned_team') or '').strip() for row in rows)
     team_options.update(st.session_state.get(team_key, []))
@@ -457,7 +440,7 @@ def render_backlog(rows, highlight_id=None, *, demo=False):
     if not visible:
         st.info('Không tìm thấy sự cố phù hợp. Thử đổi từ khóa hoặc bỏ bớt bộ lọc.')
         return
-    highlight_anchor = f'queue-{mode}-new-ticket' if highlight_visible else None
+    highlight_anchor = 'queue-live-new-ticket' if highlight_visible else None
     if highlight_anchor:
         st.html(
             '<div class="queue-actions">'
@@ -475,16 +458,16 @@ def render_backlog(rows, highlight_id=None, *, demo=False):
     )
     download_columns = st.columns(2)
     download_columns[0].download_button(
-        'Tải CSV', lambda: backlog_csv(visible), file_name=f'hang-doi-{mode}.csv',
-        mime='text/csv', key=f'backlog_csv_{mode}', on_click='ignore', width='stretch',
+        'Tải CSV', lambda: backlog_csv(visible), file_name='hang-doi-live.csv',
+        mime='text/csv', key='backlog_csv_live', on_click='ignore', width='stretch',
     )
     download_columns[1].download_button(
-        'Tải Excel', lambda: backlog_excel(visible), file_name=f'hang-doi-{mode}.xlsx',
+        'Tải Excel', lambda: backlog_excel(visible), file_name='hang-doi-live.xlsx',
         mime='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-        key=f'backlog_excel_{mode}', on_click='ignore', width='stretch',
+        key='backlog_excel_live', on_click='ignore', width='stretch',
     )
     selected_sort = st.session_state.get(
-        f"backlog_sort_{mode}", "ttr_desc"
+        "backlog_sort_live", "ttr_desc"
     )
 
     if selected_sort == "priority_first":
@@ -504,5 +487,3 @@ def render_backlog(rows, highlight_id=None, *, demo=False):
         + " Khoảng dự báo còn thiếu cần Backend cung cấp; "
         "không tự tạo từ một giá trị TTR."
     )
-    if demo:
-        st.caption('Dữ liệu minh họa chỉ lưu trong phiên; không ghi SQLite.')

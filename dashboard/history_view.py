@@ -30,20 +30,8 @@ def _valid_hours(value):
     )
 
 
-def load_resolved_history(*, demo=False, state=None, db_path=None):
+def load_resolved_history(*, db_path):
     """Read resolved tickets without modifying the database."""
-
-    if demo:
-        rows = (state or {}).get("demo_tickets", [])
-
-        return [
-            dict(row)
-            for row in rows
-            if row.get("status") == "Resolved"
-        ]
-
-    if db_path is None:
-        raise ValueError("db_path is required in SQLite mode")
 
     path = Path(db_path).resolve()
 
@@ -175,17 +163,13 @@ def calculate_history_metrics(rows):
     }
 
 
-def render_history_view(*, demo=False, state=None, db_path=None):
+def render_history_view(*, db_path):
     """Render SCRUM-75 operational history dashboard."""
 
     st.subheader("📊 Lịch sử & Độ chính xác vận hành")
 
     try:
-        resolved_rows = load_resolved_history(
-            demo=demo,
-            state=state,
-            db_path=db_path,
-        )
+        resolved_rows = load_resolved_history(db_path=db_path)
 
         metrics = calculate_history_metrics(resolved_rows)
 

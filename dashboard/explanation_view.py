@@ -125,12 +125,9 @@ def _factor_html(label, value, contribution, scale):
             f'style="left:{left:.6f}%;width:{width:.6f}%"></span></div></div>')
 
 
-def render_explanation(prediction=None, *, demo=False, submission=None, top_n=5):
+def render_explanation(prediction=None, *, submission=None, top_n=5):
     """Return True only when a validated local explanation has been rendered."""
     st.markdown(heading('Vì sao có dự báo này?', 'brain'), unsafe_allow_html=True)
-    if demo:
-        st.info('Giải thích chưa khả dụng trong chế độ DEMO. TTR là dữ liệu MOCK; không có đóng góp SHAP thật cho sự cố này.')
-        return False
     if prediction is None:
         st.info('Chưa có dự báo để giải thích.')
         return False

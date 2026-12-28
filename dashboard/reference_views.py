@@ -33,37 +33,3 @@ def render_queue(queue, highlight):
     if len(rows) > 6:
         with st.expander(f"Xem toàn bộ {len(rows)} sự cố"):
             st.markdown(table_html(rows, "queue-scroll"), unsafe_allow_html=True)
-
-
-def render_explanation_example(prediction=None):
-    st.markdown(heading('Vì sao AI đưa ra dự báo này?', 'brain'), unsafe_allow_html=True)
-    if prediction is None:
-        st.markdown('<div class="xai-empty"><strong>Chưa có dự báo để giải thích</strong><p>Nhập thông tin và nhấn Dự báo để xem kết quả. Giải thích từ mô hình thực tế hiện chưa khả dụng.</p><span class="mock-label">DEMO · Chưa kết nối mô hình AI</span></div>', unsafe_allow_html=True)
-        return
-    st.markdown('<span class="mock-label">Ví dụ giải thích riêng cho TTR 4,5 giờ · MOCK, không phải SHAP của ticket đang chọn</span>', unsafe_allow_html=True)
-    factors = [('Khoảng cách trạm xa',2.0),('Thời tiết xấu',1.2),('Độ phức tạp sự cố',.8),('Nhân lực sẵn có',-.5)]
-    bars=''
-    for name,value in factors:
-        width=abs(value)/2*70
-        left=25 if value>=0 else 25-width
-        bar_class = 'bar' if value >= 0 else 'bar negative'
-        bars+=f'<div class="factor"><span class="factor-name">{escape(name)}</span><b class="factor-value {"decrease" if value < 0 else "increase"}">{"+" if value>=0 else "−"}{hours(abs(value))} giờ</b><div class="track" aria-hidden="true"><span class="{bar_class}" style="left:{left}%;width:{width}%;"></span></div></div>'
-    baseline_card = (
-        '<aside class="xai-note" aria-label="Mức nền minh họa">'
-        '<div class="baseline-title">MỨC NỀN MINH HỌA</div>'
-        '<div class="baseline-value">1,0 <span>giờ</span></div>'
-        '<p class="baseline-description">Điểm xuất phát trước khi cộng các yếu tố minh họa.</p>'
-        '<div class="baseline-total"><span>TTR sau điều chỉnh</span><strong>4,5 giờ</strong></div>'
-        '<p class="baseline-formula">1,0 + 2,0 + 1,2 + 0,8 − 0,5 = 4,5 giờ</p>'
-        '<small>MOCK · Chưa tính từ mô hình thực tế. Các giá trị này chỉ minh họa cách trình bày giải thích.</small>'
-        '</aside>'
-    )
-    st.markdown(
-        '<div class="xai-layout"><div class="xai-chart">'
-        '<div class="xai-chart-title">Các yếu tố ảnh hưởng đến thời gian</div>'
-        f'<div class="xai-factors">{bars}</div>'
-        '<div class="xai-legend"><span><i class="increase"></i>Tăng thời gian</span>'
-        '<span><i class="decrease"></i>Giảm thời gian</span></div>'
-        f'</div>{baseline_card}</div>',
-        unsafe_allow_html=True,
-    )

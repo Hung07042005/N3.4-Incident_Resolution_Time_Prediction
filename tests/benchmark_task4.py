@@ -92,8 +92,6 @@ def main(sample_count=10):
             with patch.dict(os.environ, {'N34_DB_PATH': str(db)}):
                 app = AppTest.from_file(str(ROOT / 'app.py'), default_timeout=30).run()
                 assert_app_ok(app)
-                app.radio(key='task4_mode').set_value('Mô hình thật · Lưu SQLite').run()
-                assert_app_ok(app)
                 for index, features in enumerate(samples, 1):
                     for key, value in features.items():
                         widget_key = 'input_' + key
@@ -109,7 +107,7 @@ def main(sample_count=10):
                     assert_app_ok(app)
                     state = app.session_state['task4_live']
                     record = state['current']
-                    if not record['saved'] or record['is_demo']:
+                    if not record['saved']:
                         raise AssertionError('Real model submission was not saved: ' + str(record.get('save_error')))
                     ticket_id = record['submission']['ticket_id']
                     prediction = record['prediction']

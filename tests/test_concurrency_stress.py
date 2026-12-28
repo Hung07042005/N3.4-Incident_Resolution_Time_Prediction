@@ -258,13 +258,12 @@ def test_fault_tolerance_missing_and_readonly_db(tmp_path: Path):
         "interval_method": "Conformal",
     }
 
-    rec = save_submission_once(state, submission, prediction, demo=False, db_path=missing_db)
+    rec = save_submission_once(state, submission, prediction, db_path=missing_db)
     assert rec["saved"] is False
     assert rec["save_error"] is not None and "Chưa có database" in rec["save_error"]
 
     with patch.dict(os.environ, {"N34_DB_PATH": str(missing_db)}):
         app = AppTest.from_file(str(ROOT / "app.py"), default_timeout=30).run()
-        app.radio(key="task4_mode").set_value("Mô hình thật · Lưu SQLite").run()
         assert not app.exception, f"Streamlit bị sập khi thiếu DB: {app.exception}"
         error_messages = [err.value for err in app.error]
         assert any("Không thể đọc hàng đợi SQLite" in msg for msg in error_messages)
@@ -277,7 +276,6 @@ def test_fault_tolerance_missing_and_readonly_db(tmp_path: Path):
             state,
             {**submission, "submission_id": "SUB-FAULT-002", "ticket_id": "INC-FAULT-002"},
             prediction,
-            demo=False,
             db_path=ro_db,
         )
         assert rec_ro["saved"] is False

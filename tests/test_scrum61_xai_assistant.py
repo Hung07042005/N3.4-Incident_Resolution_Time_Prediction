@@ -21,8 +21,6 @@ from src.prediction_service import FEATURE_COLUMNS
 
 ROOT = Path(__file__).resolve().parents[1]
 APP_PATH = str(ROOT / "app.py")
-REAL_MODE = "Mô hình thật · Lưu SQLite"
-DEMO_MODE = "Demo · Chỉ lưu trong phiên"
 
 
 def make_features(**overrides):
@@ -85,7 +83,6 @@ class Scrum61XaiAssistantTests(unittest.TestCase):
 
             with patch.dict(os.environ, {"N34_DB_PATH": str(tmp_db)}):
                 app = AppTest.from_file(APP_PATH, default_timeout=45).run()
-                app.radio(key="task4_mode").set_value(REAL_MODE).run()
                 fill_form(app, feats)
                 app.button[0].click().run()
 
@@ -186,22 +183,7 @@ class Scrum61XaiAssistantTests(unittest.TestCase):
         self.assertNotIn("Độ bất định dự báo cao", narrow_html)
         self.assertIn("xai-summary", narrow_html)
 
-    def test_demo_mode_isolation_and_xai_fallback_keeps_ttr_card(self):
-        """Demo mode must never show real TreeSHAP summary; XAI error keeps TTR & CI cards intact."""
-        # 1. Demo mode isolation via AppTest
-        app_demo = AppTest.from_file(APP_PATH, default_timeout=30).run()
-        app_demo.radio(key="task4_mode").set_value(DEMO_MODE).run()
-        fill_form(app_demo, make_features(priority="P1", incident_type="Phần mềm"))
-        app_demo.button[0].click().run()
-        self.assertFalse(app_demo.exception)
-        demo_html = "\n".join(m.value for m in app_demo.markdown)
-        self.assertNotIn('<div class="xai-callout xai-summary"', demo_html)
-        self.assertNotIn("Tóm tắt TreeSHAP", demo_html)
-        self.assertNotIn('<div class="xai-callout xai-uncertainty"', demo_html)
-        self.assertNotIn("Độ bất định dự báo cao", demo_html)
-        self.assertTrue(any("MOCK" in info.value for info in app_demo.info))
-
-        # 2. Live mode with explanation missing / failing -> TTR & CI remain, no crash
+    def test_xai_fallback_keeps_ttr_card(self):
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp_dir:
             tmp_db = Path(tmp_dir) / "fallback.db"
             init_db(tmp_db)
@@ -220,7 +202,6 @@ class Scrum61XaiAssistantTests(unittest.TestCase):
                  patch("dashboard.prediction_adapter.prepare_prediction", return_value=10.0), \
                  patch("dashboard.prediction_adapter.predict_incident_with_explanation", return_value=fallback_pred):
                 app_fb = AppTest.from_file(APP_PATH, default_timeout=30).run()
-                app_fb.radio(key="task4_mode").set_value(REAL_MODE).run()
                 fill_form(app_fb, feats)
                 app_fb.button[0].click().run()
 

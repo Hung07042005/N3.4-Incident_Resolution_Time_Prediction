@@ -94,17 +94,14 @@ class BacklogTests(unittest.TestCase):
         self.assertEqual(insert.call_count, 1)
         self.assertEqual(load_backlog(self.db), [])
 
-    def test_demo_never_calls_db_and_does_not_change_hash(self):
+    def test_rejects_simulated_predictions_before_writing(self):
         before = hashlib.sha256(self.db.read_bytes()).hexdigest()
-        state = {}
-        prediction = {**self.prediction, 'interval_method': 'MOCK – Minh họa'}
         with patch('dashboard.backlog.db_manager.insert_new_incident') as insert:
-            result = save_submission_once(state, self.submission(), prediction, demo=True, db_path=self.db)
-            save_submission_once(state, self.submission(), prediction, demo=True, db_path=self.db)
+            for flag in ('is_demo', 'is_mock'):
+                prediction = {**self.prediction, flag: True}
+                result = save_submission_once({}, self.submission(), prediction, db_path=self.db)
+                self.assertFalse(result['saved'])
             insert.assert_not_called()
-        self.assertTrue(result['saved'])
-        self.assertTrue(result['is_demo'])
-        self.assertEqual(len(state['demo_tickets']), 1)
         self.assertEqual(before, hashlib.sha256(self.db.read_bytes()).hexdigest())
 
     def test_mock_cannot_be_saved_to_real_db(self):
@@ -149,7 +146,7 @@ class BacklogTests(unittest.TestCase):
                      status='Open', region='Bắc', predicted_ttr_hours=5) for i in range(1, 8)]
         with patch('dashboard.backlog.st') as ui:
             ui.text_input.return_value = 'INC-07'
-            render_backlog(rows, 'INC-01', demo=True)
+            render_backlog(rows, 'INC-01')
             table = next(call.args[0] for call in ui.markdown.call_args_list if 'class="queue-table"' in call.args[0])
             self.assertEqual(table.split('<tbody>')[1].count('<tr '), 1)
             self.assertIn('<td>7</td>', table)
@@ -160,9 +157,9 @@ class BacklogTests(unittest.TestCase):
 
     def test_changed_payload_cannot_reuse_submission_id(self):
         state = {}
-        save_submission_once(state, self.submission(), self.prediction, demo=True)
+        save_submission_once(state, self.submission(), self.prediction, db_path=self.db)
         with self.assertRaises(ValueError):
-            save_submission_once(state, self.submission(ticket_id='OTHER'), self.prediction, demo=True)
+            save_submission_once(state, self.submission(ticket_id='OTHER'), self.prediction, db_path=self.db)
 
     def test_team_filter_table_and_exports_share_assigned_team(self):
         rows = [

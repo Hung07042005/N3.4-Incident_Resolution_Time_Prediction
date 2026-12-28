@@ -2,17 +2,25 @@
 Mã task: SCRUM-42-TASK-6 / TASK-6.2
 Người thực hiện: Ngọc (Team Test)
 """
-import os
+from contextlib import closing
+import pytest
 import sqlite3
 from pathlib import Path
 from streamlit.testing.v1 import AppTest
 from dashboard.incident_form import CATEGORIES
-from src.db_manager import DEFAULT_DB_PATH
+from src.db_setup import init_db
 
 ROOT = Path(__file__).resolve().parents[2]
 APP_PATH = ROOT / "app.py"
-REAL_MODE = "Mô hình thật · Lưu SQLite"
-DEMO_MODE = "Demo · Chỉ lưu trong phiên"
+
+
+@pytest.fixture(autouse=True)
+def temp_db(tmp_path, monkeypatch):
+    path = tmp_path / "dashboard.db"
+    init_db(path)
+    monkeypatch.setenv("N34_DB_PATH", str(path))
+    return path
+
 
 def get_valid_features():
     return {
@@ -81,52 +89,43 @@ def test_tc_ui_05_missing_dropdown_validation():
     errors = [e.value for e in app.error]
     assert any("Mức độ ưu tiên" in e or "hợp lệ" in e for e in errors), f"Expected validation error, got {errors}"
 
-def test_tc_ui_06_demo_mode_no_sqlite_write(tmp_path):
-    temp_db = tmp_path / "test_demo.db"
-    os.environ["N34_DB_PATH"] = str(temp_db)
+def test_tc_ui_06_missing_db_does_not_save_in_session(tmp_path, monkeypatch):
+    missing = tmp_path / "missing.db"
+    monkeypatch.setenv("N34_DB_PATH", str(missing))
     app = AppTest.from_file(str(APP_PATH), default_timeout=30).run()
-    app.radio(key="task4_mode").set_value(DEMO_MODE).run()
     feats = get_valid_features()
     fill_form(app, feats)
     app.button[0].click().run()
     assert not app.exception
-    assert not temp_db.exists(), "Demo mode wrote to SQLite!"
+    assert not missing.exists()
+    assert app.session_state["task4_live"]["current"]["saved"] is False
+    assert any("chưa lưu" in message.value for message in app.warning)
 
-def test_tc_ui_07_demo_scenario_selection():
+def test_tc_ui_07_single_model_no_scenario_selector():
     app = AppTest.from_file(str(APP_PATH), default_timeout=30).run()
-    app.radio(key="task4_mode").set_value(DEMO_MODE).run()
-    scenarios = app.selectbox(key="task4_scenario").options
-    assert len(scenarios) > 0
-    app.selectbox(key="task4_scenario").select(scenarios[0]).run()
-    feats = get_valid_features()
-    fill_form(app, feats)
-    app.button[0].click().run()
     assert not app.exception
+    assert all(widget.key != "task4_mode" for widget in app.radio)
+    assert all(widget.key != "task4_scenario" for widget in app.selectbox)
+    assert "task4_live" in app.session_state
 
-def test_tc_ui_08_real_mode_sqlite_persistence(tmp_path):
-    from src.db_setup import init_db
-    temp_db = tmp_path / "test_live.db"
-    init_db(temp_db)
-    os.environ["N34_DB_PATH"] = str(temp_db)
+def test_tc_ui_08_sqlite_persistence(temp_db):
     app = AppTest.from_file(str(APP_PATH), default_timeout=30).run()
-    app.radio(key="task4_mode").set_value(REAL_MODE).run()
     feats = get_valid_features()
     fill_form(app, feats)
     app.button[0].click().run()
     assert not app.exception
-    with sqlite3.connect(temp_db) as conn:
+    with closing(sqlite3.connect(temp_db)) as conn:
         count = conn.execute("SELECT COUNT(*) FROM incidents").fetchone()[0]
-    assert count >= 1, "Incident was not saved to SQLite in Real mode"
+    assert count == 1
 
 def test_tc_ui_09_prediction_card_display():
     from dashboard.results import classify_ttr
     app = AppTest.from_file(str(APP_PATH), default_timeout=30).run()
-    app.radio(key="task4_mode").set_value(DEMO_MODE).run()
     feats = get_valid_features()
     fill_form(app, feats)
     app.button[0].click().run()
     assert not app.exception
-    state = app.session_state["task4_demo"]
+    state = app.session_state["task4_live"]
     pred = state["current"]["prediction"]
     assert "ttr_hours" in pred
     assert pred["ttr_hours"] > 0
@@ -136,38 +135,27 @@ def test_tc_ui_09_prediction_card_display():
 
 def test_tc_ui_10_backlog_highlight_new_ticket():
     app = AppTest.from_file(str(APP_PATH), default_timeout=30).run()
-    app.radio(key="task4_mode").set_value(DEMO_MODE).run()
     feats = get_valid_features()
     fill_form(app, feats)
     app.button[0].click().run()
     assert not app.exception
-    state = app.session_state["task4_demo"]
+    state = app.session_state["task4_live"]
     highlight_id = state["current"]["submission"]["ticket_id"]
     assert highlight_id.startswith("INC-")
 
-def test_tc_ui_11_p1_rank1_in_backlog(tmp_path):
-    from src.db_setup import init_db
-    temp_db = tmp_path / "test_p1.db"
-    init_db(temp_db)
-    os.environ["N34_DB_PATH"] = str(temp_db)
+def test_tc_ui_11_p1_rank1_in_backlog(temp_db):
     app = AppTest.from_file(str(APP_PATH), default_timeout=30).run()
-    app.radio(key="task4_mode").set_value(REAL_MODE).run()
     feats = get_valid_features()
     feats["priority"] = "P1"
     fill_form(app, feats)
     app.button[0].click().run()
     assert not app.exception
-    with sqlite3.connect(temp_db) as conn:
+    with closing(sqlite3.connect(temp_db)) as conn:
         top_ticket = conn.execute("SELECT priority FROM incidents ORDER BY rowid DESC LIMIT 1").fetchone()[0]
     assert top_ticket == "P1"
 
-def test_tc_ui_12_xai_waterfall_display(tmp_path):
-    from src.db_setup import init_db
-    temp_db = tmp_path / "test_xai.db"
-    init_db(temp_db)
-    os.environ["N34_DB_PATH"] = str(temp_db)
+def test_tc_ui_12_xai_waterfall_display():
     app = AppTest.from_file(str(APP_PATH), default_timeout=30).run()
-    app.radio(key="task4_mode").set_value(REAL_MODE).run()
     feats = get_valid_features()
     fill_form(app, feats)
     app.button[0].click().run()
@@ -179,7 +167,6 @@ def test_tc_ui_12_xai_waterfall_display(tmp_path):
 
 def test_tc_ui_13_rapid_submissions_stability():
     app = AppTest.from_file(str(APP_PATH), default_timeout=30).run()
-    app.radio(key="task4_mode").set_value(DEMO_MODE).run()
     feats = get_valid_features()
     fill_form(app, feats)
     for _ in range(3):
@@ -190,9 +177,13 @@ def test_tc_ui_14_no_unhandled_traceback():
     app = AppTest.from_file(str(APP_PATH), default_timeout=30).run()
     assert not app.exception
 
-def test_tc_ui_15_end_to_end_mode_switch():
+def test_tc_ui_15_rerun_does_not_duplicate_submission(temp_db):
     app = AppTest.from_file(str(APP_PATH), default_timeout=30).run()
-    app.radio(key="task4_mode").set_value(DEMO_MODE).run()
-    assert "task4_demo" in app.session_state
-    app.radio(key="task4_mode").set_value(REAL_MODE).run()
-    assert "task4_live" in app.session_state
+    fill_form(app, get_valid_features())
+    app.button[0].click().run()
+    app.run()
+    assert not app.exception
+    current = app.session_state["task4_live"]["current"]
+    assert current["saved"]
+    with closing(sqlite3.connect(temp_db)) as conn:
+        assert conn.execute("SELECT ticket_id FROM incidents").fetchall() == [(current["submission"]["ticket_id"],)]
